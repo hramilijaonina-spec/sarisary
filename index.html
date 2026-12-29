@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.39, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.40, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -72,6 +72,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}@me
 .row.dB::after,.row.dA::after{content:"";position:absolute;left:4px;right:0;height:3px;border-radius:2px;background:#ffb443;z-index:2;pointer-events:none}.row.dB::after{top:-2px}.row.dA::after{bottom:-2px}
 #loupe{position:fixed;z-index:14;top:-48px;left:-48px;pointer-events:none;stroke-linecap:butt}
 #pop{position:fixed;z-index:14;width:270px;background:var(--bar);border:1px solid var(--line);border-radius:8px;padding:10px;box-shadow:0 8px 28px #0009}#pop .f{grid-template-columns:96px minmax(0,1fr) auto}#pop b{display:block;margin-bottom:8px}.ck.no{opacity:.4}#opt input[type=number]{width:70px}
+#layers{position:relative}#links{position:absolute;top:0;left:0;width:60px;height:1px;overflow:visible;pointer-events:none;z-index:1;stroke:var(--acc);stroke-linecap:round;stroke-linejoin:round}#links g{opacity:.6}#links g.hot{opacity:1;stroke:#ffd84a}
 #ghost{position:fixed;z-index:21;top:0;left:0;background:#ffb443;color:#1b1408;font-weight:600;padding:4px 9px;border-radius:5px;pointer-events:none;white-space:nowrap}
 #tree{-webkit-touch-callout:none}@media(pointer:fine){#bar .tch{display:none}}.nm .kd{flex:none;overflow:visible}.kd svg{stroke-width:1.4}.kd.group{color:#ffb443}.kd.shape{color:#7fd6a4}
 .row button{border:0;background:none}
@@ -92,7 +93,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.39</small></h1>
+<h1>Kisarisary <small>V0.2.40</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -105,7 +106,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 <nav id="tools" aria-label="Tools"></nav>
 <section id="stage"><canvas id="cv" aria-label="Stage"></canvas><div id="hint" role="status" hidden></div></section>
 <section id="side"><div id="tabs" role="tablist"><button role="tab" id="tabS" aria-selected="false">Properties</button><button role="tab" id="tabL" aria-selected="true">Layers</button></div>
-<h2>Properties</h2><div class="win" id="style"><div id="props"></div></div><h2>Layers</h2><div class="bs" id="bar"></div><div class="win" id="layers"><ul id="tree"></ul></div></section>
+<h2>Properties</h2><div class="win" id="style"><div id="props"></div></div><h2>Layers</h2><div class="bs" id="bar"></div><div class="win" id="layers"><ul id="tree"></ul><svg id="links" aria-hidden="true"></svg></div></section>
 </main>
 <svg id="wire"></svg>
 <div id="pal" role="dialog" aria-label="Color" hidden><div id="sv"><i></i></div><input type="range" id="hue" min="0" max="360" aria-label="Hue"><div><b></b><input type="text" id="hex" aria-label="Hex value" maxlength="24" spellcheck="false" autocomplete="off" autocapitalize="off"></div></div>
@@ -796,7 +797,7 @@ const item=l=>{const m=l.matte&&by(l.matte),one=!l.grp,z=one?shapesOf(l):kids(l)
 return`<li><div class="row${isOn(l.id)?' on':''}${l===home()?' live':''}${dim}" data-id="${esc(l.id)}"><button class="tg${one?' no':''}" data-tg aria-expanded="${!!o}" aria-label="${o?'Collapse':'Expand'} ${esc(l.name)}"${z.length?'':' disabled'}><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M4.5 8h7${o?'':'M8 4.5v7'}"/></svg></button><button class="ic" data-eye aria-label="Show or hide ${esc(l.name)}">${eye(l.vis)}</button><button class="nm" aria-pressed="${isOn(l.id)}">${one?kind(z[0]?.type||'shape')+sw(z[0]):kind('group')}<b>${esc(l.name)}</b>${l.src||m?`<em title="${[l.src?'Instance of '+esc(by(l.src).name):'',m?'Mask: '+esc(m.name):''].filter(Boolean).join(', ')}">${[l.src?'instance':'',m?'mask: '+esc(m.name):''].filter(Boolean).join(', ')}</em>`:''}</button></div>
 ${o?`<ul>${z.map(item).join('')}</ul>`:''}</li>`};
 Q.innerHTML=D.layers.filter(l=>!l.par).map(item).join('');
-$('layers').scrollTop=t;titleUp();$('undo').disabled=!U.length&&!pen;$('redo').disabled=!R.length;opt();if(scroll===true)Q.querySelector('.on')?.scrollIntoView({block:'nearest'})};
+$('layers').scrollTop=t;titleUp();$('undo').disabled=!U.length&&!pen;$('redo').disabled=!R.length;opt();links();if(scroll===true)Q.querySelector('.on')?.scrollIntoView({block:'nearest'})};
 // a style is shared, so it is only kept when the scale does not change
 const scl=(s,z)=>{if(Math.abs(z-1)<.001)return{};const o=res(s);return{...o,style:null,soft:o.soft*z,sw:o.sw*z}};
 // give a copy its own points, placed exactly where they are now
@@ -836,7 +837,15 @@ const ids=ls.map(l=>l.id),on=new Set(ids);if(a==='group')return act.group();if(a
 if(a==='inst'){const z=ls.map(l=>{act.inst(l);return sel});return pickMany(z,z[0])}
 if(a==='up'||a==='dn')for(const l of a==='up'?ls:[...ls].reverse()){const z=sibs(l),q=z[z.indexOf(l)+(a==='up'?-1:1)];if(q&&!on.has(q.id))act[a](l)}};
 const side=$('side');
-const tab=p=>{side.classList.toggle('sty',p);$('tabS').setAttribute('aria-selected',p);$('tabL').setAttribute('aria-selected',!p)};
+// dotted arrows in the list, from each instance to its original. Those of one original share a line; a folded group stands for what it holds
+const links=()=>{const box=$('layers'),q=box.getBoundingClientRect(),g=new Map(),row=l=>{for(const m of[l,...up2(l)]){const e=$('tree').querySelector(`.row[data-id="${CSS.escape(m.id)}"]`);if(e)return e}return null};$('links').innerHTML='';if(!q.width)return;
+const at=e=>{const r=e.getBoundingClientRect();return{y:r.top-q.top+box.scrollTop+r.height/2,x:e.querySelector('[data-eye]').getBoundingClientRect().left-q.left+1}};
+for(const l of D.layers){const o=l.src&&by(l.src);if(!o)continue;const a=row(l),b=row(o);if(!a||!b||a===b)continue;if(!g.has(b))g.set(b,{to:at(b),from:new Map(),hot:false});const z=g.get(b);z.from.set(a,at(a));if(isOn(l.id)||isOn(o.id))z.hot=true}
+const z=[...g.values()].map(v=>{const y=[v.to.y,...[...v.from.values()].map(f=>f.y)];return{...v,a:Math.min(...y),b:Math.max(...y)}}).sort((u,v)=>(u.b-u.a)-(v.b-v.a)),used=[],x0=at($('tree').querySelector('.row')).x-9;
+for(const v of z){let n=0;while(used.some(u=>u.n===n&&u.a<v.b+3&&u.b>v.a-3))n++;v.n=n;used.push(v)}
+const gap=Math.min(5,(x0-3)/Math.max(1,...z.map(v=>v.n)));
+$('links').innerHTML=z.sort((u,v)=>u.hot-v.hot).map(v=>{const x=x0-v.n*gap,t=v.to;return`<g${v.hot?' class="hot"':''}><path stroke-width="1.5" stroke-dasharray="1.5 3" d="M${x} ${v.a}V${v.b}M${x} ${t.y}H${t.x-3}${[...v.from.values()].map(f=>`M${x} ${f.y}H${f.x-3}`).join('')}"/><path stroke-width="1.6" d="m${t.x-6} ${t.y-3.500} 4 3.500-4 3.500"/>${[...v.from.values()].map(f=>`<circle cx="${f.x-3}" cy="${f.y}" r="1.4"/>`).join('')}</g>`}).join('')};
+const tab=p=>{side.classList.toggle('sty',p);$('tabS').setAttribute('aria-selected',p);$('tabL').setAttribute('aria-selected',!p);if(!p)links()};
 side.onclick=e=>{if(ate){ate=false;return}const r=e.target.closest('[data-id]'),ac=e.target.closest('[data-a]');
 if(e.target.id==='tabL'||e.target.id==='tabS')return tab(e.target.id==='tabS');
 if(e.target.closest('[data-ms]')){tapMany=!tapMany;return ui()}
@@ -854,7 +863,7 @@ if(i==='sty')look({style:v||null});setTimeout(()=>{commit();draw()})};
 // drag rows: on the edge of a row to change the order, on its middle to go inside. With a finger, hold first so the list can still scroll
 let dg=null,ate=false;const box1=$('layers'),marks=()=>$('tree').querySelectorAll('.dB,.dA,.dI').forEach(e=>e.classList.remove('dB','dA','dI'));
 const spot=(x,y)=>{const q=box1.getBoundingClientRect();if(x<q.left-40||x>q.right+40||y<q.top-20||y>q.bottom+20)return null;const row=document.elementFromPoint(Math.max(q.left+4,Math.min(q.right-14,x)),Math.max(q.top+2,Math.min(q.bottom-2,y)))?.closest('#tree .row');
-if(!row){const z=$('tree').getBoundingClientRect();return y>z.bottom-2?{to:'end',txt:'tout en bas'}:null}
+if(!row){const z=$('tree').getBoundingClientRect();return y>z.bottom-2?{to:'end',txt:'at the bottom'}:null}
 const b=row.getBoundingClientRect(),f=(y-b.top)/b.height,t=by(row.dataset.id);
 if(dg.ids.some(i=>holds(by(i),t)))return null;const open=t.grp&&OPEN.has(t.id)&&kids(t).length;
 if(f<.27)return{row,cls:'dB',to:'before',t,txt:'above '+t.name};
