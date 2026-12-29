@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.35, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.36, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -92,7 +92,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.35</small></h1>
+<h1>Kisarisary <small>V0.2.36</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -176,7 +176,7 @@ const uniq=(ls,next)=>{const m=new Map(ls.map(l=>[l.id,l])),root=l=>l.src&&m.get
 if(ch.size)for(const l of ls)if(l.src){const c=ch.get(root(l));if(c)for(const o of Object.values(l.ov))o.d=Object.fromEntries(Object.entries(o.d).map(([i,v])=>[c[i]??i,v]))}return ls};
 // layers stay in one list, a group followed by what it holds: the list order is the drawing order
 const tree=ls=>{const o=[],go=p=>{for(const l of ls)if(l.par===p){o.push(l);if(l.grp)go(l.id)}};go(null);return o};
-let D,sel='arm',live='arm',ss=null,tool='trans',wig=false,pick=false,U=[],R=[],last,P=new Set(),pen=null,drag=null,pinch=null,press=.5,edge=null,cur={stroke:'#2b1a16',sw:8,fh:{close:true,sim:false,ts:30,te:30,min:0,px:2,peak:true,pen:true},fill:'#4a63c9',kind:'oval',shF:true,shS:false,tol:5,mode:'new',mag:70,relax:false,magS:false},soft1=false,snapAt=null,touch=false,hov=null,how='new',mod=null;
+let D,sel='arm',live='arm',ss=null,tool='trans',wig=false,pick=false,U=[],R=[],last,P=new Set(),pen=null,drag=null,pinch=null,press=.5,edge=null,cur={stroke:'#2b1a16',sw:8,fh:{close:true,sim:false,ts:30,te:30,min:0,px:2,peak:true,pen:true},fill:'#4a63c9',kind:'oval',shF:true,shS:false,wSoft:false,wR:200,tol:5,mode:'new',mag:70,relax:false,magS:false},soft1=false,snapAt=null,touch=false,hov=null,how='new',mod=null;
 const by=id=>D.layers.find(l=>l.id===id),res=o=>{const s=o.style&&D.styles.find(s=>s.id===o.style);return s?{...only(s),style:s.id}:{...only(o),style:null}};
 // an instance owns no points: it reads the original and adds its own differences on top
 const kids=l=>D.layers.filter(m=>m.par===l.id),sibs=l=>D.layers.filter(m=>m.par===l.par),up2=l=>{const o=[];while(l&&l.par){l=by(l.par);if(l)o.push(l)}return o},holds=(g,l)=>g===l||up2(l).includes(g);
@@ -322,7 +322,7 @@ level(cx,null,0);
 if(wig)return;
 const line=p=>{cx.lineWidth=1.5*dpr;cx.strokeStyle='#fff';cx.stroke(p);cx.setLineDash([5*dpr,4*dpr]);cx.strokeStyle=BL;cx.stroke(p);cx.setLineDash([])};
 if(tool==='curv'&&by(sel)&&!pen)for(const t of tangents(by(sel))){cx.lineWidth=1.3*dpr;cx.strokeStyle='#ffb443';cx.beginPath();cx.moveTo(...t.a);cx.lineTo(...t.b);cx.stroke();cx.beginPath();cx.arc(...t.b,3.5*dpr,0,7);cx.fillStyle='#ffb443';cx.fill();cx.lineWidth=dpr;cx.strokeStyle='#17171a';cx.stroke()}
-const dot=(q,m,on,hv)=>{const[x,y]=ap(m,q[0],q[1]),r=((touch?on?7:5:on?5:4)+(hv?2:0))*dpr;cx.beginPath();q[2]||q[3]===0?cx.rect(x-r,y-r,2*r,2*r):cx.arc(x,y,r,0,7);cx.fillStyle=on?'#ff2d2d':'#fff';cx.fill();cx.strokeStyle=on?'#fff':BL;cx.lineWidth=2*dpr;cx.stroke()};
+const dot=(q,m,on,hv,v=0)=>{const[x,y]=ap(m,q[0],q[1]),r=((touch?on?7:5:on?5:4)+(hv?2:0))*dpr;cx.beginPath();q[2]||q[3]===0?cx.rect(x-r,y-r,2*r,2*r):cx.arc(x,y,r,0,7);cx.fillStyle=on?'#ff2d2d':v?`rgb(255,${Math.round(255-210*v)},${Math.round(255-210*v)})`:'#fff';cx.fill();cx.strokeStyle=on?'#fff':BL;cx.lineWidth=2*dpr;cx.stroke()};
 // Moho's red dot: a click here acts on this line
 const red=(x,y)=>{cx.beginPath();cx.arc(x,y,5.5*dpr,0,7);cx.fillStyle='#ff2d2d';cx.fill();cx.lineWidth=1.6*dpr;cx.strokeStyle='#fff';cx.stroke()};
 if(pen){line(trace(pen,VM(),true));pen.forEach((q,i)=>dot(q,VM(),!i));if(mouse&&!drag&&pen.length>2){const x=pen[0][0]*k+ox,y=pen[0][1]*k+oy;if(Math.hypot(x-mouse[0],y-mouse[1])<22*dpr)red(x,y)}return}
@@ -334,7 +334,9 @@ if(many())for(const q of picked())if(q!==l)for(const c of leaves(q))for(const s 
 const o=frame(l);if(o){cx.strokeStyle=BL;cx.lineWidth=1.5*dpr;cx.beginPath();for(const[i,j]of[[0,0],[1,0],[1,1],[0,1]]){const h=o.h.find(h=>h.i===i&&h.j===j);cx.lineTo(h.x,h.y)}cx.closePath();cx.stroke();
 for(const h of o.h){const r=(touch?5.5:4)*dpr;cx.beginPath();h.rot?cx.arc(h.x,h.y,r*1.2,0,7):cx.rect(h.x-r,h.y-r,2*r,2*r);cx.fillStyle='#ffd84a';cx.fill();cx.stroke()}}
 if(VT.includes(tool)&&(tool!=='trans'||ptMode())&&!(tool==='sel'&&many()))z.forEach(s=>s.pts.forEach(q=>dot(q,m,P.has(q[4]),q[4]===hov)));
-if(tool==='width')for(const o of magOn()){const m=SM(o),z=mag(m);for(const s of shapesOf(o))for(const p of s.pts){const on=P.has(p[4]),hv=p[4]===hov;if((on||hv)&&s.strokeOn){const[x,y]=ap(m,p[0],p[1]);cx.beginPath();cx.arc(x,y,Math.max(1,s.sw*(p[5]??1)*z/2),0,7);cx.lineWidth=3*dpr;cx.strokeStyle='#0009';cx.stroke();cx.lineWidth=1.3*dpr;cx.strokeStyle='#ff2d2d';cx.stroke()}dot(p,m,on,hv)}}
+if(tool==='width')for(const o of magOn()){const m=SM(o),z=mag(m);for(const s of shapesOf(o)){const R=cur.wSoft&&s.strokeOn&&s.sw>0&&s.pts.some(p=>P.has(p[4]))?reach(o,s):null;
+if(R){const vm=VM();cx.lineWidth=2*dpr;cx.lineCap='round';R.W.forEach((g,i)=>{const j=(i+1)%s.pts.length;for(let t=0;t<16;t++){const c=(g.a[t]+g.a[t+1])/2,v=fall(Math.min(R.d[i]+c,R.d[j]+g.L-c));if(v<=0)continue;cx.strokeStyle=`rgba(255,45,45,${(.15+.75*v).toFixed(2)})`;cx.beginPath();cx.moveTo(...ap(vm,...g.w[t]));cx.lineTo(...ap(vm,...g.w[t+1]));cx.stroke()}});cx.lineCap='butt'}
+s.pts.forEach((p,i)=>{const on=P.has(p[4]),hv=p[4]===hov,v=R&&!on?fall(R.d[i]):0;if((on||hv)&&s.strokeOn){const[x,y]=ap(m,p[0],p[1]);cx.beginPath();cx.arc(x,y,Math.max(1,s.sw*(p[5]??1)*z/2),0,7);cx.lineWidth=3*dpr;cx.strokeStyle='#0009';cx.stroke();cx.lineWidth=1.3*dpr;cx.strokeStyle='#ff2d2d';cx.stroke()}dot(p,m,on,hv,v)})}}
 if(tool==='hide'){const e1=(m,g,c,w)=>{const q=[0,2,4,6].map(i=>ap(m,g[i],g[i+1]));cx.beginPath();cx.moveTo(...q[0]);cx.bezierCurveTo(...q[1],...q[2],...q[3]);cx.lineWidth=w*dpr;cx.strokeStyle=c;cx.stroke()};
 for(const o of[...new Set(picked().flatMap(leaves))].filter(seen)){const m=SM(o);for(const s of shapesOf(o)){segs(s.pts,s.open).forEach((g,i)=>{if(s.pts[i][6]){cx.setLineDash([2*dpr,5*dpr]);e1(m,g,'#ffb443',3);cx.setLineDash([])}});s.pts.forEach(p=>dot(p,m))}}
 if(edge&&!drag){const s=shapesOf(edge.o).find(s=>s.id===edge.s.id),g=s&&segs(s.pts,s.open)[edge.j];if(g)e1(SM(edge.o),g,'#ff2d2d',4)}}
@@ -496,11 +498,18 @@ if(z.length<n0)s.pts=z}
 const left=l.shapes.reduce((n,s)=>n+s.pts.length,0);P=new Set(l.shapes.flatMap(s=>s.pts).map(p=>p[4]).filter(i=>P.has(i)));say(left<z0?(z0-left)+' point'+(z0-left>1?'s':'')+' removed, '+left+' left':'Nothing left to simplify');return left<z0};
 const subdivide=l=>{if(locked(l))return false;let n=0;for(const s of l.shapes){for(let i=segs(s.pts,s.open).length-1;i>=0;i--){const a=s.pts[i],b=s.pts[(i+1)%s.pts.length];if(!P.has(a[4])||!P.has(b[4]))continue;const id=D.n++;addOn(s.pts,i,bez(segs(s.pts,s.open)[i],.5),id,s.open);P.add(id);n++}}if(!n)say('Select at least 2 points in a row');return n>0};
 const nearAny=(x,y)=>{let f=null,d=(touch?22:11)*dpr;for(const o of magOn()){const m=SM(o);for(const s of shapesOf(o))for(const p of s.pts){const q=ap(m,p[0],p[1]),e=Math.hypot(q[0]-x,q[1]-y);if(e<d){d=e;f={o,s,p}}}}return f};
+// Line Width, soft: how far each point is from the selected ones, measured along the line
+const reach=(o,s)=>{const m=M(o),n=s.pts.length,W=segs(s.pts,s.open).map(g=>{const w=poly(g,16).map(q=>ap(m,...q)),a=[0];for(let i=1;i<w.length;i++)a.push(a[i-1]+Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]));return{w,a,L:a[16]}}),d=s.pts.map(p=>P.has(p[4])?0:1/0);
+for(let t=0;t<2;t++){W.forEach((g,i)=>{const j=(i+1)%n;d[j]=Math.min(d[j],d[i]+g.L)});for(let i=W.length-1;i>=0;i--){const j=(i+1)%n;d[i]=Math.min(d[i],d[j]+W[i].L)}}return{W,d}};
+const fall=d=>d>=cur.wR?0:(1+Math.cos(Math.PI*d/cur.wR))/2;
+const widOf=()=>magOn().flatMap(o=>shapesOf(o).filter(s=>s.strokeOn&&s.sw>0&&s.pts.some(p=>P.has(p[4]))).flatMap(s=>{const{d}=reach(o,s);return s.pts.map((p,i)=>[o,s.id,p[4],p[5]??1,1/(s.sw*mag(M(o))),d[i]])}));
+const setWR=v=>{cur.wR=Math.max(5,Math.min(1000,v));const e=$('wRad');if(e){e.value=cur.wR;e.nextElementSibling.textContent=Math.round(cur.wR)}};
 const inP=()=>magOn().flatMap(o=>shapesOf(o).flatMap(s=>s.pts.filter(p=>P.has(p[4])).map(p=>({o,s,p}))));
 const noStroke=s=>{if(s.strokeOn&&s.sw>0)return false;say('No stroke on '+s.name+': turn it on in Properties');return true};
 const T={
-width(l,x,y){const f=l&&nearAny(x,y);if(!f){if(P.size)P.clear();else tap(x,y);return}if(how==='sub'){P.delete(f.p[4]);return}if(!P.has(f.p[4]))choose(f.p[4]);if(noStroke(f.s))return;
-drag={x,y,wid:inP().filter(i=>i.s.strokeOn&&i.s.sw>0).map(({o,s,p})=>[o,s.id,p[4],p[5]??1,1/(s.sw*mag(M(o)))])}},
+width(l,x,y){const f=l&&nearAny(x,y);if(mod==='add'){drag={x,y,lx:x,wid:[],dw:0,add:f||{},f};return}
+if(!f){if(P.size)P.clear();else tap(x,y);return}if(how==='sub'){P.delete(f.p[4]);return}if(!P.has(f.p[4]))choose(f.p[4]);if(noStroke(f.s))return;
+drag={x,y,lx:x,dw:0,main:f.p[4],wid:widOf()}},
 hide(l,x,y){const f=l&&onLine(x,y);if(!f)return tap(x,y);if(noStroke(f.s))return;const p=f.s.pts[f.j],v=p[6]?0:1;setPt(f.o,f.s.id,p[4],{6:v});drag={x,y,edge:v}},
 mag(l,x,y){if(mod==='sub'){drag={x,y,rad:cur.mag};return}if(!l){const h=hit(x,y);if(!h)return;pickLayer(h.l.id);ui(true)}
 if(cur.magS&&!P.size&&mod!=='add')say('No point selected: pick some with Select Points, or uncheck the option');
@@ -590,7 +599,12 @@ else{const C=ap(o.m,ax,ay);l.sx=g.a.sx*fx;l.sy=g.a.sy*fy;l.x=g.a.x;l.y=g.a.y;con
 else if(g.items){const w=g.w,u=x-g.x,v=y-g.y,ex=w[0]*u+w[2]*v,ey=w[1]*u+w[3]*v;for(const[sid,pid,a,b]of g.items)setPt(l,sid,pid,{0:a+ex,1:b+ey});if(g.pw)pvT={key:pvKey(),p:[g.pw[0]+dx,g.pw[1]+dy]}}
 else if(g.mag){g.at=[x,y];for(const[o,sid,pid,u,v,w,i]of g.mag)setPt(o,sid,pid,{0:u+(i[0]*dx+i[2]*dy)*w,1:v+(i[1]*dx+i[3]*dy)*w})}
 else if(g.relax){g.run+=Math.hypot(x-g.at[0],y-g.at[1])/k;g.at=[x,y];const st=cur.mag*.05,n=Math.floor(g.run/st);if(n){if(!g.on){g.on=true;if(!cur.magS)P.clear()}g.run-=n*st;relax(g.at,Math.min(n,10))}}
-else if(g.wid)for(const[o,sid,pid,w,f]of g.wid)setPt(o,sid,pid,{5:Math.max(0,Math.min(60,w+dx*f))});
+else if(g.wid){const e1=(x-g.lx)/k;
+// Shift: the same drag sets the radius
+if(e.shiftKey){if(!g.mv)return;if(g.f&&!P.has(g.f.p[4]))P=new Set([g.f.p[4]]);if(!cur.wSoft){cur.wSoft=true;opt()}g.lx=x;setWR(cur.wR+e1)}else if(g.add)return;else{g.lx=x;g.dw+=e1}
+const a=g.wid.find(i=>i[2]===g.main);if(a){let t=g.dw*a[4];if(cur.wSoft&&t<-a[3])t=-a[3];const q=a[3]>0?(a[3]+t)/a[3]:1;
+// thinner: the neighbours shrink in proportion, so none reaches zero before the point being dragged
+for(const[o,sid,pid,w,f,d]of g.wid){const u=d===0?1:cur.wSoft?fall(d):0,v=d===0||t>=0?w+u*t*f/a[4]:w*(1+u*(q-1));setPt(o,sid,pid,{5:Math.max(0,Math.min(60,v))})}}}
 else if('edge'in g){const f=onLine(x,y);if(f&&f.s.strokeOn)setPt(f.o,f.s.id,f.s.pts[f.j][4],{6:g.edge})}
 else if(g.rad){setMag(g.rad+dx);return}
 else if(g.move){const e=inv(G(l));l.x=g.a.x+e[0]*dx+e[2]*dy;l.y=g.a.y+e[1]*dx+e[3]*dy}
@@ -611,6 +625,9 @@ else if(g.obj)pickBox(g,inBoxAll(...bounds([[g.x,g.y],g.mq])));
 else if(l){const had=P.size;let got=false;if(g.how==='new')P.clear();const m=SM(l),b=bounds([[g.x,g.y],g.mq]);for(const s of vis(l))for(const p of s.pts){const[u,v]=ap(m,p[0],p[1]);if(u>b[0]&&u<b[2]&&v>b[1]&&v<b[3]){got=true;g.how==='sub'?P.delete(p[4]):P.add(p[4])}}
 // no point of this object in the box: it was meant for the objects around
 if(!got&&!had&&!ss&&g.how!=='sub'){const z=inBoxAll(...b);if(z.some(i=>i!==l.id))pickBox(g,z)}}}
+if(g.wid&&g.add&&!g.mv){if(g.f)choose(g.f.p[4]);else if(P.size)P.clear();else tap(g.x,g.y)}
+if(g.wid&&g.mv&&!g.add&&cur.wSoft&&g.wid.length>1&&!g.wid.some(i=>i[5]>0&&fall(i[5])>.02))say('No other point within the radius: raise it (Shift + drag), or add points with Split');
+if(g.wid&&cur.wSoft)saveCur();
 if(g.free)freehand(g.free);
 if(g.prev&&Math.hypot(x-g.x,y-g.y)>10*dpr)create(g.prev,cur.kind==='rect'?'Rectangle':'Circle',{fillOn:cur.shF,strokeOn:cur.shS,sw:cur.sw});
 commit();draw()};
@@ -631,7 +648,7 @@ const TL=[['Draw',[
 ['Fill',[
 ['pickS','Select Shape','Q','Click a shape, then move, scale or rotate it',I('<path d="M4 4h12v7M4 4v12h7" stroke-dasharray="3 3"/><path d="M12 11v11l3-3 5 1Z"/>')],
 ['bucket','Paint Bucket','P','Click a shape to fill it',I('<path d="m10 3 9 9-8 8-8-8 8-8M4 12h14M21 15c2 3 1 5 0 5s-2-2 0-5"/>')],
-['width','Line Width','W','Drag a point: right for thicker, left for thinner',I('<path d="M3 12c5-7 13-7 18-7M3 12c5 7 13 7 18 7"/><path d="M15 8v8M13.500 9.500 15 8l1.500 1.500M13.500 14.500 15 16l1.500-1.500"/>')],
+['width','Line Width','W','Drag a point left or right: thinner or thicker. Shift + drag: soft radius',I('<path d="M3 12c5-7 13-7 18-7M3 12c5 7 13 7 18 7"/><path d="M15 8v8M13.500 9.500 15 8l1.500 1.500M13.500 14.500 15 16l1.500-1.500"/>')],
 ['hide','Hide Edge','E','Click an edge to hide or show its stroke',I('<path d="M4 20V4h16v5"/><path d="M4 20h16v-6" stroke-dasharray="2 3.500"/><circle cx="4" cy="4" r="1.500" fill="currentColor"/><circle cx="20" cy="20" r="1.500" fill="currentColor"/>')],
 ['drop','Eyedropper','I','Click a shape to pick its color',I('<path d="m13 7 4 4M15 9l-9 9-3 3 1-5 9-9M14 6c2-4 6-4 6-1s-1 3-2 5Z"/>')]]],
 ['Layer',[['xform','Transform','M','Click an object or a group, or box-select several',I('<path d="m12 3 9 5-9 5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>')]]],
@@ -642,8 +659,8 @@ const info=Object.fromEntries(TL.flatMap(g=>g[1]).map(t=>[t[0],t]));
 $('tools').innerHTML=TL.map(([g,t])=>`<h2>${g}</h2><div>${t.map(([i,n,s,,c])=>`<button class="ic" data-t="${i}" aria-label="${n}" title="${n} (${s})">${c}</button>`).join('')}</div>`).join('');
 const modes=()=>`<div class="g">${[['new','New selection','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/>'],['add','Add to selection (Shift)','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/><path d="M12 8v8M8 12h8"/>'],['sub','Subtract from selection (Option / Alt)','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/><path d="M8 12h8"/>']].map(([m,n,d])=>`<button class="ic" data-m="${m}" aria-pressed="${cur.mode===m}" aria-label="${n}" title="${n}">${I(d)}</button>`).join('')}</div>`;
 const wbar=()=>colr('curS',cur.stroke,'Stroke color')+`<label for="curW">Width</label><input type="range" id="curW" min="1" max="${Math.max(80,cur.sw)}" value="${cur.sw}"><output>${cur.sw}</output>`;
-const saveCur=()=>{try{localStorage.setItem('kisarisary-outils',JSON.stringify({fh:cur.fh,tol:cur.tol,fill:cur.fill,stroke:cur.stroke,sw:cur.sw,shF:cur.shF,shS:cur.shS}))}catch(e){}};
-try{const z=JSON.parse(localStorage.getItem('kisarisary-outils'));if(z){Object.assign(cur.fh,z.fh);cur.tol=num(z.tol,5);cur.sw=num(z.sw,8);cur.shS=!!z.shS;cur.shF=z.shF!==false||!cur.shS;if(/^#[0-9a-f]{6}$/i.test(z.stroke))cur.stroke=z.stroke;if(/^#[0-9a-f]{6}$/i.test(z.fill))cur.fill=z.fill}}catch(e){}
+const saveCur=()=>{try{localStorage.setItem('kisarisary-outils',JSON.stringify({fh:cur.fh,tol:cur.tol,fill:cur.fill,stroke:cur.stroke,sw:cur.sw,shF:cur.shF,shS:cur.shS,wSoft:cur.wSoft,wR:cur.wR}))}catch(e){}};
+try{const z=JSON.parse(localStorage.getItem('kisarisary-outils'));if(z){Object.assign(cur.fh,z.fh);cur.tol=num(z.tol,5);cur.sw=num(z.sw,8);cur.shS=!!z.shS;cur.wSoft=!!z.wSoft;cur.wR=num(z.wR,200);cur.shF=z.shF!==false||!cur.shS;if(/^#[0-9a-f]{6}$/i.test(z.stroke))cur.stroke=z.stroke;if(/^#[0-9a-f]{6}$/i.test(z.fill))cur.fill=z.fill}}catch(e){}
 // the "..." settings of the freehand tool
 const popOff=()=>{$('pop').hidden=true};
 const popOn=()=>{const h=cur.fh,p=$('pop'),b=document.querySelector('[data-o=fh]').getBoundingClientRect(),row=(k,t,mx,u,off)=>`<div class="f"><label for="fh-${k}">${t}</label><input type="range" id="fh-${k}" data-k="${k}" min="0" max="${mx}" value="${h[k]}"${off?' disabled':''}><output>${h[k]}${u}</output></div>`,no=h.close||!h.sim;
@@ -657,7 +674,7 @@ else if(BX.includes(tool)){const no=frame(l)?'':' disabled';x=modes()+`<div clas
 else if(tool==='curv')x=`<div class="g"><button class="ic" data-o="smooth" aria-label="Smooth: round the point" title="Smooth: round the point">${I('<path d="M2 20C3 3 21 3 22 20"/><rect x="9.500" y="4.700" width="5" height="5" fill="currentColor"/>')}</button><button class="ic" data-o="corner" aria-label="Peak: make a corner" title="Peak: make a corner">${I('<path d="M3 20 12 7l9 13"/><rect x="9.500" y="4.500" width="5" height="5" fill="currentColor"/>')}</button></div>`;
 else if(tool==='shape')x=`<div class="g"><button class="ic" data-o="oval" aria-pressed="${cur.kind==='oval'}" aria-label="Circle" title="Circle">${I('<circle cx="12" cy="12" r="8.500"/>')}</button><button class="ic" data-o="rect" aria-pressed="${cur.kind==='rect'}" aria-label="Rectangle" title="Rectangle">${I('<rect x="4" y="4" width="16" height="16"/>')}</button></div><label class="ck"><input type="checkbox" id="shF"${cur.shF?' checked':''}>Fill</label>${c}<label class="ck"><input type="checkbox" id="shS"${cur.shS?' checked':''}>Stroke</label>${wbar()}`;
 else if(tool==='free'){const h=cur.fh;x=`<button class="ic" data-o="fh" aria-haspopup="dialog" aria-label="Freehand options" title="Freehand options">...</button><label class="ck"><input type="checkbox" id="fhC"${h.close?' checked':''}>Auto-close</label><label class="ck${h.close?' no':''}"><input type="checkbox" id="fhS"${h.sim?' checked':''}${h.close?' disabled':''}>Simulate pressure</label>${h.close?c:wbar()}<label for="tol">Smoothing</label><input type="range" id="tol" min="1" max="10" value="${cur.tol}">`}
-else if(tool==='width'){const z=inP(),i=z[0];x=`<label for="lw">Width</label><input type="number" id="lw" min="0" step="0.5" value="${i?+(i.s.sw*(i.p[5]??1)).toFixed(1):''}"${i?'':' disabled'}><button data-o="wreset"${l?'':' disabled'}>Reset</button>`;t=z.length?z.length+' point'+(z.length>1?'s':'')+'. '+h:l?h:'Click an object'}
+else if(tool==='width'){const z=inP(),i=z[0];x=`<label for="lw">Width</label><input type="number" id="lw" min="0" step="0.5" value="${i?+(i.s.sw*(i.p[5]??1)).toFixed(1):''}"${i?'':' disabled'}><button data-o="wreset"${l?'':' disabled'}>Reset</button><label class="ck"><input type="checkbox" id="wSoft"${cur.wSoft?' checked':''}>Soft</label><label for="wRad">Radius</label><input type="range" id="wRad" min="5" max="1000" value="${cur.wR}"${cur.wSoft?'':' disabled'}><output>${Math.round(cur.wR)}</output>`;t=z.length?z.length+' point'+(z.length>1?'s':'')+'. '+h:l?h:'Click an object'}
 else if(tool==='hide'){x=`<button data-o="showall"${l?'':' disabled'}>Show all</button>`;t=l?h:'Click an object'}
 else if(tool==='mag'){x=`<div class="g"><button class="ic" data-o="pull" aria-pressed="${!cur.relax}" aria-label="Pull points" title="Pull points">${I('<path d="M5 4v8a7 7 0 0 0 14 0V4h-4.500v8a2.500 2.500 0 0 1-5 0V4ZM5 8h4.500M14.500 8H19"/>')}</button><button class="ic" data-o="relax" aria-pressed="${cur.relax}" aria-label="Relax points (Shift)" title="Relax points (Shift)">${I('<path d="m2 8 3-4 3 5 3-5 3 5 3-5 4 4"/><path d="M2 18c6-4 14-4 20 0"/>')}</button></div><label for="magR">Radius</label><input type="range" id="magR" min="5" max="400" value="${cur.mag}"><output>${Math.round(cur.mag)}</output><label class="ck"><input type="checkbox" id="magS"${cur.magS?' checked':''}>Selected points only</label>`;t=(many()?also.size+' items. ':l?esc(l.name)+'. ':'Click an object. ')+(cur.relax?'Brush over the points to relax them':h)}
 else if(tool==='bucket'||tool==='drop'||tool==='add')x=c;
@@ -685,7 +702,7 @@ if(o==='wreset'){const z=inP();for(const{o:q,s,p}of z.length?z:magOn().flatMap(o
 if(o==='showall'){for(const q of new Set(picked().flatMap(leaves)))for(const s of shapesOf(q))for(const p of s.pts)if(p[6])setPt(q,s.id,p[4],{6:0});commit()}
 if(o==='pull'||o==='relax')cur.relax=o==='relax';if(o==='oval'||o==='rect')cur.kind=o;if(o==='fit'){fitView();view()}if(o==='wig'){wig=!wig;if(wig)loop()}opt();draw()};
 $('opt').onchange=e=>{if(e.target.id==='lw'){const v=Math.max(0,+e.target.value||0);for(const{o,s,p}of inP())if(s.sw>0)setPt(o,s.id,p[4],{5:Math.min(60,v/s.sw)});commit();draw()}};
-$('opt').oninput=e=>{if(e.target.id==='shF'||e.target.id==='shS'){const o=e.target.id==='shF'?'shS':'shF';cur[e.target.id]=e.target.checked;if(!cur.shF&&!cur.shS){cur[o]=true;$(o).checked=true}}if(e.target.id==='curF')cur.fill=e.target.value;if(e.target.id==='curS')cur.stroke=e.target.value;if(e.target.id==='curW'){cur.sw=+e.target.value;e.target.nextElementSibling.textContent=cur.sw}if(e.target.id==='fhC'||e.target.id==='fhS'){cur.fh[e.target.id==='fhC'?'close':'sim']=e.target.checked;popOff();opt()}saveCur();if(e.target.id==='magS'){cur.magS=e.target.checked;draw()}if(e.target.id==='magR')setMag(+e.target.value);if(e.target.id==='tol')cur.tol=+e.target.value};
+$('opt').oninput=e=>{if(e.target.id==='wSoft'){cur.wSoft=e.target.checked;saveCur();opt();return draw()}if(e.target.id==='wRad'){setWR(+e.target.value);draw()}if(e.target.id==='shF'||e.target.id==='shS'){const o=e.target.id==='shF'?'shS':'shF';cur[e.target.id]=e.target.checked;if(!cur.shF&&!cur.shS){cur[o]=true;$(o).checked=true}}if(e.target.id==='curF')cur.fill=e.target.value;if(e.target.id==='curS')cur.stroke=e.target.value;if(e.target.id==='curW'){cur.sw=+e.target.value;e.target.nextElementSibling.textContent=cur.sw}if(e.target.id==='fhC'||e.target.id==='fhS'){cur.fh[e.target.id==='fhC'?'close':'sim']=e.target.checked;popOff();opt()}saveCur();if(e.target.id==='magS'){cur.magS=e.target.checked;draw()}if(e.target.id==='magR')setMag(+e.target.value);if(e.target.id==='tol')cur.tol=+e.target.value};
 // tooltips of our own: they show at once, the browser's take about a second
 let tt,tipOn=null;const tipOff=()=>{clearTimeout(tt);tipOn=null;$('tip').hidden=true};
 addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest?.('[title],[data-tip]');if(b===tipOn)return;const quick=!$('tip').hidden;tipOff();if(!b)return;if(b.title){b.dataset.tip=b.title;b.removeAttribute('title')}tipOn=b;
@@ -969,6 +986,7 @@ addEventListener('keydown',e=>{if($('dlg').open||/^(text|file|number)$/.test(e.t
 if(c&&!e.altKey){const a=(e.shiftKey?{z:'redo',v:'place',a:'none',i:'inv',g:'ungroup'}:{z:'undo',y:'redo',a:'all',l:'conn',c:'copy',x:'cut',v:'paste',d:'dup',g:'group'})[y];if(a){e.preventDefault();return edit(a)}}if(c||e.altKey)return;if((e.key==='>'||e.key==='<')&&shpsOf()){e.preventDefault();return edit(e.key==='>'?'grow':'shrink')}
 if(y==='escape'){if(!$('pop').hidden)return popOff();if(pick)pickOff();else if(pen)pen=null;else if(P.size)P.clear();else pickLayer(ss?sel:many()?null:by(sel)?.par||null);ui();return draw()}if(y==='enter'&&pen)return closePen();
 if(y==='delete'||y==='backspace')return delSel();
+if(tool==='width'&&cur.wSoft&&(e.key==='['||e.key===']')){setWR(cur.wR*(e.key===']'?1.12:1/1.12));return draw()}
 if(tool==='mag'&&(e.key==='['||e.key===']'))return setMag(cur.mag*(e.key===']'?1.12:1/1.12));
 const t=Object.values(info).find(t=>t[2].toLowerCase()===y);if(t)setTool(t[0])});
 const ro=new ResizeObserver(size);ro.observe($('stage'));opt();ui();
