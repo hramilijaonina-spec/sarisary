@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Atelier d'animation</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.8, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where layers are dragged to reorder or nest them in groups. A person draws several shapes per layer, moves, stretches or turns a shape or a whole layer, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a track matte, and saves the project to a file. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.9, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where layers are dragged to reorder or nest them in groups. A person draws several shapes per layer, moves, stretches or turns a shape or a whole layer, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a track matte, and saves the project to a file. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -64,13 +64,13 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}@me
 .row{position:relative}.row.dg{opacity:.4}.row.dI{background:var(--sel);outline:2px solid #ffb443;outline-offset:-2px}
 .row.dB::after,.row.dA::after{content:"";position:absolute;left:4px;right:0;height:3px;border-radius:2px;background:#ffb443;z-index:2;pointer-events:none}.row.dB::after{top:-2px}.row.dA::after{bottom:-2px}
 #ghost{position:fixed;z-index:21;top:0;left:0;background:#ffb443;color:#1b1408;font-weight:600;padding:4px 9px;border-radius:5px;pointer-events:none;white-space:nowrap}
-#tree{-webkit-touch-callout:none}.fd{flex:none;color:#ffb443}
+#tree{-webkit-touch-callout:none}.nm .kd{flex:none;overflow:visible}.kd svg{stroke-width:1.4}.kd.layer{color:#8fb4ff}.kd.group{color:#ffb443}.kd.shape{color:#7fd6a4}
 .row button{border:0;background:none}
 .tg{width:var(--b);height:var(--b);padding:0;display:grid;place-items:center;place-content:center;flex:none}.tg svg{scale:.85}
 .nm{flex:1;display:flex;align-items:center;gap:8px;text-align:left;padding:0 8px 0 2px}ul ul .nm{padding-left:6px}
 .nm i{width:16px;height:16px;border-radius:4px;flex:none;border:1px solid #0003}
-.nm span{flex:1;overflow:hidden;text-overflow:ellipsis}.nm b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis}
-.nm em{font-style:normal;color:var(--dim);max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.nm span{flex:1;overflow:hidden;text-overflow:ellipsis}.nm b{flex:0 0 auto;max-width:100%;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.nm em{flex:1 1 0;text-align:right;font-style:normal;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .row .nm[aria-pressed]{background:none;color:inherit}
 .off .nm{opacity:.45}
 body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
@@ -81,7 +81,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Atelier <small>V0.2.8</small></h1>
+<h1>Atelier <small>V0.2.9</small></h1>
 <button class="ic" id="undo" aria-label="Annuler" title="Annuler"><svg width="20" height="20"><path d="M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H8"/></svg></button>
 <button class="ic" id="redo" aria-label="Rétablir" title="Rétablir"><svg width="20" height="20"><path d="m13 3 4 4-4 4M17 7H8a5 5 0 0 0 0 10h4"/></svg></button>
 <button class="ic" id="open" aria-label="Ouvrir un projet" title="Ouvrir un projet"><svg width="20" height="20"><path d="M2 16V4h5l2 2h7v3M2 16l3-7h14l-3 7Z"/></svg></button>
@@ -470,9 +470,12 @@ const sw=s=>`<i style="background:${s&&s.fillOn?esc(s.fill):'transparent'}${s?.s
 const ui=scroll=>{const Q=$('tree'),t=$('layers').scrollTop,l=by(sel),z=l&&l.shapes,i=ss&&!l.src?z.findIndex(s=>s.id===ss):l?sibs(l).indexOf(l):0,n=ss&&!l.src?z.length:l?sibs(l).length:0,no=!l||(ss&&l.src),w=ss?'la forme':'le calque';
 if(l&&shown!==sel+'|'+ss){up2(l).forEach(g=>OPEN.add(g.id));if(ss)OPEN.add(sel);shown=sel+'|'+ss}$('props').innerHTML=propsUI();
 $('bar').innerHTML=`${btn('new','Nouveau calque','<path d="M12 4v16M4 12h16"/>')}${btn(ss?'sDup':'dup','Dupliquer '+w,DUP,no)}<button data-a="inst"${l?'':' disabled'}>Instance</button>${btn(ss?'sUp':'up','Monter '+w,UP,no||!i)}${btn(ss?'sDn':'dn','Descendre '+w,DN,no||i===n-1)}${btn(ss?'sDel':'del','Supprimer '+w,BIN,no)}`;
+// one icon per kind of row; new kinds of object (images...) only need a line here
+const KIND={layer:['Calque','<path d="m8 1.500 6.500 3.500L8 8.500 1.500 5ZM1.500 8 8 11.500 14.500 8M1.500 11 8 14.500l6.500-3.500"/>'],group:['Groupe','<path d="M1.500 13V3h4.500l1.500 2h7v8Z"/>'],shape:['Forme','<path d="M3 13C3 6 6 3 13 3c0 7-3 10-10 10Z"/><rect x="1.500" y="11.500" width="3" height="3" fill="currentColor"/><rect x="11.500" y="1.500" width="3" height="3" fill="currentColor"/>']};
+const kind=t=>`<span class="kd ${t}" title="${KIND[t][0]}"><svg width="16" height="16" aria-label="${KIND[t][0]}" role="img">${KIND[t][1]}</svg></span>`;
 const item=l=>{const m=l.matte&&by(l.matte),z=l.grp?kids(l):shapesOf(l),o=OPEN.has(l.id)&&z.length,dim=seen(l)?'':' off';
-return`<li><div class="row${l.id===sel?ss?' in':' on':''}${l===home()?' live':''}${dim}" data-id="${esc(l.id)}"><button class="tg" data-tg aria-expanded="${!!o}" aria-label="${o?'Replier':'Déplier'} ${esc(l.name)}"${z.length?'':' disabled'}><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M4.5 8h7${o?'':'M8 4.5v7'}"/></svg></button><button class="ic" data-eye aria-label="Afficher ou masquer ${esc(l.name)}">${eye(l.vis)}</button><button class="nm" aria-pressed="${l.id===sel&&!ss}">${l.grp?'<svg class="fd" width="16" height="16"><path d="M1.5 13V3h4.5l1.500 2h7v8Z"/></svg>':''}<b>${esc(l.name)}</b><em>${[l.src?'instance':'',m?'matte : '+esc(m.name):''].filter(Boolean).join(', ')}</em></button></div>
-${o?`<ul>${l.grp?z.map(item).join(''):z.map(s=>`<li><div class="row${l.id===sel&&s.id===ss?' on':''}${dim}" data-l="${esc(l.id)}" data-s="${esc(s.id)}"><button class="nm" aria-pressed="${l.id===sel&&s.id===ss}">${sw(s)}<span>${esc(s.name)}</span></button></div></li>`).join('')}</ul>`:''}</li>`};
+return`<li><div class="row${l.id===sel?ss?' in':' on':''}${l===home()?' live':''}${dim}" data-id="${esc(l.id)}"><button class="tg" data-tg aria-expanded="${!!o}" aria-label="${o?'Replier':'Déplier'} ${esc(l.name)}"${z.length?'':' disabled'}><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M4.5 8h7${o?'':'M8 4.5v7'}"/></svg></button><button class="ic" data-eye aria-label="Afficher ou masquer ${esc(l.name)}">${eye(l.vis)}</button><button class="nm" aria-pressed="${l.id===sel&&!ss}">${kind(l.grp?'group':'layer')}<b>${esc(l.name)}</b>${l.src||m?`<em title="${[l.src?'Instance de '+esc(by(l.src).name):'',m?'Matte : '+esc(m.name):''].filter(Boolean).join(', ')}">${[l.src?'instance':'',m?'matte : '+esc(m.name):''].filter(Boolean).join(', ')}</em>`:''}</button></div>
+${o?`<ul>${l.grp?z.map(item).join(''):z.map(s=>`<li><div class="row${l.id===sel&&s.id===ss?' on':''}${dim}" data-l="${esc(l.id)}" data-s="${esc(s.id)}"><button class="nm" aria-pressed="${l.id===sel&&s.id===ss}">${kind(s.type||'shape')}${sw(s)}<span>${esc(s.name)}</span></button></div></li>`).join('')}</ul>`:''}</li>`};
 Q.innerHTML=D.layers.filter(l=>!l.par).map(item).join('');
 $('layers').scrollTop=t;$('undo').disabled=!U.length&&!pen;$('redo').disabled=!R.length;opt();if(scroll===true)Q.querySelector('.on')?.scrollIntoView({block:'nearest'})};
 // a style is shared, so it is only kept when the scale does not change
