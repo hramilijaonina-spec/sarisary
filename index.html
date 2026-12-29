@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.27, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.28, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -78,6 +78,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}@me
 .tg{width:var(--b);height:var(--b);padding:0;display:grid;place-items:center;place-content:center;flex:none}.tg svg{scale:.85}.tg.no{visibility:hidden}
 .nm{flex:1;display:flex;align-items:center;gap:8px;text-align:left;padding:0 8px 0 2px}ul ul .nm{padding-left:6px}
 .nm i{width:16px;height:16px;border-radius:4px;flex:none;border:1px solid #0003}
+.ren{flex:1;min-width:0;height:24px;padding:0 6px;font:inherit;user-select:text;-webkit-user-select:text}
 .nm span{flex:1;overflow:hidden;text-overflow:ellipsis}.nm b{flex:0 0 auto;max-width:100%;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .nm em{flex:1 1 0;text-align:right;font-style:normal;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .row .nm[aria-pressed]{background:none;color:inherit}
@@ -90,7 +91,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.27</small></h1>
+<h1>Kisarisary <small>V0.2.28</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -355,7 +356,7 @@ setDir(z,i,s.open,an);setPt(l,t.sid,t.pid,two?{3:len,7:p[7],8:into-an,9:il}:{3:l
 const onTan=(l,x,y)=>{let t=null,d=(touch?20:9)*dpr;for(const c of tangents(l)){const e=Math.hypot(c.b[0]-x,c.b[1]-y);if(e<d){d=e;t=c}}return t&&{t,d}};
 const tap=(x,y)=>{const h=hit(x,y);pickLayer(h?(tool==='trans'?aim(h.l):h.l).id:null)};
 const create=(p,name,look={},open=false)=>{const l=fresh1(name+' '+D.n),m=inv(M(l));if(look.sw)look.sw*=mag(m);
-l.shapes=[{id:uid(),name:l.name,...LOOK,fill:cur.fill,...look,open,style:null,pts:carry(p,m,open).map(q=>[q[0],q[1],q[2]?1:0,q[3]??1,D.n++,q[5]??1,q[6]||0,q[7]||0,q[8]||0,q[9]??-1])}];pivot(l);pickLayer(l.id)};
+l.shapes=[{id:uid(),name:l.name,...LOOK,fill:cur.fill,stroke:cur.stroke,...look,open,style:null,pts:carry(p,m,open).map(q=>[q[0],q[1],q[2]?1:0,q[3]??1,D.n++,q[5]??1,q[6]||0,q[7]||0,q[8]||0,q[9]??-1])}];pivot(l);pickLayer(l.id)};
 const mk=o=>({id:uid(),x:0,y:0,r:0,sx:1,sy:1,k:0,px:null,py:null,op:1,vis:true,matte:null,inv:false,src:null,look:null,ov:{},shapes:[],grp:false,par:null,...o});
 const blank=(name,at,par=null)=>{const o=mk({name,par});D.layers.splice(Math.max(0,at),0,o);return o};
 // a new layer just above the active one, or at the top of the active group
@@ -507,7 +508,7 @@ free(l,x,y){drag={x,y,free:[[(x-ox)/k,(y-oy)/k,press]]}},
 shape(l,x,y){const p=[(x-ox)/k,(y-oy)/k];drag={x,y,prev:shapePts(...p,...p)}},
 pickS(l,x,y){xf(l,x,y,true)},xform(l,x,y){xf(l,x,y,false)},
 bucket(l,x,y){const h=hit(x,y);if(!h)return;pickLayer(h.l.id);look({bake:true,fill:cur.fill,fillOn:true});commit()},
-drop(l,x,y){const h=hit(x,y);if(h){cur.fill=h.s.fill;opt()}},
+drop(l,x,y){const h=hit(x,y);if(h){if(h.s.fillOn||!h.s.strokeOn)nextCol('fill',h.s.fill);else nextCol('stroke',h.s.stroke);opt()}},
 pan(l,x,y){drag={x,y,v:{...V}}},
 zoom(l,x,y){drag={x,y,z:1}}};
 // a shape keeps its own properties while it is linked to a style. Edits go to the style when linked, to the shape otherwise.
@@ -527,7 +528,7 @@ const CU={cut:csr(tip2+sgn('M15 25l4-6M21 19l5 4'),4,3,'pointer'),peak:csr(tip2+
 rot:csr(['#111" stroke-width="5','#fff" stroke-width="2.200'].map(c=>`<path d="M20.500 9A8 8 0 1 0 22 14M21.500 4v5.500H16" stroke="${c}"/>`).join(''),14,14,'grab')};
 let mouse=null;
 const modeOf=e=>e.shiftKey?'add':e.altKey?'sub':cur.mode;
-const hover=e=>{if(pc)return;if(e&&'clientX'in e)mouse=xy(e);if(!mouse||drag||pinch)return;const[x,y]=mouse,l=by(sel),md=e?modeOf(e):cur.mode;let c='default',h=null;
+const hover=e=>{if(e&&'clientX'in e&&space)mouse=xy(e);if(space){if(!drag)cv.style.cursor='grab';return}if(pc)return;if(e&&'clientX'in e)mouse=xy(e);if(!mouse||drag||pinch)return;const[x,y]=mouse,l=by(sel),md=e?modeOf(e):cur.mode;let c='default',h=null;
 if((tool==='width'||tool==='hide')&&!pick&&!wig){let h=null,c='default';if(tool==='width'){h=l?nearAny(x,y)?.p[4]??null:null;c=h!==null?'ew-resize':'default'}else edge=l?onLine(x,y):null;if(edge)c='pointer';if(c==='default'&&hit(x,y))c='pointer';hov=h;cv.style.cursor=c;return draw()}
 if(tool==='mag'&&!pick&&!wig){soft1=!!(e&&e.shiftKey);cv.style.cursor=e&&e.altKey?'ew-resize':'crosshair';return draw()}
 if(pick||['free','shape','bucket','drop'].includes(tool))c='crosshair';else if(tool==='pan')c='grab';else if(tool==='zoom')c='zoom-in';else if(!wig&&!pen){
@@ -543,12 +544,16 @@ if(pen&&tool==='add')draw();
 cv.style.cursor=c;if(h!==hov){hov=h;draw()}};
 cv.onpointerleave=()=>{if(pc)loupeOff();if(snapAt||edge){snapAt=edge=null;draw()}if(tool==='mag')draw();mouse=null;if(hov!==null){hov=null;draw()}};
 for(const t of['keydown','keyup'])addEventListener(t,e=>{if(e.key==='Shift'||e.key==='Alt'){if(e.key==='Alt'&&mouse)e.preventDefault();hover(e)}});
-cv.onpointerdown=e=>{e.preventDefault();if(pc){if(e.isPrimary&&!e.button){pc.drag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}loupe(e,true)}return}touch=e.pointerType==='touch';press=e.pointerType==='pen'?e.pressure:.5;snapAt=null;how=modeOf(e);mod=e.shiftKey?'add':e.altKey?'sub':null;document.activeElement?.blur?.();const q=xy(e);ptr.set(e.pointerId,q);try{cv.setPointerCapture(e.pointerId)}catch(_){}
+// Space held: the hand takes over from any tool, until the button is released
+let space=false;const spaceUp=()=>{if(!space)return;space=false;if(!drag)cv.style.cursor='';hover()};
+addEventListener('keydown',e=>{if(e.key!==' '||$('dlg').open||!$('menu').hidden||/^(text|file|number)$/.test(e.target.type)||e.target.tagName==='SELECT')return;e.preventDefault();if(!space){space=true;if(!drag){cv.style.cursor='grab';loupeOff();cv.style.cursor='grab'}}});
+addEventListener('keyup',e=>{if(e.key===' '&&space){e.preventDefault();spaceUp()}});addEventListener('blur',spaceUp);
+cv.onpointerdown=e=>{e.preventDefault();if(space&&!e.button&&!ptr.size){const q=xy(e);ptr.set(e.pointerId,q);try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={x:q[0],y:q[1],v:{...V},hand:true};cv.style.cursor='grabbing';return}if(pc){if(e.isPrimary&&!e.button){pc.drag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}loupe(e,true)}return}touch=e.pointerType==='touch';press=e.pointerType==='pen'?e.pressure:.5;snapAt=null;how=modeOf(e);mod=e.shiftKey?'add':e.altKey?'sub':null;document.activeElement?.blur?.();const q=xy(e);ptr.set(e.pointerId,q);try{cv.setPointerCapture(e.pointerId)}catch(_){}
 if(ptr.size===2){if(drag){if(drag.pen){pen.pop();if(!pen.length)pen=null}else if(!drag.v)back();drag=null}pinch=two();ui();return draw()}
 if(ptr.size>2)return;if(pick)return setMatte(hit(...q)?.l.id);if(wig)return;
 if(e.button===1){drag={x:q[0],y:q[1],v:{...V}};return}
 T[tool](by(sel),...q);if(!drag||drag.items||drag.move)ui(true);draw()};
-cv.onpointermove=e=>{if(pc){if(e.isPrimary)loupe(e,pc.drag);return}if(!ptr.has(e.pointerId)){if(e.pointerType!=='touch'){touch=false;hover(e)}return}const[x,y]=xy(e);ptr.set(e.pointerId,[x,y]);
+cv.onpointermove=e=>{if(pc&&!drag?.hand){if(space)return;if(e.isPrimary)loupe(e,pc.drag);return}if(!ptr.has(e.pointerId)){if(e.pointerType!=='touch'){touch=false;hover(e)}return}const[x,y]=xy(e);ptr.set(e.pointerId,[x,y]);
 if(pinch){if(ptr.size<2)return;const n=two();V.x-=(n.x-pinch.x)/k;V.y-=(n.y-pinch.y)/k;view();zoom(n.d/pinch.d,n.x,n.y);pinch=n;return}
 if(!drag)return;const g=drag,l=g.l,dx=(x-g.x)/k,dy=(y-g.y)/k;if(Math.hypot(x-g.x,y-g.y)>5*dpr)g.mv=true;
 if((g.items||g.move||g.pvt)&&!g.mv&&(g.tap||g.pvt))return;
@@ -591,7 +596,7 @@ if(!got&&!had&&!ss&&g.how!=='sub'){const z=inBoxAll(...b);if(z.some(i=>i!==l.id)
 if(g.free)freehand(g.free);
 if(g.prev&&Math.hypot(x-g.x,y-g.y)>10*dpr)create(g.prev,cur.kind==='rect'?'Rectangle':'Oval');
 commit();draw()};
-cv.onpointerup=e=>{if(pc){pc.drag=false;if(e.pointerType==='touch')loupeOff();return}up(e);if(e.pointerType!=='touch')hover(e)};cv.onpointercancel=e=>{if(pc){pc.drag=false;loupeOff();return}up(e)};
+cv.onpointerup=e=>{if(drag?.hand){ptr.delete(e.pointerId);drag=null;cv.style.cursor=space?'grab':'';return hover(e)}if(pc){if(pc.drag){pc.drag=false;pc.took=true;palClose();hover(e)}return}up(e);if(e.pointerType!=='touch')hover(e)};cv.onpointercancel=e=>{if(drag?.hand){ptr.delete(e.pointerId);drag=null;return}if(pc){pc.drag=false;loupeOff();return}up(e)};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),...xy(e))},{passive:false});
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),I=d=>`<svg width="24" height="24" aria-hidden="true">${d}</svg>`;
@@ -619,8 +624,8 @@ const info=Object.fromEntries(TL.flatMap(g=>g[1]).map(t=>[t[0],t]));
 $('tools').innerHTML=TL.map(([g,t])=>`<h2>${g}</h2><div>${t.map(([i,n,s,,c])=>`<button class="ic" data-t="${i}" aria-label="${n}" title="${n} (${s})">${c}</button>`).join('')}</div>`).join('');
 const modes=()=>`<div class="g">${[['new','Nouvelle sélection','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/>'],['add','Ajouter à la sélection (Shift)','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/><path d="M12 8v8M8 12h8"/>'],['sub','Soustraire de la sélection (Option / Alt)','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/><path d="M8 12h8"/>']].map(([m,n,d])=>`<button class="ic" data-m="${m}" aria-pressed="${cur.mode===m}" aria-label="${n}" title="${n}">${I(d)}</button>`).join('')}</div>`;
 const wbar=()=>colr('curS',cur.stroke,'Couleur du stroke')+`<label for="curW">Width</label><input type="range" id="curW" min="1" max="80" value="${cur.sw}"><output>${cur.sw}</output>`;
-const saveCur=()=>{try{localStorage.setItem('kisarisary-outils',JSON.stringify({fh:cur.fh,tol:cur.tol,stroke:cur.stroke,sw:cur.sw}))}catch(e){}};
-try{const z=JSON.parse(localStorage.getItem('kisarisary-outils'));if(z){Object.assign(cur.fh,z.fh);cur.tol=num(z.tol,5);cur.sw=num(z.sw,8);if(/^#[0-9a-f]{6}$/i.test(z.stroke))cur.stroke=z.stroke}}catch(e){}
+const saveCur=()=>{try{localStorage.setItem('kisarisary-outils',JSON.stringify({fh:cur.fh,tol:cur.tol,fill:cur.fill,stroke:cur.stroke,sw:cur.sw}))}catch(e){}};
+try{const z=JSON.parse(localStorage.getItem('kisarisary-outils'));if(z){Object.assign(cur.fh,z.fh);cur.tol=num(z.tol,5);cur.sw=num(z.sw,8);if(/^#[0-9a-f]{6}$/i.test(z.stroke))cur.stroke=z.stroke;if(/^#[0-9a-f]{6}$/i.test(z.fill))cur.fill=z.fill}}catch(e){}
 // the "..." settings of the freehand tool
 const popOff=()=>{$('pop').hidden=true};
 const popOn=()=>{const h=cur.fh,p=$('pop'),b=document.querySelector('[data-o=fh]').getBoundingClientRect(),row=(k,t,mx,u,off)=>`<div class="f"><label for="fh-${k}">${t}</label><input type="range" id="fh-${k}" data-k="${k}" min="0" max="${mx}" value="${h[k]}"${off?' disabled':''}><output>${h[k]}${u}</output></div>`,no=h.close||!h.sim;
@@ -669,8 +674,9 @@ tt=setTimeout(()=>{if(!b.isConnected)return;const t=$('tip'),r=b.getBoundingClie
 const x=left?r.right+6:Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2)),y=left?r.top+r.height/2-h/2:r.bottom+h+8>innerHeight?r.top-h-5:r.bottom+5;t.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`},quick?0:120)});
 addEventListener('pointerdown',tipOff,true);document.documentElement.addEventListener('pointerleave',tipOff);
 let st;const say=t=>{$('hint').textContent=t;$('hint').hidden=false;clearTimeout(st);st=setTimeout(()=>{if(!pick)$('hint').hidden=true},700+t.length*22)};
-const pickOff=()=>{pick=false;document.body.classList.remove('pick');$('hint').hidden=true};
-const pickOn=()=>{pick=true;tab(false);document.body.classList.add('pick');clearTimeout(st);$('hint').textContent='Touche l\'objet ou le groupe qui servira de mask';$('hint').hidden=false};
+const pickOff=()=>{pick=false;$('wire').innerHTML='';document.body.classList.remove('pick');$('hint').hidden=true};
+const PICK='Clique l\'objet ou le groupe qui servira de mask (Échap pour annuler)';
+const pickOn=()=>{pick=true;tab(false);document.body.classList.add('pick');clearTimeout(st);$('hint').textContent=PICK;$('hint').hidden=false};
 // colour picker: it drives the swatch it was opened from; one undo step per opening
 let pc=null;
 const toHex=(h,s,v)=>'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round((v-v*s*Math.max(0,Math.min(k,4-k,1)))*255).toString(16).padStart(2,'0')}).join('');
@@ -678,7 +684,8 @@ const toHsv=c=>{const[r,g,b]=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255),v=Ma
 const readHex=t=>{let c=t.trim().replace(/^(#|0x)/i,'');if(/^[0-9a-f]{3}$/i.test(c))c=[...c].map(x=>x+x).join('');return/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(c)?'#'+c.slice(0,6).toLowerCase():null};
 const palShow=typing=>{const p=$('pal'),[h,s,v]=pc.hsv,k=p.querySelector('i');p.style.setProperty('--h',toHex(h,1,1));p.style.setProperty('--c',pc.c);k.style.left=s*100+'%';k.style.top=(1-v)*100+'%';$('hue').value=h;if(!typing)$('hex').value=pc.c.toUpperCase();$('hex').setAttribute('aria-invalid','false')};
 const palSet=(c,typing)=>{pc.c=c;const b=$(pc.id);if(b){b.value=c;b.style.setProperty('--c',c);b.dispatchEvent(new Event('input',{bubbles:true}))}palShow(typing)};
-const palClose=undo=>{if(!pc)return;if(undo&&pc.c!==pc.from)palSet(pc.from);const b=$(pc.id),ch=pc.c!==pc.from||undo;pc=null;$('pal').hidden=true;loupeOff();if(b&&ch)b.dispatchEvent(new Event('change',{bubbles:true}))};
+const nextCol=(k,c)=>{cur[k]=c;const b=$(k==='fill'?'curF':'curS');if(b){b.value=c;b.style.setProperty('--c',c)}saveCur()};
+const palClose=undo=>{if(!pc)return;if(undo&&pc.c!==pc.from)palSet(pc.from);const b=$(pc.id),ch=pc.c!==pc.from||undo;if(!undo&&(ch||pc.took))nextCol(/^(fill|curF)$/.test(pc.id)?'fill':'stroke',pc.c);pc=null;$('pal').hidden=true;loupeOff();if(b&&ch)b.dispatchEvent(new Event('change',{bubbles:true}))};
 addEventListener('pointerdown',e=>{pal=e.pointerType;if(pc&&e.target!==cv&&!e.target.closest('#pal')){pc.again=e.target.closest('.sw')?.id===pc.id;const g=pc.again&&pc.id;palClose();skip=g}else skip=null},true);
 let pal='mouse',skip=null;
 addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||b.disabled)return;if(skip===b.id){skip=null;return}const z=toHsv(b.value);pc={id:b.id,c:b.value,from:b.value,hsv:[z[0]??0,z[1],z[2]]};
@@ -699,7 +706,10 @@ const loupe=(e,take)=>{const up=e.pointerType==='touch'?64:0,q=cv.getBoundingCli
 if(take&&c&&c!==pc.c){const z=toHsv(c);pc.hsv=[z[0]??pc.hsv[0],z[1],z[2]];palSet(c)}
 L.toggleAttribute('hidden',false);L.style.transform=`translate(${X}px,${Y}px)`;$('lpT').style.stroke=c||pc.c;$('lpB').style.stroke=pc.from;L.style.opacity=c?1:.55;cv.style.cursor='none'};
 const loupeOff=()=>{$('loupe').toggleAttribute('hidden',true);cv.style.cursor=''};
-const setMatte=t=>{const ls=picked();pickOff();if(!ls.length||!t||ls.some(l=>l.id===t))return;for(const l of ls)if(!canMask(l,by(t)))return say(holds(l,by(t))||holds(by(t),l)?'Un groupe ne peut pas être le mask de ce qu\'il contient':by(t).name+' dépend déjà de '+l.name+' : le mask tournerait en boucle');for(const l of ls)l.matte=t;commit();draw()};
+const setMatte=(t,dropped)=>{const ls=picked();if(dropped||!ls.length)pickOff();
+// a click beside an object, or on one that cannot be used, leaves the lasso in hand
+const no=m=>{if(!pick)return say(m);clearTimeout(st);$('hint').textContent=m+'. Clique un autre objet, ou Échap';$('hint').hidden=false};
+if(!ls.length||(!t&&!pick))return;if(!t)return no('Rien ici');if(ls.some(l=>l.id===t))return no('Un objet ne peut pas être son propre mask');for(const l of ls)if(!canMask(l,by(t)))return no(holds(l,by(t))||holds(by(t),l)?'Un groupe ne peut pas être le mask de ce qu\'il contient':by(t).name+' dépend déjà de '+l.name+' : le mask tournerait en boucle');pickOff();for(const l of ls)l.matte=t;commit();draw()};
 
 const eye=v=>I(`<path d="M3 12q9-12 18 0-9 12-18 0Z"/>${v?'<circle cx="12" cy="12" r="3" fill="currentColor"/>':'<path d="m5 19 14-14"/>'}`);
 const rng=(id,t,v,mn,mx,u='')=>`<div class="f"><label for="${id}">${t}</label><input type="range" id="${id}" min="${mn}" max="${mx}" value="${Math.round(v)}"><output>${Math.round(v)}${u}</output></div>`;
@@ -720,7 +730,7 @@ ${t?`<div class="f"><label for="snm">Nom du style</label><input type="text" id="
 <div class="f"><label for="sty">Style</label><select id="sty">${mix?'<option value="-" selected disabled>Plusieurs</option>':''}<option value="">Aucun</option>${D.styles.map(o=>`<option value="${esc(o.id)}"${o===t?' selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
 <div class="bs"><button data-a="newS" title="Créer un style à partir de cet objet">Créer</button><button data-a="bake"${t||mix?'':' disabled'} title="Copier le style dans l'objet, puis couper le lien">Appliquer</button><button data-a="unlink"${t||mix?'':' disabled'} title="Retirer le style et retrouver les propriétés de l'objet">Annuler</button></div>`}
 return h+`<hr>${rng('op','Opacité',l.op*100,0,100,'%')}
-<div class="f"><label for="matte">Mask</label><select id="matte">${on.some(q=>q.matte!==l.matte)?'<option value="-" selected disabled>Plusieurs</option>':''}<option value="">Aucun</option>${D.layers.filter(m=>on.every(q=>!holds(q,m)&&!holds(m,q))).map(m=>{const no=on.some(q=>m.id!==q.matte&&!canMask(q,m));return`<option value="${esc(m.id)}"${on.every(q=>q.matte===m.id)?' selected':''}${no?' disabled':''}>${esc(m.name)}${no?' (boucle)':''}</option>`}).join('')}</select><button class="ic lasso" id="lasso" aria-label="Lasso : glisser vers le mask" title="Lasso : glisse vers l'objet ou le groupe">${I('<path d="M12 12a2 2 0 1 1 2-2c0 4-7 4-7-1s10-7 12 0-4 12-11 11"/>')}</button></div>
+<div class="f"><label for="matte">Mask</label><select id="matte">${on.some(q=>q.matte!==l.matte)?'<option value="-" selected disabled>Plusieurs</option>':''}<option value="">Aucun</option>${D.layers.filter(m=>on.every(q=>!holds(q,m)&&!holds(m,q))).map(m=>{const no=on.some(q=>m.id!==q.matte&&!canMask(q,m));return`<option value="${esc(m.id)}"${on.every(q=>q.matte===m.id)?' selected':''}${no?' disabled':''}>${esc(m.name)}${no?' (boucle)':''}</option>`}).join('')}</select><button class="ic lasso" id="lasso" aria-label="Lasso : choisir le mask" title="Lasso : clique ici, puis sur l'objet ou le groupe">${I('<path d="M12 12a2 2 0 1 1 2-2c0 4-7 4-7-1s10-7 12 0-4 12-11 11"/>')}</button></div>
 ${l.matte?`<label class="ck"><input type="checkbox" id="inv"${l.inv?' checked':''}>Inverser le mask</label>`:''}
 ${src?rng('ox','Décalage X',l.x,-120,120)+rng('oy','Décalage Y',l.y,-120,120)+`<p class="note">Copie de ${esc(src.name)} : elle suit l'original.${md?` ${md} point${md>1?'s':''} modifié${md>1?'s':''} ici.`:''}</p><div class="bs">${md?'<button data-a="sync">Recaler sur l\'original</button>':''}<button data-a="det">Détacher</button></div>`:''}
 ${ks?`<p class="note">Original de ${ks} copie${ks>1?'s':''}.</p>`:''}${us?`<p class="note">Sert de mask à ${us} élément${us>1?'s':''}.</p>`:''}
@@ -783,9 +793,10 @@ side.onclick=e=>{if(ate){ate=false;return}const r=e.target.closest('[data-id]'),
 if(e.target.id==='tabL'||e.target.id==='tabS')return tab(e.target.id==='tabS');
 if(e.target.closest('[data-ms]')){tapMany=!tapMany;return ui()}
 if(ac){const l=by(sel);if(!l&&ac.dataset.a!=='new')return;run(ac.dataset.a);commit();draw();return}
-if(!r){if(e.target.closest('#layers')&&!pick){pickLayer(null);ui();draw()}return}const id=r.dataset.id;if(e.target.closest('[data-tg]')){const open=!OPEN.has(id),z=many()&&isOn(id)?picked().filter(l=>l.grp).map(l=>l.id):[id];for(const i of z)open?OPEN.add(i):OPEN.delete(i);return ui()}
+if(!r){if(e.target.closest('#layers')&&!pick&&!e.target.closest('input')){pickLayer(null);ui();draw()}return}const id=r.dataset.id;if(e.target.closest('input'))return;if(e.target.closest('[data-tg]')){const open=!OPEN.has(id),z=many()&&isOn(id)?picked().filter(l=>l.grp).map(l=>l.id):[id];for(const i of z)open?OPEN.add(i):OPEN.delete(i);return ui()}
 if(e.target.closest('[data-eye]')){const v=!by(id).vis;for(const l of many()&&isOn(id)?picked():[by(id)])l.vis=v;commit();draw();return}
 if(pick)return setMatte(id);
+{const n=e.target.closest('button.nm');if(e.detail===2&&n&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey)return rename(n,by(id))}
 if(e.shiftKey){range(id,e.metaKey||e.ctrlKey);ui();draw();return}if(e.metaKey||e.ctrlKey||tapMany){toggle1(id);pivotRow=id;ui();draw();return}pickLayer(id);ui();draw()};
 side.oninput=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;
 if(i==='soft')look({soft:+v});else if(i==='sw')look({sw:+v,...(vis(l)[0]?.strokeOn?{}:{strokeOn:true})});else if(i==='fill')look({fill:v,fillOn:true});else if(i==='stroke')look({stroke:v,strokeOn:true});else if(i==='op')picked().forEach(l=>l.op=v/100);else if(i==='ox')l.x=+v;else if(i==='oy')l.y=+v;else return;
@@ -807,16 +818,27 @@ unloop();as.length>1?pickMany(dg.ids,dg.id):pickLayer(as[0].id)};
 const dgGo=()=>{dg.on=true;$('tree').querySelectorAll('.row').forEach(r=>r.classList.toggle('dg',dg.ids.includes(r.dataset.id)));$('ghost').hidden=false;tipOff();dg.tick=setInterval(()=>{const q=box1.getBoundingClientRect();if(dg.y<q.top+22)box1.scrollTop-=7;else if(dg.y>q.bottom-22)box1.scrollTop+=7;else return;dgMove()},16)};
 const dgMove=()=>{marks();const p=dg.at=spot(dg.x,dg.y);p?.row?.classList.add(p.cls);const g=$('ghost');g.textContent=dg.name+(p?' : '+p.txt:'');const w=g.offsetWidth;g.style.transform=`translate(${Math.max(4,Math.min(innerWidth-w-4,dg.x+12))}px,${dg.y+14}px)`};
 const dgEnd=ok=>{if(!dg)return;const d=dg;clearTimeout(d.hold);clearInterval(d.tick);marks();$('tree').querySelectorAll('.dg').forEach(r=>r.classList.remove('dg'));$('ghost').hidden=true;if(d.on){ate=true;setTimeout(()=>ate=false,60);if(ok&&d.at){drop(d.at);commit();draw()}}dg=null};
-$('tree').addEventListener('pointerdown',e=>{const row=e.target.closest('.row');if(!row||pick||e.button||e.target.closest('[data-tg],[data-eye]')||dg)return;const l=by(row.dataset.id);
+// double click on a name: edit it in the list
+let down=false;addEventListener('pointerdown',()=>down=true,true);for(const t of['pointerup','pointercancel'])addEventListener(t,()=>down=false,true);
+const rename=(n,l)=>{
+const d=document.createElement('div'),i=document.createElement('input');d.className='nm';n.querySelectorAll('.kd,i').forEach(q=>d.append(q.cloneNode(true)));Object.assign(i,{type:'text',value:l.name,className:'ren'});i.setAttribute('aria-label','Nom');d.append(i);n.replaceWith(d);i.focus();i.select();let on=true;
+const end=ok=>{if(!on)return;on=false;const v=i.value.trim();if(d.isConnected)d.replaceWith(n);if(!ok||!v||v===l.name||!by(l.id))return;n.querySelector('b').textContent=by(l.id).name=v;
+// the list is redrawn only once the click that ended the editing is over, or it would be lost
+if(down)addEventListener('pointerup',()=>setTimeout(()=>{commit();draw()}),{once:true});else{commit();draw()}};
+i.onblur=()=>end(true);i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();end(e.key==='Enter')}}};
+$('tree').addEventListener('pointerdown',e=>{const row=e.target.closest('.row');if(!row||e.target.closest('input')||pick||e.button||e.target.closest('[data-tg],[data-eye]')||dg)return;const l=by(row.dataset.id);
 const ids=many()&&isOn(l.id)?picked().map(q=>q.id):[l.id];dg={id:l.id,ids,row,name:ids.length>1?ids.length+' éléments':l.name,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,p:e.pointerId,touch:e.pointerType==='touch'};if(dg.touch)dg.hold=setTimeout(()=>{dgGo();dgMove()},320)});
 addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.p)return;dg.x=e.clientX;dg.y=e.clientY;const d=Math.hypot(dg.x-dg.sx,dg.y-dg.sy);if(!dg.on){if(dg.touch){if(d>8)dgEnd(false);return}if(d<4)return;dgGo()}dgMove()});
 addEventListener('pointerup',e=>{if(dg&&e.pointerId===dg.p)dgEnd(true)});addEventListener('pointercancel',()=>dgEnd(false));
 $('tree').addEventListener('touchmove',e=>{if(dg?.on)e.preventDefault()},{passive:false});$('tree').addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&dg?.on){e.stopImmediatePropagation();dg.at=null;dgEnd(false)}},true);
 let w=null;
+const wire=(a,x,y)=>{$('wire').innerHTML=`<path d="M${a.x} ${a.y}L${x} ${y}" stroke="var(--acc)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="7" fill="var(--acc)"/>`};
+addEventListener('pointermove',e=>{if(!pick||w||e.pointerType==='touch')return;const r=$('lasso')?.getBoundingClientRect();if(!r)return;wire({x:r.left+r.width/2,y:r.top+r.height/2},e.clientX,e.clientY);if(drag)return;
+const t=e.target===cv?hit(...xy(e))?.l:by(e.target.closest?.('.row')?.dataset.id);$('hint').textContent=t&&!isOn(t.id)?'Mask : '+t.name:PICK});
 side.addEventListener('pointerdown',e=>{const t=e.target.closest('.lasso');if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();w={x:r.left+r.width/2,y:r.top+r.height/2,sx:e.clientX,sy:e.clientY,mv:false}});
-addEventListener('pointermove',e=>{if(!w)return;if(Math.hypot(e.clientX-w.sx,e.clientY-w.sy)>8)w.mv=true;if(w.mv)$('wire').innerHTML=`<path d="M${w.x} ${w.y}L${e.clientX} ${e.clientY}" stroke="var(--acc)" stroke-width="3"/><circle cx="${e.clientX}" cy="${e.clientY}" r="7" fill="var(--acc)"/>`});
-addEventListener('pointerup',e=>{if(!w)return;const m=w.mv;w=null;$('wire').innerHTML='';if(!m)return pick?pickOff():pickOn();const t=document.elementFromPoint(e.clientX,e.clientY);if(t===cv)setMatte(hit(...xy(e))?.l.id);else setMatte(t?.closest('[data-id]')?.dataset.id)});
+addEventListener('pointermove',e=>{if(!w)return;if(Math.hypot(e.clientX-w.sx,e.clientY-w.sy)>8)w.mv=true;if(w.mv)wire(w,e.clientX,e.clientY)});
+addEventListener('pointerup',e=>{if(!w)return;const m=w.mv;w=null;$('wire').innerHTML='';if(!m)return pick?pickOff():pickOn();const t=document.elementFromPoint(e.clientX,e.clientY);if(t===cv)setMatte(hit(...xy(e))?.l.id,true);else setMatte(t?.closest('[data-id]')?.dataset.id,true)});
 addEventListener('pointercancel',()=>{w=null;$('wire').innerHTML=''});
 $('undo').onclick=()=>go(U,R);$('redo').onclick=()=>go(R,U);
 const delSel=()=>{const l=by(sel);if(!l)return;if(P.size){const z=(many()||l.grp?magOn():[l]).filter(o=>shapesOf(o).some(s=>s.pts.some(p=>P.has(p[4]))));if(z.some(locked))return;if(z.some(o=>o.shapes.some(s=>s.pts.filter(p=>!P.has(p[4])).length<(s.open?2:3))))return say('Une forme garde au moins 3 points, une ligne 2');z.forEach(o=>o.shapes.forEach(s=>s.pts=without(s.pts,s.open,p=>P.has(p[4]))));P.clear()}else run('del');commit();return draw()};
