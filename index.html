@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Atelier d'animation</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.5, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds. A person draws several shapes per layer, moves, stretches or turns a shape or a whole layer, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a track matte, and saves the project to a file. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.6, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds. A person draws several shapes per layer, moves, stretches or turns a shape or a whole layer, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a track matte, and saves the project to a file. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -42,6 +42,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 ul{list-style:none;margin:0;padding:0}ul ul{margin-left:calc(var(--b)/2);border-left:1px solid var(--line);padding-left:5px}
 .f{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:6px;align-items:center;margin-bottom:5px}
 .f>label{color:var(--dim)}
+.look{border:0;margin:0 0 6px;padding:0}.look:disabled{opacity:.45}.look.linked{border:2px solid #ffb443;border-radius:6px;padding:2px 7px 3px}.look legend{color:#ffb443;font-weight:600;padding:0 5px}
 .f output{width:34px;text-align:right;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:calc(var(--b) - 5px);accent-color:var(--acc);margin:0}#opt input[type=range]{width:100px}
 input[type=color]{width:44px;height:var(--b);padding:2px;border:1px solid var(--line);border-radius:5px;background:var(--field)}
@@ -68,7 +69,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Atelier <small>V0.2.5</small></h1>
+<h1>Atelier <small>V0.2.6</small></h1>
 <button class="ic" id="undo" aria-label="Annuler" title="Annuler"><svg width="20" height="20"><path d="M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H8"/></svg></button>
 <button class="ic" id="redo" aria-label="Rétablir" title="Rétablir"><svg width="20" height="20"><path d="m13 3 4 4-4 4M17 7H8a5 5 0 0 0 0 10h4"/></svg></button>
 <button class="ic" id="open" aria-label="Ouvrir un projet" title="Ouvrir un projet"><svg width="20" height="20"><path d="M2 16V4h5l2 2h7v3M2 16l3-7h14l-3 7Z"/></svg></button>
@@ -102,17 +103,17 @@ barm:[[184,288],[130,326],[104,470],[98,590],[112,650],[146,654],[158,596],[172,
 bsleeve:[[60,262,1],[240,262,1],[240,410,1],[140,432],[60,414,1]]};
 const L=(id,name,shape,fill,o={})=>({id,name,shape,fill,x:0,y:0,soft:0,op:1,vis:true,matte:null,inv:false,src:null,style:null,...o});
 const demo=()=>{const d=migrate({shapes:S,styles:[{id:'red',name:'Shirt red',fill:'#e4523b',soft:0},{id:'skin',name:'Skin',fill:'#8f4f37',soft:0}],layers:[
-L('sleeve','Sleeve','sleeve','#e4523b',{matte:'arm',style:'red'}),
+L('sleeve','Sleeve','sleeve','#e4523b',{matte:'arm'}),
 L('sleeveSh','Sleeve shadow','sleeve','#5a2c20',{src:'sleeve',y:16,soft:10,op:.75,matte:'arm'}),
-L('arm','Arm','arm','#8f4f37',{style:'skin'}),
+L('arm','Arm','arm','#8f4f37'),
 L('collar','Collar','collar','#f2735a'),
 L('armSh','Arm shadow','arm','#8d2320',{src:'arm',x:-16,y:30,soft:16,op:.8,matte:'shirt'}),
 L('collarSh','Collar shadow','collar','#8d2320',{src:'collar',y:14,soft:10,op:.7,matte:'shirt'}),
 L('light','Shirt shading','light','#f9816a',{soft:12,matte:'shirt'}),
-L('shirt','Shirt','shirt','#e4523b',{style:'red'}),
-L('head','Head','head','#8f4f37',{style:'skin'}),
+L('shirt','Shirt','shirt','#e4523b'),
+L('head','Head','head','#8f4f37'),
 L('headSh','Head shadow','head','#5a2c20',{src:'head',y:26,soft:10,op:.8,matte:'neck'}),
-L('neck','Neck','neck','#8f4f37',{style:'skin'}),
+L('neck','Neck','neck','#8f4f37'),
 L('bsleeve','Back sleeve','bsleeve','#b5352c',{matte:'barm'}),
 L('barm','Back arm','barm','#6f3a2a')]});
 const s=d.layers.find(l=>l.id==='light');s.shapes[0].name='Highlight';s.shapes.push({id:'s-shade',name:'Shade',fill:'#c03a30',soft:4,style:null,pts:S.shade.map(q=>[q[0],q[1],q[2]?1:0,1,d.n++])});return d};
@@ -257,12 +258,14 @@ del(l,x,y){const n=l&&near(l,x,y);if(!n)return tap(x,y);if(locked(l))return;cons
 free(l,x,y){drag={x,y,free:[[(x-ox)/k,(y-oy)/k]]}},
 shape(l,x,y){const p=[(x-ox)/k,(y-oy)/k];drag={x,y,prev:shapePts(...p,...p)}},
 pickS(l,x,y){xf(l,x,y,true)},xform(l,x,y){xf(l,x,y,false)},
-bucket(l,x,y){const h=hit(x,y);if(!h)return;pickLayer(h.l.id,h.s.id);look({fill:cur.fill,fillOn:true,style:null});commit()},
+bucket(l,x,y){const h=hit(x,y);if(!h)return;pickLayer(h.l.id,h.s.id);look({bake:true,fill:cur.fill,fillOn:true});commit()},
 drop(l,x,y){const h=hit(x,y);if(h){cur.fill=h.s.fill;opt()}},
 pan(l,x,y){drag={x,y,v:{...V}}},
 zoom(l,x,y){drag={x,y,z:1}}};
-// change colour, blur or style of the selected shape, else of every shape of the layer
-const look=c=>{const l=by(sel);if(!l)return;const put=o=>{if('style'in c)Object.assign(o,res(o));const s=!('style'in c)&&o.style&&D.styles.find(s=>s.id===o.style);Object.assign(s||o,c)};
+// a shape keeps its own properties while it is linked to a style. Edits go to the style when linked, to the shape otherwise.
+// {style:id} links, {style:null} unlinks and brings the shape's own look back, {bake:true} copies the style into the shape then unlinks
+const look=c=>{const l=by(sel);if(!l)return;const{bake,...v}=c;
+const put=o=>{if(bake)Object.assign(o,res(o),{style:null});const s=!('style'in v)&&o.style&&D.styles.find(s=>s.id===o.style);Object.assign(s||o,v)};
 if(!l.src)return l.shapes.filter(s=>!ss||s.id===ss).forEach(put);
 for(const s of vis(l)){if(!ss&&l.look&&!l.ov[s.id]?.look)continue;const o=l.ov[s.id]??={look:null,d:{}};o.look??={...only(s),style:null};put(o.look)}
 if(!ss&&l.look)put(l.look)};
@@ -383,15 +386,19 @@ const rng=(id,t,v,mn,mx,u='')=>`<div class="f"><label for="${id}">${t}</label><i
 const btn=(x,n,d,off)=>`<button class="ic" data-a="${x}" aria-label="${n}" title="${n}"${off?' disabled':''}>${I(d)}</button>`;
 const UP='<path d="M12 20V4M6 10l6-6 6 6"/>',DN='<path d="M12 4v16M6 14l6 6 6-6"/>',BIN='<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15"/>',DUP='<rect x="3" y="3" width="13" height="13"/><path d="M20 8v13H8"/>';
 const cks=(id,on,n)=>`<input type="checkbox" id="${id}" aria-label="${n}"${on?' checked':''}>`,colr=(id,v,n)=>`<input type="color" id="${id}" aria-label="${n}" value="${esc(v)}">`;
-const propsUI=()=>{const l=by(sel);if(!l)return`<p class="note">Rien de sélectionné.</p>${home()?`<p class="note">Calque actif : ${esc(home().name)}. ${home().src?'C\'est une copie : une nouvelle forme ira dans un nouveau calque.':'Les nouvelles formes iront dedans.'}</p>`:''}`;const z=vis(l),s=z[0],t=s&&D.styles.find(t=>t.id===s.style),src=l.src&&by(l.src),md=Object.values(l.ov).reduce((n,o)=>n+Object.keys(o.d).length,0);
+const linkOf=(l,s)=>(l.src?l.ov[s.id]?.look||l.look:l.shapes.find(x=>x.id===s.id))?.style||null;
+const uses=id=>D.layers.reduce((n,l)=>n+l.shapes.filter(s=>s.style===id).length+(l.src?shapesOf(l).filter(s=>linkOf(l,s)===id).length:0),0);
+const propsUI=()=>{const l=by(sel);if(!l)return`<p class="note">Rien de sélectionné.</p>${home()?`<p class="note">Calque actif : ${esc(home().name)}. ${home().src?'C\'est une copie : une nouvelle forme ira dans un nouveau calque.':'Les nouvelles formes iront dedans.'}</p>`:''}`;const z=vis(l),s=z[0],lids=[...new Set(z.map(s=>linkOf(l,s)))],mix=lids.length>1,t=!mix&&D.styles.find(t=>t.id===lids[0]),src=l.src&&by(l.src),md=Object.values(l.ov).reduce((n,o)=>n+Object.keys(o.d).length,0);
 const us=D.layers.filter(m=>m.matte===l.id).length,ks=D.layers.filter(m=>m.src===l.id).length;
 let h=`<div class="f"><label for="nm">${ss?'Forme':'Calque'}</label><input type="text" id="nm" value="${esc(ss?s.name:l.name)}"${ss&&src?' disabled':''}></div>`;
-if(s)h+=`${!ss&&z.length>1?`<p class="note">Les réglages s'appliquent aux ${z.length} formes du calque.</p>`:''}
+if(s){const n=t?uses(t.id):0;h+=`${!ss&&z.length>1&&!mix&&!t?`<p class="note">Les réglages s'appliquent aux ${z.length} formes du calque.</p>`:''}
+<fieldset class="look${t?' linked':''}"${mix?' disabled':''}>${t?`<legend>Style : ${esc(t.name)}</legend><p class="note">Tu modifies le style : ${n>1?`les ${n} objets liés changent`:'un seul objet lié'}.</p>`:mix?'<p class="note">Ces formes n\'ont pas le même style. Sélectionne une forme pour la régler.</p>':''}
 <div class="f"><label for="fillOn">Fill</label>${cks('fillOn',s.fillOn,'Activer le fill')}${colr('fill',s.fill,'Couleur du fill')}</div>
 <div class="f"><label for="strokeOn">Stroke</label>${cks('strokeOn',s.strokeOn,'Activer le stroke')}${colr('stroke',s.stroke,'Couleur du stroke')}</div>
 ${rng('sw','Stroke width',s.sw,0,40)}${rng('soft','Soft edge',s.soft,0,60)}
-<div class="f"><label for="sty">Style</label><select id="sty"><option value="">Aucun</option>${D.styles.map(o=>`<option value="${esc(o.id)}"${o===t?' selected':''}>${esc(o.name)}</option>`).join('')}</select><button data-a="newS">Créer</button></div>
-${t?`<div class="f"><label for="snm">Nom du style</label><input type="text" id="snm" value="${esc(t.name)}"></div>${src?'':'<p class="note">Modifier ce style change toutes les formes qui l\'utilisent.</p>'}`:''}`;
+${t?`<div class="f"><label for="snm">Nom du style</label><input type="text" id="snm" value="${esc(t.name)}"></div>`:''}</fieldset>
+<div class="f"><label for="sty">Style</label><select id="sty">${mix?'<option value="-" selected disabled>Plusieurs</option>':''}<option value="">Aucun</option>${D.styles.map(o=>`<option value="${esc(o.id)}"${o===t?' selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
+<div class="bs"><button data-a="newS"${mix?' disabled':''} title="Créer un style à partir de cet objet">Créer</button><button data-a="bake"${t||mix?'':' disabled'} title="Copier le style dans l'objet, puis couper le lien">Appliquer</button><button data-a="unlink"${t||mix?'':' disabled'} title="Retirer le style et retrouver les propriétés de l'objet">Annuler</button></div>`}
 if(ss)return h+(src?`<p class="note">Copie de ${esc(src.name)} : ces réglages ne touchent pas l'original.</p>`:`<div class="bs"><button data-a="sOut"${l.shapes.length<2?' disabled':''}>Vers un nouveau calque</button></div>`);
 return h+`<hr>${rng('op','Opacité',l.op*100,0,100,'%')}
 <div class="f"><label for="matte">Matte</label><select id="matte"><option value="">Aucun</option>${D.layers.filter(m=>m!==l).map(m=>`<option value="${esc(m.id)}"${m.id===l.matte?' selected':''}>${esc(m.name)}</option>`).join('')}</select><button class="ic lasso" id="lasso" aria-label="Lasso : glisser vers le calque matte" title="Lasso : glisse vers le calque matte">${I('<path d="M12 12a2 2 0 1 1 2-2c0 4-7 4-7-1s10-7 12 0-4 12-11 11"/>')}</button></div>
@@ -409,7 +416,7 @@ return`<li><div class="row${l.id===sel?ss?' in':' on':''}${l===home()?' live':''
 ${o?`<ul>${z.map(s=>`<li><div class="row${l.id===sel&&s.id===ss?' on':''}${l.vis?'':' off'}" data-l="${esc(l.id)}" data-s="${esc(s.id)}"><button class="nm" aria-pressed="${l.id===sel&&s.id===ss}">${sw(s)}<span>${esc(s.name)}</span></button></div></li>`).join('')}</ul>`:''}</li>`}).join('');
 $('layers').scrollTop=t;$('undo').disabled=!U.length&&!pen;$('redo').disabled=!R.length;opt();if(scroll===true)Q.querySelector('.on')?.scrollIntoView({block:'nearest'})};
 // a style is shared, so it is only kept when the scale does not change
-const scl=(s,z)=>{if(Math.abs(z-1)<.001)return{};const o=res(s);return{style:null,soft:o.soft*z,sw:o.sw*z}};
+const scl=(s,z)=>{if(Math.abs(z-1)<.001)return{};const o=res(s);return{...o,style:null,soft:o.soft*z,sw:o.sw*z}};
 const copyS=s=>({...s,id:uid(),pts:s.pts.map(p=>[p[0],p[1],p[2],p[3],D.n++])});
 // give a copy its own points, placed exactly where they are now
 const free=l=>{const m=inM(l);l.shapes=shapesOf(l).map(s=>({id:s.id,name:s.name,...only(s),soft:s.soft*mag(m),sw:s.sw*mag(m),style:null,pts:s.pts.map(p=>[...ap(m,p[0],p[1]),p[2],p[3],p[4]])}));l.src=null;l.look=null;l.ov={}};
@@ -423,13 +430,14 @@ up(l){const i=D.layers.indexOf(l);if(i)D.layers.splice(i-1,0,D.layers.splice(i,1
 dn(l){const i=D.layers.indexOf(l);if(i<D.layers.length-1)D.layers.splice(i+1,0,D.layers.splice(i,1)[0])},
 del(l){const at=D.layers.indexOf(l);live=(D.layers[at+1]||D.layers[at-1])?.id;D.layers.filter(m=>m.src===l.id).forEach(free);D.layers=D.layers.filter(m=>m!==l);D.layers.forEach(m=>{if(m.matte===l.id)m.matte=null});pickLayer(null);if(!by('arm'))wig=false},
 merge(l){const t=D.layers[D.layers.indexOf(l)+1];if(!t)return say('Aucun calque dessous');if(t.src)return say('Le calque dessous est une copie : détache-la d\'abord');
-D.layers.filter(m=>m.src===l.id).forEach(free);const m=mul(inv(M(t)),M(l));t.shapes.unshift(...l.shapes.map(s=>({...s,...res(s),...scl(s,mag(m)),pts:s.pts.map(p=>[...ap(m,p[0],p[1]),p[2],p[3],p[4]])})));D.layers=D.layers.filter(m=>m!==l);D.layers.forEach(m=>{if(m.matte===l.id)m.matte=m===t?null:t.id});pickLayer(t.id);if(!by('arm'))wig=false},
+D.layers.filter(m=>m.src===l.id).forEach(free);const m=mul(inv(M(t)),M(l));t.shapes.unshift(...l.shapes.map(s=>({...s,...scl(s,mag(m)),pts:s.pts.map(p=>[...ap(m,p[0],p[1]),p[2],p[3],p[4]])})));D.layers=D.layers.filter(m=>m!==l);D.layers.forEach(m=>{if(m.matte===l.id)m.matte=m===t?null:t.id});pickLayer(t.id);if(!by('arm'))wig=false},
 newS(l){const s=vis(l)[0];if(!s)return;const n={id:uid(),name:'Style '+(D.styles.length+1),...only(s)};D.styles.push(n);look({style:n.id})},
+bake(){look({bake:true})},unlink(){look({style:null})},
 sUp(l){const i=l.shapes.findIndex(s=>s.id===ss);if(i>0)l.shapes.splice(i-1,0,l.shapes.splice(i,1)[0])},
 sDn(l){const i=l.shapes.findIndex(s=>s.id===ss);l.shapes.splice(i+1,0,l.shapes.splice(i,1)[0])},
 sDup(l){const s=copyS(l.shapes.find(s=>s.id===ss));s.name+=' 2';s.pts.forEach(p=>{p[0]+=14;p[1]+=14});l.shapes.splice(l.shapes.findIndex(s=>s.id===ss),0,s);pickLayer(sel,s.id)},
 sDel(l){l.shapes=l.shapes.filter(s=>s.id!==ss);pickLayer(sel)},
-sOut(l){const s=l.shapes.find(s=>s.id===ss),o=blank(s.name,D.layers.indexOf(l)),m=M(l);l.shapes=l.shapes.filter(t=>t!==s);Object.assign(s,res(s),scl(s,mag(m)));s.pts.forEach(p=>{[p[0],p[1]]=ap(m,p[0],p[1])});o.shapes=[s];o.matte=l.matte;o.inv=l.inv;o.op=l.op;pivot(o);pickLayer(o.id)}};
+sOut(l){const s=l.shapes.find(s=>s.id===ss),o=blank(s.name,D.layers.indexOf(l)),m=M(l);l.shapes=l.shapes.filter(t=>t!==s);Object.assign(s,scl(s,mag(m)));s.pts.forEach(p=>{[p[0],p[1]]=ap(m,p[0],p[1])});o.shapes=[s];o.matte=l.matte;o.inv=l.inv;o.op=l.op;pivot(o);pickLayer(o.id)}};
 const side=$('side');
 const tab=p=>{side.classList.toggle('sty',p);$('tabS').setAttribute('aria-selected',p);$('tabL').setAttribute('aria-selected',!p)};
 side.onclick=e=>{const sh=e.target.closest('[data-s]'),r=e.target.closest('[data-id]'),ac=e.target.closest('[data-a]');
@@ -442,7 +450,7 @@ if(pick)return setMatte(id);pickLayer(id);ui();draw()};
 side.oninput=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;
 if(i==='soft')look({soft:+v});else if(i==='sw')look({sw:+v,...(vis(l)[0]?.strokeOn?{}:{strokeOn:true})});else if(i==='fill')look({fill:v,fillOn:true});else if(i==='stroke')look({stroke:v,strokeOn:true});else if(i==='op')l.op=v/100;else if(i==='ox')l.x=+v;else if(i==='oy')l.y=+v;else return;
 if(e.target.type==='range')e.target.nextElementSibling.textContent=v+(i==='op'?'%':'');draw()};
-side.onchange=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;if(i==='nm'){const o=ss?l.shapes.find(s=>s.id===ss):l;if(o)o.name=v.trim()||o.name}if(i==='fillOn'||i==='strokeOn')look({[i]:e.target.checked});if(i==='snm'){const t=D.styles.find(t=>t.id===vis(l)[0]?.style);if(t)t.name=v.trim()||t.name}if(i==='matte')l.matte=v||null;if(i==='inv')l.inv=e.target.checked;
+side.onchange=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;if(i==='nm'){const o=ss?l.shapes.find(s=>s.id===ss):l;if(o)o.name=v.trim()||o.name}if(i==='fillOn'||i==='strokeOn')look({[i]:e.target.checked});if(i==='snm'){const t=D.styles.find(t=>t.id===linkOf(l,vis(l)[0]));if(t)t.name=v.trim()||t.name}if(i==='matte')l.matte=v||null;if(i==='inv')l.inv=e.target.checked;
 if(i==='sty')look({style:v||null});setTimeout(()=>{commit();draw()})};
 let w=null;
 side.addEventListener('pointerdown',e=>{const t=e.target.closest('.lasso');if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();w={x:r.left+r.width/2,y:r.top+r.height/2,sx:e.clientX,sy:e.clientY,mv:false}});
