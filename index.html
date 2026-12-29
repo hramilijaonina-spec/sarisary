@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.33, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.34, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -92,7 +92,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.33</small></h1>
+<h1>Kisarisary <small>V0.2.34</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -416,11 +416,12 @@ const mirror=h=>{const l=by(sel),o=frame(l);if(!o)return;const w=mul(o.p,o.m),[x
 const m=M(l),f=mul(mul(inv(m),t),m),on=new Set(o.items.map(i=>i[1])),v=a=>{const c=Math.cos(a),d=Math.sin(a);return Math.atan2(f[1]*c+f[3]*d,f[0]*c+f[2]*d)};
 for(const s of vis(l)){const z=s.pts.map(q=>on.has(q[4])?[...ap(f,q[0],q[1]),...q.slice(2)]:q.slice()),a=s.pts.map((q,i)=>v(dirOf(s.pts,i,s.open))),b=s.pts.map((q,i)=>broken(q)?v(dirOf(s.pts,i,s.open)+q[8]):0);
 z.forEach((q,i)=>{if(!on.has(q[4]))return;setDir(z,i,s.open,a[i]);setPt(l,s.id,q[4],{0:q[0],1:q[1],7:q[7],...(broken(q)?{8:b[i]-a[i]}:{})})})}};
+const step15=(a,on)=>on?Math.round(a/(Math.PI/12))*Math.PI/12:a;
 const ratio=(a,b)=>Math.abs(b)<1e-3?1:a/b;
 const grip=(l,x,y,o,h)=>{drag={x,y,l,o,h,w:inv(o.v),a:{...l},c:h.rot?o.c:[h.i===0?o.x1:o.x0,h.j===0?o.y1:o.y0]};if(many())drag.all=worlds()};
 const inBox=(o,x,y)=>{const[u,v]=ap(inv(o.v),x,y);return u>o.x0&&u<o.x1&&v>o.y0&&v<o.y1};
 // move, stretch or turn the selected shape, else the whole layer
-const xf=(l,x,y,shapes)=>{if(how!=='new'){const h=mod!=='add'&&l&&handle(l,x,y,frame(l));if(h)return grip(l,x,y,frame(l),h.h);drag={x,y,mq:[x,y],how,obj:true};return}
+const xf=(l,x,y,shapes)=>{if(how!=='new'){const h=l&&handle(l,x,y,frame(l));if(h)return grip(l,x,y,frame(l),h.h);drag={x,y,mq:[x,y],how,obj:true};return}
 let o=frame(l);const h=l&&handle(l,x,y,o),pd=pvAt(o,x,y),t=hit(x,y);if(pd!==null&&(!h||pd<=h.d)){drag={x,y,l,o,pvt:true,tap:t,shapes};return}if(h)return grip(l,x,y,o,h.h);
 if(many()&&(t?picked().some(p=>holds(p,t.l)):o&&inBox(o,x,y))){drag={x,y,l,move:1,tap:t,all:worlds()};return}
 const mv=()=>{l=by(sel);drag={x,y,l,a:{...l},move:1}};
@@ -570,10 +571,10 @@ if(!drag)return;const g=drag,l=g.l,dx=(x-g.x)/k,dy=(y-g.y)/k;if(Math.hypot(x-g.x
 if((g.items||g.move||g.pvt)&&!g.mv&&(g.tap||g.pvt))return;
 if(g.pvt){pvDrag(g,x,y,e.metaKey||e.ctrlKey);return draw()}
 if(g.pw===undefined)g.pw=pvT&&pvT.key===pvKey()?pvT.p:null;
-if(g.all){let t=[1,0,0,1,dx,dy];if(g.h){const[ax,ay]=e.altKey&&!g.h.rot?g.o.c:g.c,[px,py]=ap(g.w,x,y),[sx,sy]=ap(g.w,g.x,g.y);if(g.h.rot){const a=Math.atan2(py-ay,px-ax)-Math.atan2(sy-ay,sx-ax),c=Math.cos(a),n=Math.sin(a);t=[c,n,-n,c,ax-c*ax+n*ay,ay-n*ax-c*ay]}
+if(g.all){let t=[1,0,0,1,dx,dy];if(g.h){const[ax,ay]=(e.altKey||e.shiftKey)&&!g.h.rot?g.o.c:g.c,[px,py]=ap(g.w,x,y),[sx,sy]=ap(g.w,g.x,g.y);if(g.h.rot){const a=step15(Math.atan2(py-ay,px-ax)-Math.atan2(sy-ay,sx-ax),e.shiftKey),c=Math.cos(a),n=Math.sin(a);t=[c,n,-n,c,ax-c*ax+n*ay,ay-n*ax-c*ay]}
 else{let fx=g.h.i===.5?1:ratio(px-ax,sx-ax),fy=g.h.j===.5?1:ratio(py-ay,sy-ay);if(g.h.i!==.5&&g.h.j!==.5)fx=fy=Math.hypot(px-ax,py-ay)/(Math.hypot(sx-ax,sy-ay)||1);const lim=f=>Math.abs(f)<.02?.02:f;fx=lim(fx);fy=lim(fy);t=[fx,0,0,fy,ax-ax*fx,ay-ay*fy]}}shift(g.all,t);if(g.pw)pvT={key:pvKey(),p:ap(t,...g.pw)}}
-else if(g.h){const o=g.o,[ax,ay]=e.altKey&&!g.h.rot?o.c:g.c;
-if(g.h.rot){const C=ap(o.m,ax,ay),e=inv(o.p),A=ap(e,(x-ox)/k,(y-oy)/k),Z=ap(e,(g.x-ox)/k,(g.y-oy)/k),t=Math.atan2(A[1]-C[1],A[0]-C[0])-Math.atan2(Z[1]-C[1],Z[0]-C[0]);
+else if(g.h){const o=g.o,[ax,ay]=(e.altKey||e.shiftKey)&&!g.h.rot?o.c:g.c;
+if(g.h.rot){const sh=e.shiftKey,C=ap(o.m,ax,ay),ip=inv(o.p),A=ap(ip,(x-ox)/k,(y-oy)/k),Z=ap(ip,(g.x-ox)/k,(g.y-oy)/k),t=step15(Math.atan2(A[1]-C[1],A[0]-C[0])-Math.atan2(Z[1]-C[1],Z[0]-C[0]),sh);
 if(o.items){const c=Math.cos(t),s=Math.sin(t),i=inv(o.m);for(const[sid,pid,u,v]of o.items){const p=ap(o.m,u,v),q=ap(i,C[0]+(p[0]-C[0])*c-(p[1]-C[1])*s,C[1]+(p[0]-C[0])*s+(p[1]-C[1])*c);setPt(l,sid,pid,{0:q[0],1:q[1]})}}
 else{l.r=g.a.r+t;l.x=g.a.x;l.y=g.a.y;const n=ap(own(l),ax,ay);l.x+=C[0]-n[0];l.y+=C[1]-n[1]}}
 else{const[px,py]=ap(g.w,x,y),[sx,sy]=ap(g.w,g.x,g.y);let fx=g.h.i===.5?1:ratio(px-ax,sx-ax),fy=g.h.j===.5?1:ratio(py-ay,sy-ay);if(g.h.i!==.5&&g.h.j!==.5)fx=fy=Math.hypot(px-ax,py-ay)/(Math.hypot(sx-ax,sy-ay)||1);
@@ -865,6 +866,20 @@ const shpsOf=()=>{const l=by(sel);if(!l||pen)return null;if(tool==='mag'||tool==
 // grow the point selection by one on each side, shrink it back, or take whole outlines
 const spread=f=>{const z=shpsOf();if(!z||!P.size)return;const n=new Set();for(const s of z){const on=s.pts.map(p=>P.has(p[4])),N=on.length,all=on.every(Boolean),side=j=>s.open&&(j<0||j>=N)?null:on[(j+N)%N];if(on.some(Boolean))s.pts.forEach((p,i)=>{if(f(on[i],side(i-1),side(i+1),all&&s.open))n.add(p[4])})}if(n.size)P=n};
 const level1=()=>{const p=by(sel)?.par||null;return D.layers.filter(l=>l.par===p)};
+// ---------- arrow keys: over the layer list they walk through it, elsewhere they push the selection (one undo step per press)
+let overL=false,pushed=false;addEventListener('pointermove',e=>{overL=e.pointerType!=='touch'&&!!e.target.closest?.('#layers,#bar')},true);
+const pushEnd=()=>{if(pushed){pushed=false;commit();draw()}};addEventListener('pointerdown',pushEnd,true);addEventListener('blur',pushEnd);addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))pushEnd()});
+const push=(dx,dy)=>{const l=by(sel);if(!l)return false;const pts=!many()&&!l.grp&&(tool==='sel'?P.size:ptMode()),t=[1,0,0,1,dx,dy],w=pvT&&pvT.key===pvKey()?pvT.p:null;
+if(pts){const m=inv(M(l)),x=m[0]*dx+m[2]*dy,y=m[1]*dx+m[3]*dy;for(const s of vis(l))for(const p of s.pts)if(!P.size||P.has(p[4]))setPt(l,s.id,p[4],{0:p[0]+x,1:p[1]+y})}else shift(worlds(),t);
+if(w)pvT={key:pvKey(),p:[w[0]+dx,w[1]+dy]};pushed=true;draw();return true};
+const walk=k=>{const on=picked(),rows=[...$('tree').querySelectorAll('.row')].map(q=>q.dataset.id);if(!rows.length)return;
+if(k==='ArrowLeft'){const z=[...new Set(on.map(l=>l.par).filter(Boolean))];if(z.length)pickMany(z,z[0])}
+else if(k==='ArrowRight'){const g=on.filter(l=>l.grp),z=g.flatMap(kids).map(l=>l.id);if(z.length){g.forEach(l=>OPEN.add(l.id));pickMany(z,z[0])}}
+else{const up=k==='ArrowUp',ix=on.map(l=>rows.indexOf(l.id)).filter(i=>i>=0),i=!ix.length?rows.indexOf(home()?.id):up?Math.min(...ix)-1:Math.max(...ix)+1;if(rows[i])pickLayer(rows[i])}
+ui(true);draw()};
+addEventListener('keydown',e=>{if(!e.key.startsWith('Arrow')){pushEnd();return}if(e.ctrlKey||e.metaKey||e.altKey||$('dlg').open||!$('menu').hidden||pc||drag||/^(text|file|number)$/.test(e.target.type))return;
+if(overL&&!pick){e.preventDefault();e.stopImmediatePropagation();document.activeElement?.blur?.();return walk(e.key)}
+if(e.target.type==='range'||e.target.tagName==='SELECT'||pen||wig||pick||![...BX,'sel'].includes(tool))return;const n=e.shiftKey?10:1,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];if(d&&push(...d))e.preventDefault()},true);
 let doc=Math.random();
 // selected points are copied as segments: neighbours stay together, a point alone is left out. A whole closed outline stays a shape
 let copied=new Set(),nth=0;
