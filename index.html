@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Atelier d'animation</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.6, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds. A person draws several shapes per layer, moves, stretches or turns a shape or a whole layer, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a track matte, and saves the project to a file. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.7, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds. A person draws several shapes per layer, moves, stretches or turns a shape or a whole layer, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a track matte, and saves the project to a file. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -45,7 +45,15 @@ ul{list-style:none;margin:0;padding:0}ul ul{margin-left:calc(var(--b)/2);border-
 .look{border:0;margin:0 0 6px;padding:0}.look:disabled{opacity:.45}.look.linked{border:2px solid #ffb443;border-radius:6px;padding:2px 7px 3px}.look legend{color:#ffb443;font-weight:600;padding:0 5px}
 .f output{width:34px;text-align:right;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:calc(var(--b) - 5px);accent-color:var(--acc);margin:0}#opt input[type=range]{width:100px}
-input[type=color]{width:44px;height:var(--b);padding:2px;border:1px solid var(--line);border-radius:5px;background:var(--field)}
+.sw{width:44px;height:var(--b);padding:3px;background:var(--c) content-box;background-color:var(--c);box-shadow:inset 0 0 0 3px var(--field)}
+#pal{position:fixed;z-index:15;top:0;left:0;width:216px;background:var(--bar);border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:9px;box-shadow:0 8px 28px #0009}
+#sv{position:relative;height:140px;border-radius:5px;touch-action:none;cursor:crosshair;background:linear-gradient(transparent,#000),linear-gradient(90deg,#fff,transparent),var(--h)}
+#sv i{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000;pointer-events:none}
+#hue{-webkit-appearance:none;appearance:none;height:16px;border-radius:8px;background:linear-gradient(90deg,red,#ff0 16.7%,#0f0 33.3%,#0ff 50%,#00f 66.7%,#f0f 83.3%,red)}
+#hue::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;border:2px solid #fff;background:var(--h);box-shadow:0 0 0 1px #000}
+#hue::-moz-range-thumb{width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:var(--h);box-shadow:0 0 0 1px #000}
+#pal div:last-child{display:flex;gap:6px;align-items:center}#pal b{width:var(--b);height:var(--b);flex:none;border-radius:5px;background:var(--c);border:1px solid var(--line)}
+#hex[aria-invalid=true]{border-color:#ff6b5e}
 input[type=text]{height:var(--b);font-size:var(--in);border:1px solid var(--line);border-radius:5px;background:var(--field);padding:0 8px;width:100%;user-select:text;-webkit-user-select:text}
 select{width:100%;font-size:var(--in)}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}@media(pointer:fine){input[type=checkbox]{width:15px;height:15px}}
@@ -69,7 +77,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Atelier <small>V0.2.6</small></h1>
+<h1>Atelier <small>V0.2.7</small></h1>
 <button class="ic" id="undo" aria-label="Annuler" title="Annuler"><svg width="20" height="20"><path d="M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H8"/></svg></button>
 <button class="ic" id="redo" aria-label="Rétablir" title="Rétablir"><svg width="20" height="20"><path d="m13 3 4 4-4 4M17 7H8a5 5 0 0 0 0 10h4"/></svg></button>
 <button class="ic" id="open" aria-label="Ouvrir un projet" title="Ouvrir un projet"><svg width="20" height="20"><path d="M2 16V4h5l2 2h7v3M2 16l3-7h14l-3 7Z"/></svg></button>
@@ -85,6 +93,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 <h2>Properties</h2><div class="win" id="style"><div id="props"></div></div><h2>Layers</h2><div class="bs" id="bar"></div><div class="win" id="layers"><ul id="tree"></ul></div></section>
 </main>
 <svg id="wire"></svg>
+<div id="pal" role="dialog" aria-label="Couleur" hidden><div id="sv"><i></i></div><input type="range" id="hue" min="0" max="360" aria-label="Teinte"><div><b></b><input type="text" id="hex" aria-label="Valeur hexa" maxlength="24" spellcheck="false" autocomplete="off" autocapitalize="off"></div></div>
 <div id="tip" role="tooltip" hidden></div>
 <script>
 {
@@ -346,7 +355,7 @@ const TL=[['Draw',[
 const info=Object.fromEntries(TL.flatMap(g=>g[1]).map(t=>[t[0],t]));
 $('tools').innerHTML=TL.map(([g,t])=>`<h2>${g}</h2><div>${t.map(([i,n,s,,c])=>`<button class="ic" data-t="${i}" aria-label="${n}" title="${n} (${s})">${c}</button>`).join('')}</div>`).join('');
 const modes=()=>`<div class="g">${[['new','Nouvelle sélection','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/>'],['add','Ajouter à la sélection (Shift)','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/><path d="M12 8v8M8 12h8"/>'],['sub','Soustraire de la sélection (Option / Alt)','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/><path d="M8 12h8"/>']].map(([m,n,d])=>`<button class="ic" data-m="${m}" aria-pressed="${cur.mode===m}" aria-label="${n}" title="${n}">${I(d)}</button>`).join('')}</div>`;
-const opt=()=>{const[,n,,h]=info[tool],l=by(sel),c=`<input type="color" id="curF" aria-label="Couleur de remplissage" value="${cur.fill}">`;let x='',t=h;
+const opt=()=>{const[,n,,h]=info[tool],l=by(sel),c=colr('curF',cur.fill,'Couleur de remplissage');let x='',t=h;
 if(tool==='add'&&pen)x=`<button data-o="close"${pen.length<3?' disabled':''}>Fermer la forme</button><button data-o="cancel">Abandonner</button>`;
 else if(tool==='sel')x=modes()+'<button data-o="all">Tout</button><button data-o="none">Aucun</button>';
 else if(tool==='trans'&&l&&ptMode())x=modes();
@@ -379,13 +388,32 @@ addEventListener('pointerdown',tipOff,true);document.documentElement.addEventLis
 let st;const say=t=>{$('hint').textContent=t;$('hint').hidden=false;clearTimeout(st);st=setTimeout(()=>{if(!pick)$('hint').hidden=true},700+t.length*22)};
 const pickOff=()=>{pick=false;document.body.classList.remove('pick');$('hint').hidden=true};
 const pickOn=()=>{pick=true;tab(false);document.body.classList.add('pick');clearTimeout(st);$('hint').textContent='Touche le calque qui servira de matte';$('hint').hidden=false};
+// colour picker: it drives the swatch it was opened from; one undo step per opening
+let pc=null;
+const toHex=(h,s,v)=>'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round((v-v*s*Math.max(0,Math.min(k,4-k,1)))*255).toString(16).padStart(2,'0')}).join('');
+const toHsv=c=>{const[r,g,b]=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255),v=Math.max(r,g,b),d=v-Math.min(r,g,b);let h=!d?null:v===r?(g-b)/d:v===g?2+(b-r)/d:4+(r-g)/d;return[h===null?null:(h*60+360)%360,v?d/v:0,v]};
+const readHex=t=>{let c=t.trim().replace(/^(#|0x)/i,'');if(/^[0-9a-f]{3}$/i.test(c))c=[...c].map(x=>x+x).join('');return/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(c)?'#'+c.slice(0,6).toLowerCase():null};
+const palShow=typing=>{const p=$('pal'),[h,s,v]=pc.hsv,k=p.querySelector('i');p.style.setProperty('--h',toHex(h,1,1));p.style.setProperty('--c',pc.c);k.style.left=s*100+'%';k.style.top=(1-v)*100+'%';$('hue').value=h;if(!typing)$('hex').value=pc.c.toUpperCase();$('hex').setAttribute('aria-invalid','false')};
+const palSet=(c,typing)=>{pc.c=c;const b=$(pc.id);if(b){b.value=c;b.style.setProperty('--c',c);b.dispatchEvent(new Event('input',{bubbles:true}))}palShow(typing)};
+const palClose=undo=>{if(!pc)return;if(undo&&pc.c!==pc.from)palSet(pc.from);const b=$(pc.id),ch=pc.c!==pc.from||undo;pc=null;$('pal').hidden=true;if(b&&ch)b.dispatchEvent(new Event('change',{bubbles:true}))};
+addEventListener('pointerdown',e=>{pal=e.pointerType;if(pc&&!e.target.closest('#pal')){pc.again=e.target.closest('.sw')?.id===pc.id;const g=pc.again&&pc.id;palClose();skip=g}else skip=null},true);
+let pal='mouse',skip=null;
+addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||b.disabled)return;if(skip===b.id){skip=null;return}const z=toHsv(b.value);pc={id:b.id,c:b.value,from:b.value,hsv:[z[0]??0,z[1],z[2]]};
+const p=$('pal'),r=b.getBoundingClientRect();p.hidden=false;palShow();p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.right-p.offsetWidth))+'px';p.style.top=Math.max(8,Math.min(innerHeight-p.offsetHeight-8,r.bottom+5))+'px';
+if(pal!=='touch'){$('hex').focus();$('hex').select()}});
+let fresh=false;$('hex').onpointerdown=()=>{fresh=document.activeElement!==$('hex')};$('hex').onclick=()=>{if(fresh)$('hex').select();fresh=false};
+$('hex').oninput=e=>{const c=readHex(e.target.value);if(!c)return e.target.setAttribute('aria-invalid','true');const z=toHsv(c);pc.hsv=[z[0]??pc.hsv[0],z[1],z[2]];palSet(c,true)};
+$('hue').oninput=e=>{pc.hsv[0]=+e.target.value%360;palSet(toHex(...pc.hsv))};
+const svAt=e=>{const r=$('sv').getBoundingClientRect(),f=v=>Math.max(0,Math.min(1,v));pc.hsv[1]=f((e.clientX-r.left)/r.width);pc.hsv[2]=1-f((e.clientY-r.top)/r.height);palSet(toHex(...pc.hsv))};
+$('sv').onpointerdown=e=>{e.preventDefault();$('sv').setPointerCapture(e.pointerId);svAt(e)};$('sv').onpointermove=e=>{if(pc&&e.buttons)svAt(e)};
+$('pal').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();palClose(e.key==='Escape')}};
 const setMatte=t=>{const l=by(sel);pickOff();if(!l||!t||t===l.id)return;l.matte=t;commit();draw()};
 
 const eye=v=>I(`<path d="M3 12q9-12 18 0-9 12-18 0Z"/>${v?'<circle cx="12" cy="12" r="3" fill="currentColor"/>':'<path d="m5 19 14-14"/>'}`);
 const rng=(id,t,v,mn,mx,u='')=>`<div class="f"><label for="${id}">${t}</label><input type="range" id="${id}" min="${mn}" max="${mx}" value="${Math.round(v)}"><output>${Math.round(v)}${u}</output></div>`;
 const btn=(x,n,d,off)=>`<button class="ic" data-a="${x}" aria-label="${n}" title="${n}"${off?' disabled':''}>${I(d)}</button>`;
 const UP='<path d="M12 20V4M6 10l6-6 6 6"/>',DN='<path d="M12 4v16M6 14l6 6 6-6"/>',BIN='<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15"/>',DUP='<rect x="3" y="3" width="13" height="13"/><path d="M20 8v13H8"/>';
-const cks=(id,on,n)=>`<input type="checkbox" id="${id}" aria-label="${n}"${on?' checked':''}>`,colr=(id,v,n)=>`<input type="color" id="${id}" aria-label="${n}" value="${esc(v)}">`;
+const cks=(id,on,n)=>`<input type="checkbox" id="${id}" aria-label="${n}"${on?' checked':''}>`,colr=(id,v,n)=>`<button type="button" class="sw" id="${id}" aria-label="${n}" title="${n}" value="${esc(v)}" style="--c:${esc(v)}"></button>`;
 const linkOf=(l,s)=>(l.src?l.ov[s.id]?.look||l.look:l.shapes.find(x=>x.id===s.id))?.style||null;
 const uses=id=>D.layers.reduce((n,l)=>n+l.shapes.filter(s=>s.style===id).length+(l.src?shapesOf(l).filter(s=>linkOf(l,s)===id).length:0),0);
 const propsUI=()=>{const l=by(sel);if(!l)return`<p class="note">Rien de sélectionné.</p>${home()?`<p class="note">Calque actif : ${esc(home().name)}. ${home().src?'C\'est une copie : une nouvelle forme ira dans un nouveau calque.':'Les nouvelles formes iront dedans.'}</p>`:''}`;const z=vis(l),s=z[0],lids=[...new Set(z.map(s=>linkOf(l,s)))],mix=lids.length>1,t=!mix&&D.styles.find(t=>t.id===lids[0]),src=l.src&&by(l.src),md=Object.values(l.ov).reduce((n,o)=>n+Object.keys(o.d).length,0);
