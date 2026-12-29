@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.24, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.25, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -90,7 +90,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.24</small></h1>
+<h1>Kisarisary <small>V0.2.25</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -416,9 +416,16 @@ const magOn=()=>{const z=[...new Set(picked().flatMap(leaves))].filter(seen),on=
 const magOk=p=>!cur.magS||P.has(p[4]);
 const setMag=v=>{cur.mag=Math.max(5,Math.min(400,v));const e=$('magR');if(e){e.value=cur.mag;e.nextElementSibling.textContent=Math.round(cur.mag)}draw()};
 // relax brush: each point under it drifts towards the middle of its two neighbours, then a little back out so the shape does not shrink away. Peaks hold still
-const relax=(at,n)=>{const c=[(at[0]-ox)/k,(at[1]-oy)/k];for(const o of magOn()){const m=M(o),i=inv(m);for(const s of shapesOf(o)){let p=s.pts.map(q=>ap(m,q[0],q[1]));const N=p.length,w=p.map((q,j)=>s.pts[j][2]||(s.open&&(!j||j===N-1))||!magOk(s.pts[j])?0:pull(Math.hypot(q[0]-c[0],q[1]-c[1])));if(!w.some(v=>v>0))continue;if(!cur.magS)w.forEach((v,j)=>{if(v>0)P.add(s.pts[j][4])});
+const relax=(at,n)=>{const c=[(at[0]-ox)/k,(at[1]-oy)/k];for(const o of magOn()){const m=M(o),i=inv(m);for(const s of shapesOf(o)){let p=s.pts.map(q=>ap(m,q[0],q[1]));const N=p.length,w=p.map((q,j)=>s.pts[j][2]||(s.open&&(!j||j===N-1))||!magOk(s.pts[j])?0:pull(Math.hypot(q[0]-c[0],q[1]-c[1]))),tw=p.map((q,j)=>s.pts[j][2]||!magOk(s.pts[j])?0:pull(Math.hypot(q[0]-c[0],q[1]-c[1])));if(!tw.some(v=>v>0))continue;if(!cur.magS)w.forEach((v,j)=>{if(v>0)P.add(s.pts[j][4])});
 for(let t=0;t<n;t++)for(const f of[.3,-.2])p=p.map((q,j)=>{const a=p[(j+N-1)%N],b=p[(j+1)%N],e=f*w[j];return[q[0]+((a[0]+b[0])/2-q[0])*e,q[1]+((a[1]+b[1])/2-q[1])*e]});
-s.pts.forEach((q,j)=>{if(w[j]>0){const v=ap(i,...p[j]);setPt(o,s.id,q[4],{0:v[0],1:v[1]})}})}}};
+s.pts.forEach((q,j)=>{if(w[j]>0){const v=ap(i,...p[j]);setPt(o,s.id,q[4],{0:v[0],1:v[1]})}});
+// the tangents relax too: they turn back towards the automatic direction, with the length that makes the roundest curve
+const z=shapesOf(o).find(q=>q.id===s.id).pts.map(q=>q.slice()),near1=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a},line=(a,b)=>Math.atan2(z[b][1]-z[a][1],z[b][0]-z[a][0]),L=N-1;
+z.forEach((q,j)=>{if(!(tw[j]>0))return;const r=(1-.1*tw[j])**n,st=s.open&&!j,en=s.open&&j===L;let to=0;
+// the end of a line mirrors its neighbour's tangent, as on an arc
+if((st||en)&&N>2){const a=st?1:L-1,c=st?line(0,1):line(L-1,L);if(!z[a][2])to=Math.max(-1,Math.min(1,near1(c-dirOf(z,a,true))))}
+const turn=to+near1((q[7]||0)-to)*r;q[7]=turn;const d=dirOf(z,j,s.open),f=[];if(!st)f.push(line((j+L)%N,j));if(!en)f.push(line(j,(j+1)%N));const g=f.reduce((v,a)=>v+1/(1.05*Math.cos(Math.min(1.2,Math.abs(near1(a-d)))/2)**2),0)/f.length,l=q[3]??1;
+setPt(o,s.id,q[4],{3:g+(l-g)*r,7:Math.abs(turn)<1e-4?0:turn})})}}};
 // the closest place on the outline of a selected object
 const onLine=(x,y)=>{let bd=(touch?18:11)*dpr,f=null;for(const o of[...new Set(picked().flatMap(leaves))].filter(seen)){const m=SM(o);for(const s of shapesOf(o))segs(s.pts,s.open).forEach((g,j)=>{const at=t=>{const p=bez(g,t),q=ap(m,...p);return{o,s,j,p,q,d:Math.hypot(q[0]-x,q[1]-y)}};let b=null,bt=0;for(let t=0;t<=1.001;t+=.1){const a=at(Math.min(t,1));if(!b||a.d<b.d){b=a;bt=t}}
 if(b.d>bd+40*dpr&&b.d>bd*8)return;for(let h=.05;h>.0008;h/=2)for(const t of[bt-h,bt+h]){const a=at(Math.max(.01,Math.min(.99,t)));if(a.d<b.d){b=a;bt=t}}if(b.d<bd){bd=b.d;f=b}})}return f};
