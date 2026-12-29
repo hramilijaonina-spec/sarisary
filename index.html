@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.29, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.30, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -91,7 +91,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.29</small></h1>
+<h1>Kisarisary <small>V0.2.30</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -843,7 +843,9 @@ addEventListener('pointercancel',()=>{w=null;$('wire').innerHTML=''});
 $('undo').onclick=()=>go(U,R);$('redo').onclick=()=>go(R,U);
 const delSel=()=>{const l=by(sel);if(!l)return;if(P.size){const z=(many()||l.grp?magOn():[l]).filter(o=>shapesOf(o).some(s=>s.pts.some(p=>P.has(p[4]))));if(z.some(locked))return;if(z.some(o=>o.shapes.some(s=>s.pts.filter(p=>!P.has(p[4])).length<(s.open?2:3))))return say('Une forme garde au moins 3 points, une ligne 2');z.forEach(o=>o.shapes.forEach(s=>s.pts=without(s.pts,s.open,p=>P.has(p[4]))));P.clear()}else run('del');commit();return draw()};
 // ---------- edit menu. With a point tool it speaks of points, otherwise of objects and groups
-const ptsOf=()=>{const l=by(sel);if(!l||pen)return null;if(tool==='mag'||tool==='width'){const z=magOn();return z.length?z.flatMap(o=>shapesOf(o).flatMap(s=>s.pts)):null}return!l.grp&&!many()&&(['sel','add','curv','del'].includes(tool)||(tool==='trans'&&ptMode()))?vis(l).flatMap(s=>s.pts):null};
+const shpsOf=()=>{const l=by(sel);if(!l||pen)return null;if(tool==='mag'||tool==='width'){const z=magOn();return z.length?z.flatMap(shapesOf):null}return!l.grp&&!many()&&(['sel','add','curv','del'].includes(tool)||(tool==='trans'&&ptMode()))?vis(l):null},ptsOf=()=>shpsOf()?.flatMap(s=>s.pts)||null;
+// grow the point selection by one on each side, shrink it back, or take whole outlines
+const spread=f=>{const z=shpsOf();if(!z||!P.size)return;const n=new Set();for(const s of z){const on=s.pts.map(p=>P.has(p[4])),N=on.length,all=on.every(Boolean),side=j=>s.open&&(j<0||j>=N)?null:on[(j+N)%N];if(on.some(Boolean))s.pts.forEach((p,i)=>{if(f(on[i],side(i-1),side(i+1),all&&s.open))n.add(p[4])})}if(n.size)P=n};
 const level1=()=>{const p=by(sel)?.par||null;return D.layers.filter(l=>l.par===p)};
 let doc=Math.random();
 const copySel=()=>{const ls=picked();if(!ls.length)return false;const all=D.layers.filter(m=>ls.some(q=>holds(q,m))),on=new Set(all.map(m=>m.id)),used=new Set(all.flatMap(m=>[m.look?.style,...m.shapes.map(s=>s.style),...Object.values(m.ov).map(o=>o.look?.style)]));
@@ -855,6 +857,7 @@ D.layers.splice(at,0,...z);D.layers=tree(uniq(D.layers,()=>D.n++));if(par)OPEN.a
 const EDIT={undo:()=>go(U,R),redo:()=>go(R,U),copy:copySel,cut:()=>{if(copySel()){run('del');commit()}},paste:()=>{paste();commit()},dup:()=>{if(by(sel)){run('dup');commit()}},del:()=>delSel(),
 all:()=>{const p=ptsOf();if(p)P=new Set(p.map(q=>q[4]));else{const z=level1();if(z.length)pickMany(z.map(l=>l.id),z[0].id)}},none:()=>{if(P.size)P.clear();else pickLayer(null)},
 inv:()=>{const p=ptsOf();if(p)P=new Set(p.map(q=>q[4]).filter(i=>!P.has(i)));else{const z=level1().filter(l=>!isOn(l.id));z.length?pickMany(z.map(l=>l.id),z[0].id):pickLayer(null)}},
+grow:()=>spread((o,a,b)=>o||a||b),shrink:()=>spread((o,a,b,all)=>o&&(a??!all)&&(b??!all)),conn:()=>spread(()=>true),
 group:()=>{if(picked().length){act.group();commit()}},ungroup:()=>{const z=picked().filter(l=>l.grp);if(!z.length)return;const o=[];for(const l of z){const k1=kids(l).map(m=>m.id);act.ungroup(l);o.push(...k1)}pickMany(o,o[0]);commit()}};
 const edit=a=>{if(drag)return;EDIT[a]();ui();draw()};
 // ---------- files. In Chrome a project stays tied to its file, elsewhere Save downloads a copy
@@ -904,7 +907,7 @@ demo:async()=>{if(!await settle())return;load(demo());setFile('Démo',null,last)
 const mac=/Mac|iP/.test(navigator.platform),key=(k,sh)=>mac?(sh?'⇧':'')+'⌘'+k:'Ctrl+'+(sh?'Maj+':'')+k;
 const it=(a,t,k='',off)=>`<button role="menuitem" data-f="${a}"${off?' disabled':''}><span>${t}</span><kbd>${k}</kbd></button>`;
 const MENUS={fileB:()=>it('new','Nouveau projet…')+it('open','Ouvrir…',key('O'))+(recent.length&&window.showOpenFilePicker?'<hr><p>Récents</p>'+recent.map((q,i)=>it('r'+i,esc(q.name))).join(''):'')+'<hr>'+it('save','Save',key('S'))+it('saveAs','Save as…',key('S',1))+it('revert','Revenir à la version enregistrée','',!file.name||!file.saved||!dirty())+'<hr>'+it('png','Exporter en PNG…')+'<hr>'+it('settings','Project settings…')+it('demo','Charger la démo'),
-editB:()=>{const l=by(sel),p=ptsOf(),w=p?' (points)':'';return it('undo','Undo',key('Z'),!U.length&&!pen)+it('redo','Redo',key('Z',1),!R.length)+'<hr>'+it('cut','Cut',key('X'),!l)+it('copy','Copy',key('C'),!l)+it('paste','Paste',key('V'),!clip())+it('dup','Duplicate',key('D'),!l)+it('del','Delete'+(P.size?' (points)':''),mac?'⌫':'Suppr',!l)+'<hr>'+it('all','Select all'+w,key('A'),!p&&!D.layers.length)+it('none','Deselect all'+(P.size?' (points)':''),key('A',1),!l)+it('inv','Invert selection'+w,key('I',1),!p&&!D.layers.length)+'<hr>'+it('group','Group',key('G'),!l)+it('ungroup','Ungroup',key('G',1),!picked().some(q=>q.grp))}};
+editB:()=>{const l=by(sel),p=ptsOf(),w=p?' (points)':'';return it('undo','Undo',key('Z'),!U.length&&!pen)+it('redo','Redo',key('Z',1),!R.length)+'<hr>'+it('cut','Cut',key('X'),!l)+it('copy','Copy',key('C'),!l)+it('paste','Paste',key('V'),!clip())+it('dup','Duplicate',key('D'),!l)+it('del','Delete'+(P.size?' (points)':''),mac?'⌫':'Suppr',!l)+'<hr>'+it('all','Select all'+w,key('A'),!p&&!D.layers.length)+it('none','Deselect all'+(P.size?' (points)':''),key('A',1),!l)+it('inv','Invert selection'+w,key('I',1),!p&&!D.layers.length)+'<hr>'+it('grow','Expand selection','&gt;',!p||!P.size)+it('shrink','Shrink selection','&lt;',!p||!P.size)+it('conn','Select connected',key('L'),!p||!P.size)+'<hr>'+it('group','Group',key('G'),!l)+it('ungroup','Ungroup',key('G',1),!picked().some(q=>q.grp))}};
 let menuB=null;
 const menuOff=()=>{$('menu').hidden=true;if(menuB)$(menuB).setAttribute('aria-expanded',false);menuB=null};
 const menuOn=b=>{menuOff();menuB=b;const m=$('menu'),r=$(b).getBoundingClientRect();m.setAttribute('aria-label',$(b).textContent);m.innerHTML=MENUS[b]();m.hidden=false;m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=r.bottom+3+'px';$(b).setAttribute('aria-expanded',true);m.querySelector('button:enabled')?.focus()};
@@ -914,7 +917,7 @@ $('menu').onkeydown=e=>{e.stopPropagation();const z=[...$('menu').querySelectorA
 addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#fileB,#editB'))menuOff()},true);
 addEventListener('keydown',e=>{const y=e.key.toLowerCase();if(!(e.ctrlKey||e.metaKey)||e.altKey||(y!=='s'&&y!=='o'))return;e.preventDefault();e.stopImmediatePropagation();if($('dlg').open)return;menuOff();palClose();document.activeElement?.blur?.();setTimeout(()=>y==='o'?open1():e.shiftKey?saveAs():save(),20)},true);
 addEventListener('keydown',e=>{if($('dlg').open||/^(text|file|number)$/.test(e.target.type)||e.target.tagName==='SELECT')return;const c=e.ctrlKey||e.metaKey,y=e.key.toLowerCase();if(pc&&(y==='escape'||y==='enter')){e.preventDefault();return palClose(y==='escape')}
-if(c&&!e.altKey){const a=(e.shiftKey?{z:'redo',a:'none',i:'inv',g:'ungroup'}:{z:'undo',y:'redo',a:'all',c:'copy',x:'cut',v:'paste',d:'dup',g:'group'})[y];if(a){e.preventDefault();return edit(a)}}if(c||e.altKey)return;
+if(c&&!e.altKey){const a=(e.shiftKey?{z:'redo',a:'none',i:'inv',g:'ungroup'}:{z:'undo',y:'redo',a:'all',l:'conn',c:'copy',x:'cut',v:'paste',d:'dup',g:'group'})[y];if(a){e.preventDefault();return edit(a)}}if(c||e.altKey)return;if((e.key==='>'||e.key==='<')&&shpsOf()){e.preventDefault();return edit(e.key==='>'?'grow':'shrink')}
 if(y==='escape'){if(!$('pop').hidden)return popOff();if(pick)pickOff();else if(pen)pen=null;else if(P.size)P.clear();else pickLayer(ss?sel:many()?null:by(sel)?.par||null);ui();return draw()}if(y==='enter'&&pen)return closePen();
 if(y==='delete'||y==='backspace')return delSel();
 if(tool==='mag'&&(e.key==='['||e.key===']'))return setMag(cur.mag*(e.key===']'?1.12:1/1.12));
