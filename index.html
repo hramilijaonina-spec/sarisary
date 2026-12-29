@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.37, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.38, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -92,7 +92,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.37</small></h1>
+<h1>Kisarisary <small>V0.2.38</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -443,11 +443,12 @@ const inBox=(o,x,y)=>{const[u,v]=ap(inv(o.v),x,y);return u>o.x0&&u<o.x1&&v>o.y0&
 // move, stretch or turn the selected shape, else the whole layer
 const xf=(l,x,y,shapes)=>{if(how!=='new'){const h=l&&handle(l,x,y,frame(l));if(h)return grip(l,x,y,frame(l),h.h);drag={x,y,mq:[x,y],how,obj:true};return}
 let o=frame(l);const h=l&&handle(l,x,y,o),pd=pvAt(o,x,y),t=hit(x,y);if(pd!==null&&(!h||pd<=h.d)){drag={x,y,l,o,pvt:true,tap:t,shapes};return}if(h)return grip(l,x,y,o,h.h);
-if(many()&&(t?picked().some(p=>holds(p,t.l)):o&&inBox(o,x,y))){drag={x,y,l,move:1,tap:t,all:worlds()};return}
+// inside the box a drag always moves the selection, whatever lies under the cursor; only a plain click can pick something else
+const box=!!o&&inBox(o,x,y);if(many()&&(box||(t&&picked().some(p=>holds(p,t.l))))){drag={x,y,l,move:1,tap:t,all:worlds()};return}
 const mv=()=>{l=by(sel);drag={x,y,l,a:{...l},move:1}};
-if(l&&!(shapes&&l.grp)&&inside(l,x,y)){mv();drag.tap=t;drag.shapes=shapes;return}
+if(l&&(box||(!(shapes&&l.grp)&&inside(l,x,y)))){mv();drag.tap=t;drag.shapes=shapes;return}
 if(t){pickLayer((shapes?t.l:aim(t.l)).id);return mv()}
-if(o&&inBox(o,x,y))return mv();drag={x,y,mq:[x,y],how,obj:true}};
+drag={x,y,mq:[x,y],how,obj:true}};
 // objects and groups touched by a selection box, taken at the level a click would take them. What a mask hides does not count
 const inBoxAll=(x0,y0,x1,y1)=>{const o=new Set();for(const l of D.layers){if(l.grp||!seen(l)||o.has(aim(l).id))continue;const c=curvePts(shapesOf(l),SM(l));if(!c.length)continue;const w=7*dpr,b=bounds(c),a=[Math.max(x0,b[0]-w),Math.max(y0,b[1]-w),Math.min(x1,b[2]+w),Math.min(y1,b[3]+w)];if(a[0]>a[2]||a[1]>a[3])continue;
 const up=[l,...up2(l)],free=(x,y)=>!up.some(g=>masked(g,x,y)),m=SM(l);let ok=false;
@@ -573,7 +574,7 @@ if(pon)c=CU.pivot;else if(g&&(!n||g.d<n.d)){if(g.h.rot)c=CU.rot;else{const C=ap(
 else if(tool==='curv'&&l&&(!n||onTan(l,x,y)?.d<n.d)&&onTan(l,x,y))c=e?.altKey?CU.cut:CU.pt;else if(n&&tool==='curv'&&e?.altKey){h=n.p[4];c=CU.peak}
 else if(n){h=n.p[4];const s=tool==='trans'||tool==='sel';c=tool==='del'||(s&&md==='sub')?CU.sub:s&&md==='add'?CU.add:CU.pt}
 else if(tool==='add'||tool==='sel'||(pts&&md!=='new'))c='crosshair';
-else if(o&&(pts||ss)&&md==='new'&&inBox(o,x,y))c='move';else if(!pts&&(BX.includes(tool))&&md!=='new')c=md==='add'?CU.add:CU.sub;else if(!pts&&l&&picked().some(p=>inside(p,x,y,p===l?ss:null)))c='move';else if(!pts&&hit(x,y))c='pointer'}else if(pen)c='crosshair';
+else if(o&&(pts||ss)&&md==='new'&&inBox(o,x,y))c='move';else if(!pts&&(BX.includes(tool))&&md!=='new')c=md==='add'?CU.add:CU.sub;else if(!pts&&l&&((o&&inBox(o,x,y))||picked().some(p=>inside(p,x,y,p===l?ss:null))))c='move';else if(!pts&&hit(x,y))c='pointer'}else if(pen)c='crosshair';
 {const sn=tool==='add'&&!pen&&!wig&&!pick&&h===null?onLine(x,y):null,ok=sn&&!sn.o.src?sn:null;if(ok)c='none';if(ok||snapAt){snapAt=ok;draw()}}
 if(pen&&tool==='add')draw();
 cv.style.cursor=c;if(h!==hov){hov=h;draw()}};
@@ -627,7 +628,7 @@ else if(g.v){V={z:V.z,x:g.v.x-dx,y:g.v.y-dy};return view()}
 else if(g.z){const f=Math.exp((x-g.x)/dpr/120);zoom(f/g.z,g.x,g.y);g.z=f;return}
 draw()};
 const up=e=>{ptr.delete(e.pointerId);if(pinch){if(!ptr.size){pinch=null;draw()}return}if(!drag)return;const g=drag,[x,y]=xy(e);drag=null;
-if(g.tap&&!g.mv){const t=g.tap,l=by(sel);if(g.all)pickLayer(picked().find(p=>holds(p,t.l)).id);else if(l?.grp&&holds(l,t.l))pickLayer(into(l,t.l).id);else if(t.l===l||g.shapes)pickLayer(t.l.id,g.drill?t.s.id:null);else pickLayer(aim(t.l).id)}
+if(g.tap&&!g.mv){const t=g.tap,l=by(sel);if(g.all)pickLayer((picked().find(p=>holds(p,t.l))||aim(t.l)).id);else if(l?.grp&&holds(l,t.l))pickLayer(into(l,t.l).id);else if(t.l===l||g.shapes)pickLayer(t.l.id,g.drill?t.s.id:null);else pickLayer(aim(t.l).id)}
 if((g.mag||g.relax)&&Math.hypot(x-g.x,y-g.y)<2*dpr&&(g.mag||JSON.stringify(D)===last)){back();const h=hit(x,y);if(g.add){if(h)toggle1(h.l.id)}else if(g.relax){if(h&&!picked().some(p=>holds(p,h.l)))pickLayer(h.l.id)}else if(!h&&!g.mag.length){if(P.size)P.clear();else pickLayer(null)}else if(h&&!picked().some(p=>holds(p,h.l)))pickLayer(h.l.id)}
 if(g.mq){const l=by(sel);if(Math.hypot(g.mq[0]-g.x,g.mq[1]-g.y)<6*dpr){const t=hit(g.x,g.y);if(g.how!=='new'){if(!P.size)clickMore(g,t)}else if(g.obj&&tool!=='sel')pickLayer(null);else if(P.size)P.clear();else if(!g.back)tap(g.x,g.y);else if(t)t.l===l?pickLayer(l.id,t.s.id):pickLayer(aim(t.l).id);else pickLayer(sel)}
 else if(g.obj)pickBox(g,inBoxAll(...bounds([[g.x,g.y],g.mq])));
