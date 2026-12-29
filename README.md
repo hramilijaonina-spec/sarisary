@@ -3,4 +3,4 @@ Outil d'animation 2D dans le navigateur
 
 En ligne : https://hramilijaonina-spec.github.io/sarisary/
 
-Version actuelle : 0.2.26. Tout est dans `index.html`, sans installation.
+Version actuelle : 0.2.27. Tout est dans `index.html`, sans installation.

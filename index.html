@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.26, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.27, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -90,7 +90,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.26</small></h1>
+<h1>Kisarisary <small>V0.2.27</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -156,8 +156,8 @@ const lk0=o=>({fill:col(o.fill),fillOn:o.fillOn!==false,stroke:o.stroke?col(o.st
 const styles=(d.styles||[]).map(s=>({id:String(s.id),name:String(s.name),...lk0(s)}));
 const lk=o=>({...lk0(o),style:styles.some(s=>s.id===o.style)?o.style:null});
 const layers=d.layers.map(l=>({id:String(l.id),name:String(l.name),x:num(l.x),y:num(l.y),r:num(l.r),sx:num(l.sx,1)||1,sy:num(l.sy,1)||1,k:num(l.k),grp:!!l.grp,par:l.par||null,px:num(l.px,null),py:num(l.py,null),pv:Array.isArray(l.pv)?[num(l.pv[0]),num(l.pv[1])]:null,op:num(l.op,1),vis:!!l.vis,matte:l.matte||null,inv:!!l.inv,src:l.src||null,look:l.look?lk(l.look):null,
-ov:Object.fromEntries(Object.entries(l.ov||{}).map(([i,o])=>[i,{look:o.look?lk(o.look):null,d:Object.fromEntries(Object.entries(o.d||{}).map(([p,q])=>[p,[num(q[0]),num(q[1]),num(q[2],null),num(q[3],null),num(q[4],null),num(q[5],null),num(q[6],null)]]))}])),
-shapes:(l.shapes||[]).filter(s=>Array.isArray(s.pts)&&s.pts.length>(s.open?1:2)).map(s=>({id:String(s.id),name:String(s.name),open:!!s.open,...lk(s),pts:s.pts.map(q=>{const p=num(q[4],0)||n++;n=Math.max(n,p+1);return[num(q[0]),num(q[1]),q[2]?1:0,num(q[3],1),p,Math.max(0,num(q[5],1)),q[6]?1:0,num(q[7])]})}))}));
+ov:Object.fromEntries(Object.entries(l.ov||{}).map(([i,o])=>[i,{look:o.look?lk(o.look):null,d:Object.fromEntries(Object.entries(o.d||{}).map(([p,q])=>[p,[num(q[0]),num(q[1]),num(q[2],null),num(q[3],null),num(q[4],null),num(q[5],null),num(q[6],null),num(q[7],null),num(q[8],null)]]))}])),
+shapes:(l.shapes||[]).filter(s=>Array.isArray(s.pts)&&s.pts.length>(s.open?1:2)).map(s=>({id:String(s.id),name:String(s.name),open:!!s.open,...lk(s),pts:s.pts.map(q=>{const p=num(q[4],0)||n++;n=Math.max(n,p+1);return[num(q[0]),num(q[1]),q[2]?1:0,num(q[3],1),p,Math.max(0,num(q[5],1)),q[6]?1:0,num(q[7]),num(q[8]),num(q[9],-1)]})}))}));
 const m=new Map(layers.map(l=>[l.id,l]));for(const l of layers){if(!m.has(l.matte)||l.matte===l.id)l.matte=null;let s=l,c=0;while(s&&s.src&&c++<=layers.length)s=m.get(s.src);if(l.src&&(!m.has(l.src)||c>layers.length)){l.src=null}if(l.src||l.grp)l.shapes=[];if(l.grp)l.src=l.look=null}
 for(const l of layers){let p=l,c=0;while(p&&p.par&&c++<=layers.length)p=m.get(p.par);if(l.par&&(c>layers.length||!m.get(l.par)?.grp))l.par=null;if(m.get(l.src)?.grp)l.src=null}
 const px=(v,z)=>Math.round(Math.max(16,Math.min(8192,num(v,z))));
@@ -182,11 +182,11 @@ const deep=l=>l.grp?kids(l).flatMap(deep):[l],seen=l=>l.vis&&up2(l).every(g=>g.v
 // the drawable layers of a group, without those hidden inside it
 const leaves=l=>l.grp?kids(l).filter(m=>m.vis).flatMap(leaves):[l];
 const shapesOf=l=>{if(l.grp)return[];if(!l.src){const z=l.shapes.map(s=>({id:s.id,name:s.name,open:s.open,pts:s.pts,...res(s)}));return wig&&l.id==='arm'?z.map(s=>({...s,pts:swing(s.pts)})):z}
-const s=by(l.src);return s?shapesOf(s).map(s=>{const o=l.ov[s.id],k=o?.look||l.look,d=o?.d;return{...s,...(k?res(k):{}),pts:d?s.pts.map(p=>{const q=d[p[4]];return q?[p[0]+q[0],p[1]+q[1],q[2]??p[2],q[3]??p[3],p[4],q[4]??p[5],q[5]??p[6],q[6]??p[7]??0]:p}):s.pts}}):[]};
-const swing=p=>{const t=Math.sin(performance.now()/500)*.16;return p.map(q=>{const dx=q[0]-430,dy=q[1]-300,g=t*Math.min(1,Math.hypot(dx,dy)/220),c=Math.cos(g),s=Math.sin(g);return[430+dx*c-dy*s,300+dx*s+dy*c,q[2],q[3],q[4],q[5],q[6],q[7]]})};
+const s=by(l.src);return s?shapesOf(s).map(s=>{const o=l.ov[s.id],k=o?.look||l.look,d=o?.d;return{...s,...(k?res(k):{}),pts:d?s.pts.map(p=>{const q=d[p[4]];return q?[p[0]+q[0],p[1]+q[1],q[2]??p[2],q[3]??p[3],p[4],q[4]??p[5],q[5]??p[6],q[6]??p[7]??0,q[7]??p[8]??0,q[8]??p[9]??-1]:p}):s.pts}}):[]};
+const swing=p=>{const t=Math.sin(performance.now()/500)*.16;return p.map(q=>{const dx=q[0]-430,dy=q[1]-300,g=t*Math.min(1,Math.hypot(dx,dy)/220),c=Math.cos(g),s=Math.sin(g);return[430+dx*c-dy*s,300+dx*s+dy*c,q[2],q[3],q[4],q[5],q[6],q[7],q[8],q[9]]})};
 const setPt=(l,sid,pid,v)=>{if(!l.src){const p=l.shapes.find(s=>s.id===sid)?.pts.find(p=>p[4]===pid);if(p)for(const i in v)p[i]=v[i];return}
 const b=shapesOf(by(l.src)).find(s=>s.id===sid)?.pts.find(p=>p[4]===pid);if(!b)return;const o=l.ov[sid]??={look:null,d:{}},q=o.d[pid]??=[0,0,null,null];
-if(0 in v)q[0]=v[0]-b[0];if(1 in v)q[1]=v[1]-b[1];if(2 in v)q[2]=v[2];if(3 in v)q[3]=v[3];if(5 in v)q[4]=v[5];if(6 in v)q[5]=v[6];if(7 in v)q[6]=v[7]};
+if(0 in v)q[0]=v[0]-b[0];if(1 in v)q[1]=v[1]-b[1];if(2 in v)q[2]=v[2];if(3 in v)q[3]=v[3];if(5 in v)q[4]=v[5];if(6 in v)q[5]=v[6];if(7 in v)q[6]=v[7];if(8 in v)q[7]=v[8];if(9 in v)q[8]=v[9]};
 const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]],ap=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]],
 inv=m=>{const d=m[0]*m[3]-m[1]*m[2]||1e-9;return[m[3]/d,-m[1]/d,-m[2]/d,m[0]/d,(m[2]*m[5]-m[3]*m[4])/d,(m[1]*m[4]-m[0]*m[5])/d]},mag=m=>Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]))||1e-4;
 const own=l=>{const c=Math.cos(l.r),s=Math.sin(l.r),h=(l.k||0)*l.sy,a=c*l.sx,b=s*l.sx,e=c*h-s*l.sy,f=s*h+c*l.sy,x=l.px||0,y=l.py||0;return[a,b,e,f,l.x+x-a*x-e*y,l.y+y-b*x-f*y]};
@@ -198,15 +198,16 @@ const inM=l=>{const s=l.src&&by(l.src);if(!s)return ID;const u=up2(l),a=up2(s).f
 // change the tree without anything moving on screen
 const keep=f=>{const w=new Map(D.layers.map(l=>[l.id,M(l)]));f();D.layers=tree(D.layers);const lv=l=>l.src?1+lv(by(l.src)):0;
 for(const l of[...D.layers.filter(l=>l.grp),...D.layers.filter(l=>!l.grp).sort((a,b)=>lv(a)-lv(b))]){const o=w.get(l.id);if(!o)continue;const n=M(l);if(n.some((v,i)=>Math.abs(v-o[i])>1e-6))setOwn(l,mul(mul(inv(G(l)),o),inv(inM(l))))}};
-const segs=(p,open)=>{const n=p.length,tan=i=>{const q=p[i];if(q[2])return[0,0];const u=p[open?Math.max(0,i-1):(i+n-1)%n],v=p[open?Math.min(n-1,i+1):(i+1)%n],d=Math.hypot(v[0]-u[0],v[1]-u[1])||1,c=q[3]??1,x=(v[0]-u[0])/d*c,y=(v[1]-u[1])/d*c;if(!q[7])return[x,y];const a=Math.cos(q[7]),b=Math.sin(q[7]);return[x*a-y*b,x*b+y*a]},o=[];
-for(let i=0;i<(open?n-1:n);i++){const q=p[i],r=p[(i+1)%n],s=tan(i),e=tan((i+1)%n),d=Math.hypot(r[0]-q[0],r[1]-q[1])*.35;o.push([q[0],q[1],q[0]+s[0]*d,q[1]+s[1]*d,r[0]-e[0]*d,r[1]-e[1]*d,r[0],r[1]])}return o};
+const broken=q=>!q[2]&&q[9]>=0;
+const segs=(p,open)=>{const n=p.length,tan=(i,into)=>{const q=p[i];if(q[2])return[0,0];const u=p[open?Math.max(0,i-1):(i+n-1)%n],v=p[open?Math.min(n-1,i+1):(i+1)%n],d=Math.hypot(v[0]-u[0],v[1]-u[1])||1,two=into&&q[9]>=0,c=two?q[9]:q[3]??1,w=(q[7]||0)+(two?q[8]:0),x=(v[0]-u[0])/d*c,y=(v[1]-u[1])/d*c;if(!w)return[x,y];const a=Math.cos(w),b=Math.sin(w);return[x*a-y*b,x*b+y*a]},o=[];
+for(let i=0;i<(open?n-1:n);i++){const q=p[i],r=p[(i+1)%n],s=tan(i),e=tan((i+1)%n,true),d=Math.hypot(r[0]-q[0],r[1]-q[1])*.35;o.push([q[0],q[1],q[0]+s[0]*d,q[1]+s[1]*d,r[0]-e[0]*d,r[1]-e[1]*d,r[0],r[1]])}return o};
 // a point's tangent: automatic (along the line between its neighbours) turned by q[7]. dirOf reads its angle, setDir sets it
 const autoDir=(p,i,open)=>{const n=p.length,u=p[open?Math.max(0,i-1):(i+n-1)%n],v=p[open?Math.min(n-1,i+1):(i+1)%n];return Math.atan2(v[1]-u[1],v[0]-u[0])},dirOf=(p,i,open)=>autoDir(p,i,open)+(p[i][7]||0);
 const setDir=(p,i,open,a)=>{let d=(a-autoDir(p,i,open))%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;p[i][7]=Math.abs(d)<1e-6?0:d};
 // points carried through a matrix, tangents included
-const carry=(p,m,open)=>{const z=p.map(q=>[...ap(m,q[0],q[1]),...q.slice(2)]);p.forEach((q,i)=>{if(q[7]){const a=dirOf(p,i,open),x=Math.cos(a),y=Math.sin(a);setDir(z,i,open,Math.atan2(m[1]*x+m[3]*y,m[0]*x+m[2]*y))}});return z};
+const carry=(p,m,open)=>{const z=p.map(q=>[...ap(m,q[0],q[1]),...q.slice(2)]);p.forEach((q,i)=>{if(q[7]||broken(q)){const f=a=>{const x=Math.cos(a),y=Math.sin(a);return Math.atan2(m[1]*x+m[3]*y,m[0]*x+m[2]*y)},a=dirOf(p,i,open),b=f(a);setDir(z,i,open,b);if(broken(q))z[i][8]=f(a+q[8])-b}});return z};
 // some points go away: the hand-set tangents of the others stay as they were
-const without=(p,open,f)=>{const a=p.map((q,i)=>q[7]?dirOf(p,i,open):null),z=p.filter(q=>!f(q));z.forEach((q,i)=>{const d=a[p.indexOf(q)];if(d!==null)setDir(z,i,open,d)});return z};
+const without=(p,open,f)=>{const a=p.map((q,i)=>q[7]||broken(q)?dirOf(p,i,open):null),z=p.filter(q=>!f(q));z.forEach((q,i)=>{const d=a[p.indexOf(q)];if(d!==null)setDir(z,i,open,d)});return z};
 const bez=(g,t)=>{const u=1-t,f=o=>u*u*u*g[o]+3*u*u*t*g[2+o]+3*u*t*t*g[4+o]+t*t*t*g[6+o];return[f(0),f(1)]};
 const bounds=ps=>{let a=1/0,b=1/0,c=-1/0,d=-1/0;for(const p of ps){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}return[a,b,c,d]};
 const curvePts=(shs,m)=>shs.flatMap(s=>segs(s.pts,s.open).flatMap(g=>[0,.25,.5,.75].map(t=>ap(m,...bez(g,t)))));
@@ -242,7 +243,7 @@ const size=()=>{const r=cv.getBoundingClientRect();if(!r.width)return;dpr=Math.m
 const zoom=(f,x=W/2,y=H/2)=>{const wx=(x-ox)/k,wy=(y-oy)/k,z=Math.max(.02,Math.min(20,V.z*f)),n=k*z/V.z;V={z,x:wx-(x-W/2)/n,y:wy-(y-H/2)/n};view()};
 const trace=(p,m,open,o=new Path2D())=>{o.moveTo(...ap(m,p[0][0],p[0][1]));for(const s of segs(p,open))o.bezierCurveTo(...ap(m,s[2],s[3]),...ap(m,s[4],s[5]),...ap(m,s[6],s[7]));if(!open)o.closePath();return o};
 // all shapes wound the same way, so overlapping ones add up instead of making holes
-const union=g=>{const o=new Path2D();for(const l of leaves(g)){const m=SM(l);for(const s of shapesOf(l)){let t=0;s.pts.forEach((p,i)=>{const q=s.pts[(i+1)%s.pts.length];t+=p[0]*q[1]-q[0]*p[1]});trace(t<0?[...s.pts].reverse():s.pts,m,s.open,o)}}return o};
+const union=g=>{const o=new Path2D();for(const l of leaves(g)){const m=SM(l);for(const s of shapesOf(l)){let t=0;s.pts.forEach((p,i)=>{const q=s.pts[(i+1)%s.pts.length];t+=p[0]*q[1]-q[0]*p[1]});trace(t<0?s.pts.map(q=>broken(q)?[q[0],q[1],0,q[9],q[4],q[5],q[6],(q[7]||0)+q[8],-q[8],q[3]]:q).reverse():s.pts,m,s.open,o)}}return o};
 // blurred shapes are kept as small images: a blur hides the lower resolution, and only the ones that change are redone
 const SP=new Map();
 // a stroke whose width changes, or with hidden edges, is built as a filled ribbon: quads and round joints all wound the same way
@@ -345,10 +346,16 @@ const aim=l=>{const u=by(sel)?up2(by(sel)):[];return[l,...up2(l)].find(c=>!c.par
 const near=(l,x,y,r=touch?22:10)=>{const m=SM(l);let o=null,d=r*dpr;for(const s of vis(l))for(const p of s.pts){const q=ap(m,p[0],p[1]),e=Math.hypot(q[0]-x,q[1]-y);if(e<d){d=e;o={s,p,d}}}return o};
 // the tangent handles shown by the Curvature tool: those of the selected points, or all of them
 const tangents=l=>{const m=SM(l),o=[];for(const s of vis(l)){const g=segs(s.pts,s.open),n=s.pts.length,any=s.pts.some(p=>P.has(p[4]));s.pts.forEach((p,i)=>{if(p[2]||(any&&!P.has(p[4])))return;const a=ap(m,p[0],p[1]),f=g[i],b=g[s.open?i-1:(i+n-1)%n];if(f)o.push({sid:s.id,pid:p[4],side:1,a,b:ap(m,f[2],f[3])});if(b)o.push({sid:s.id,pid:p[4],side:-1,a,b:ap(m,b[4],b[5])})})}return o};
-const turnTo=(l,t,x,y)=>{const s=shapesOf(l).find(s=>s.id===t.sid),z=s?.pts.map(p=>p.slice()),i=z?z.findIndex(p=>p[4]===t.pid):-1;if(i<0)return;const n=z.length,[u,v]=ap(inv(SM(l)),x,y),p=z[i],q=z[(i+t.side+n)%n],a=(u-p[0])*t.side,b=(v-p[1])*t.side,d=Math.hypot(a,b);if(d<1e-6)return;setDir(z,i,s.open,Math.atan2(b,a));setPt(l,t.sid,t.pid,{3:Math.max(.05,Math.min(2.5,d/(.35*Math.hypot(q[0]-p[0],q[1]-p[1])||1))),7:z[i][7]})};
+const JOIN={2:0,3:1,7:0,8:0,9:-1};
+const turnTo=(l,t,x,y,split)=>{const s=shapesOf(l).find(s=>s.id===t.sid),z=s?.pts.map(p=>p.slice()),i=z?z.findIndex(p=>p[4]===t.pid):-1;if(i<0)return;const n=z.length,[u,v]=ap(inv(SM(l)),x,y),p=z[i],q=z[(i+t.side+n)%n],a=(u-p[0])*t.side,b=(v-p[1])*t.side,d=Math.hypot(a,b);if(d<1e-6)return;
+const an=Math.atan2(b,a),len=Math.max(.05,Math.min(2.5,d/(.35*Math.hypot(q[0]-p[0],q[1]-p[1])||1))),two=broken(p)||(split&&!(s.open&&(!i||i===n-1))),out=dirOf(z,i,s.open),into=broken(p)?out+p[8]:out,il=broken(p)?p[9]:p[3]??1;
+// two separate tangents: only the one being pulled moves
+if(two&&t.side<0)return setPt(l,t.sid,t.pid,{7:p[7]||0,8:an-out,9:len});
+setDir(z,i,s.open,an);setPt(l,t.sid,t.pid,two?{3:len,7:p[7],8:into-an,9:il}:{3:len,7:p[7]})};
+const onTan=(l,x,y)=>{let t=null,d=(touch?20:9)*dpr;for(const c of tangents(l)){const e=Math.hypot(c.b[0]-x,c.b[1]-y);if(e<d){d=e;t=c}}return t&&{t,d}};
 const tap=(x,y)=>{const h=hit(x,y);pickLayer(h?(tool==='trans'?aim(h.l):h.l).id:null)};
 const create=(p,name,look={},open=false)=>{const l=fresh1(name+' '+D.n),m=inv(M(l));if(look.sw)look.sw*=mag(m);
-l.shapes=[{id:uid(),name:l.name,...LOOK,fill:cur.fill,...look,open,style:null,pts:carry(p,m,open).map(q=>[q[0],q[1],q[2]?1:0,q[3]??1,D.n++,q[5]??1,q[6]||0,q[7]||0])}];pivot(l);pickLayer(l.id)};
+l.shapes=[{id:uid(),name:l.name,...LOOK,fill:cur.fill,...look,open,style:null,pts:carry(p,m,open).map(q=>[q[0],q[1],q[2]?1:0,q[3]??1,D.n++,q[5]??1,q[6]||0,q[7]||0,q[8]||0,q[9]??-1])}];pivot(l);pickLayer(l.id)};
 const mk=o=>({id:uid(),x:0,y:0,r:0,sx:1,sy:1,k:0,px:null,py:null,op:1,vis:true,matte:null,inv:false,src:null,look:null,ov:{},shapes:[],grp:false,par:null,...o});
 const blank=(name,at,par=null)=>{const o=mk({name,par});D.layers.splice(Math.max(0,at),0,o);return o};
 // a new layer just above the active one, or at the top of the active group
@@ -427,7 +434,7 @@ const magOn=()=>{const z=[...new Set(picked().flatMap(leaves))].filter(seen),on=
 const magOk=p=>!cur.magS||P.has(p[4]);
 const setMag=v=>{cur.mag=Math.max(5,Math.min(400,v));const e=$('magR');if(e){e.value=cur.mag;e.nextElementSibling.textContent=Math.round(cur.mag)}draw()};
 // relax brush: each point under it drifts towards the middle of its two neighbours, then a little back out so the shape does not shrink away. Peaks hold still
-const relax=(at,n)=>{const c=[(at[0]-ox)/k,(at[1]-oy)/k];for(const o of magOn()){const m=M(o),i=inv(m);for(const s of shapesOf(o)){let p=s.pts.map(q=>ap(m,q[0],q[1]));const N=p.length,w=p.map((q,j)=>s.pts[j][2]||(s.open&&(!j||j===N-1))||!magOk(s.pts[j])?0:pull(Math.hypot(q[0]-c[0],q[1]-c[1]))),tw=p.map((q,j)=>s.pts[j][2]||!magOk(s.pts[j])?0:pull(Math.hypot(q[0]-c[0],q[1]-c[1])));if(!tw.some(v=>v>0))continue;if(!cur.magS)w.forEach((v,j)=>{if(v>0)P.add(s.pts[j][4])});
+const relax=(at,n)=>{const c=[(at[0]-ox)/k,(at[1]-oy)/k];for(const o of magOn()){const m=M(o),i=inv(m);for(const s of shapesOf(o)){let p=s.pts.map(q=>ap(m,q[0],q[1]));const N=p.length,w=p.map((q,j)=>s.pts[j][2]||broken(s.pts[j])||(s.open&&(!j||j===N-1))||!magOk(s.pts[j])?0:pull(Math.hypot(q[0]-c[0],q[1]-c[1]))),tw=p.map((q,j)=>s.pts[j][2]||broken(s.pts[j])||!magOk(s.pts[j])?0:pull(Math.hypot(q[0]-c[0],q[1]-c[1])));if(!tw.some(v=>v>0))continue;if(!cur.magS)w.forEach((v,j)=>{if(v>0)P.add(s.pts[j][4])});
 for(let t=0;t<n;t++)for(const f of[.3,-.2])p=p.map((q,j)=>{const a=p[(j+N-1)%N],b=p[(j+1)%N],e=f*w[j];return[q[0]+((a[0]+b[0])/2-q[0])*e,q[1]+((a[1]+b[1])/2-q[1])*e]});
 s.pts.forEach((q,j)=>{if(w[j]>0){const v=ap(i,...p[j]);setPt(o,s.id,q[4],{0:v[0],1:v[1]})}});
 // the tangents relax too: they turn back towards the automatic direction, with the length that makes the roundest curve
@@ -442,25 +449,25 @@ const onLine=(x,y)=>{let bd=(touch?18:11)*dpr,f=null;for(const o of[...new Set(p
 if(b.d>bd+40*dpr&&b.d>bd*8)return;for(let h=.05;h>.0008;h/=2)for(const t of[bt-h,bt+h]){const a=at(Math.max(.01,Math.min(.99,t)));if(a.d<b.d){b=a;bt=t}}if(b.d<bd){bd=b.d;f=b}})}return f};
 // add a point without changing the drawing: its curvature and its neighbours' are tuned to stay on the old outline
 const addOn=(pts,j,p,id,open)=>{const n=pts.length,line=(z,ks)=>{const g=segs(z,open);return ks.filter(k=>!open||(k>=0&&k<g.length)).flatMap(k=>[0,.125,.25,.375,.5,.625,.75,.875].map(t=>bez(g[(k+g.length)%g.length],t)))},old=line(pts,[j-1,j,j+1]);
-const A=pts[j],B=pts[(j+1)%n],da=Math.hypot(p[0]-A[0],p[1]-A[1]),db=Math.hypot(p[0]-B[0],p[1]-B[1]),q=[p[0],p[1],0,1,id,(A[5]??1)+((B[5]??1)-(A[5]??1))*da/(da+db||1),A[6]||0];const keepA=dirOf(pts,j,open),keepB=dirOf(pts,(j+1)%n,open),G0=segs(pts,open)[j];let bt=0,bd=1/0;for(let i=1;i<100;i++){const v=bez(G0,i/100),e=Math.hypot(v[0]-p[0],v[1]-p[1]);if(e<bd){bd=e;bt=i/100}}const g1=bez(G0,bt-.005),g2=bez(G0,bt+.005);pts.splice(j+1,0,q);setDir(pts,j,open,keepA);setDir(pts,j+1,open,Math.atan2(g2[1]-g1[1],g2[0]-g1[0]));setDir(pts,(j+2)%(n+1),open,keepB);const N=n+1,tune=[pts[j],q,pts[(j+2)%N]].filter(a=>!a[2]),ks=open?[j-1,j,j+1,j+2]:[j-1,j,j+1,j+2].map(k=>(k+N)%N);
+const A=pts[j],B=pts[(j+1)%n],da=Math.hypot(p[0]-A[0],p[1]-A[1]),db=Math.hypot(p[0]-B[0],p[1]-B[1]),q=[p[0],p[1],0,1,id,(A[5]??1)+((B[5]??1)-(A[5]??1))*da/(da+db||1),A[6]||0,0,0,-1];const keepA=dirOf(pts,j,open),keepB=dirOf(pts,(j+1)%n,open),G0=segs(pts,open)[j];let bt=0,bd=1/0;for(let i=1;i<100;i++){const v=bez(G0,i/100),e=Math.hypot(v[0]-p[0],v[1]-p[1]);if(e<bd){bd=e;bt=i/100}}const g1=bez(G0,bt-.005),g2=bez(G0,bt+.005);pts.splice(j+1,0,q);setDir(pts,j,open,keepA);setDir(pts,j+1,open,Math.atan2(g2[1]-g1[1],g2[0]-g1[0]));setDir(pts,(j+2)%(n+1),open,keepB);const N=n+1,tune=[pts[j],q,pts[(j+2)%N]].filter(a=>!a[2]),ks=open?[j-1,j,j+1,j+2]:[j-1,j,j+1,j+2].map(k=>(k+N)%N);
 const err=()=>{const z=line(pts,ks);let e=0;for(const a of old){let b=1/0;for(let i=0;i<z.length;i++){const u=z[i],v=z[(i+1)%z.length],dx=v[0]-u[0],dy=v[1]-u[1],t=Math.max(0,Math.min(1,((a[0]-u[0])*dx+(a[1]-u[1])*dy)/(dx*dx+dy*dy||1)));b=Math.min(b,(a[0]-u[0]-dx*t)**2+(a[1]-u[1]-dy*t)**2)}e+=b}return e};
-let e=err();for(let h=.4;h>.01;h/=2)for(let r=0;r<3;r++)for(const a of tune)for(const d of[h,-h]){const v=a[3];a[3]=Math.max(.05,Math.min(2.5,v+d));const w=err();if(w<e)e=w;else a[3]=v}};
+let e=err();for(let h=.4;h>.01;h/=2)for(let r=0;r<3;r++)for(const a of tune)for(const j of broken(a)?[3,9]:[3])for(const d of[h,-h]){const v=a[j];a[j]=Math.max(.05,Math.min(2.5,v+d));const w=err();if(w<e)e=w;else a[j]=v}};
 // ---------- respace, split, simplify the selected points of one object
 const poly=(g,n=10)=>Array.from({length:n+1},(_,i)=>bez(g,i/n));
 const toPoly=(a,z)=>{let b=1/0;for(let i=1;i<z.length;i++){const u=z[i-1],v=z[i],dx=v[0]-u[0],dy=v[1]-u[1],t=Math.max(0,Math.min(1,((a[0]-u[0])*dx+(a[1]-u[1])*dy)/(dx*dx+dy*dy||1)));b=Math.min(b,(a[0]-u[0]-dx*t)**2+(a[1]-u[1]-dy*t)**2)}return b};
-const tune=(z,err,fast)=>{let e=err();for(let h=fast?.3:.4;h>(fast?.05:.02);h/=fast?3:2)for(let i=0;i<(fast?1:2);i++)for(const a of z)if(!a[2])for(const d of[h,-h]){const v=a[3]??1;a[3]=Math.max(.05,Math.min(2.5,v+d));const w=err();if(w<e)e=w;else a[3]=v}return e};
+const tune=(z,err,fast)=>{let e=err();for(let h=fast?.3:.4;h>(fast?.05:.02);h/=fast?3:2)for(let i=0;i<(fast?1:2);i++)for(const a of z)if(!a[2])for(const j of broken(a)?[3,9]:[3])for(const d of[h,-h]){const v=a[j]??1;a[j]=Math.max(.05,Math.min(2.5,v+d));const w=err();if(w<e)e=w;else a[j]=v}return e};
 const copyPts=s=>s.pts.map(p=>p.slice());
 // runs of neighbouring selected points, as lists of indexes; `ring` when the whole closed outline is taken
 const runsOf=(pts,open)=>{const n=pts.length,on=pts.map(p=>P.has(p[4]));if(!open&&on.every(Boolean))return{ring:true,runs:[pts.map((_,i)=>i)]};let st=0;if(!open)while(on[(st+n-1)%n]&&st<n)st++;const o=[];let u=null;for(let i=0;i<n;i++){const j=(st+i)%n;if(on[j]){if(!u)o.push(u=[]);u.push(j)}else u=null}return{runs:o}};
 const respace=l=>{let ok=false;for(const s of shapesOf(l)){const z=copyPts(s),n=z.length,{runs,ring}=runsOf(s.pts,s.open),old=segs(s.pts,s.open),dir=s.pts.map((_,i)=>dirOf(s.pts,i,s.open));
-for(let u of runs){if(ring){const c=u.findIndex(i=>z[i][2]);if(c>0)u=[...u.slice(c),...u.slice(0,c)];u=[...u,u[0]]}
+for(let u of runs){if(ring){const c=u.findIndex(i=>z[i][2]||broken(z[i]));if(c>0)u=[...u.slice(c),...u.slice(0,c)];u=[...u,u[0]]}
 // a peak keeps its place, the points on each side of it are respaced
-const cuts=u.map((i,j)=>j).filter(j=>!j||j===u.length-1||z[u[j]][2]);for(let c=1;c<cuts.length;c++){const w=u.slice(cuts[c-1],cuts[c]+1);if(w.length<3)continue;ok=true;const line=[];for(let i=0;i<w.length-1;i++)line.push(...poly(old[w[i]],40).slice(i?1:0));
+const cuts=u.map((i,j)=>j).filter(j=>!j||j===u.length-1||z[u[j]][2]||broken(z[u[j]]));for(let c=1;c<cuts.length;c++){const w=u.slice(cuts[c-1],cuts[c]+1);if(w.length<3)continue;ok=true;const line=[];for(let i=0;i<w.length-1;i++)line.push(...poly(old[w[i]],40).slice(i?1:0));
 const L=[0];for(let i=1;i<line.length;i++)L.push(L[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));const T=L[L.length-1];
 for(let i=1;i<w.length-1;i++){const d=T*i/(w.length-1),j=L.findIndex(v=>v>=d),t=(d-L[j-1])/(L[j]-L[j-1]||1);z[w[i]][0]=line[j-1][0]+(line[j][0]-line[j-1][0])*t;z[w[i]][1]=line[j-1][1]+(line[j][1]-line[j-1][1])*t;dir[w[i]]=Math.atan2(line[j][1]-line[j-1][1],line[j][0]-line[j-1][0])}
 z.forEach((_,i)=>setDir(z,i,s.open,dir[i]));
 const some=line.filter((_,i)=>!(i%Math.ceil(line.length/60)));if(w.length<40)tune(w.map(i=>z[i]),()=>{const g=segs(z,s.open),q=w.slice(0,-1).flatMap(i=>poly(g[i],8));return some.reduce((e,a)=>e+toPoly(a,q),0)})}}
-z.forEach((p,i)=>{if(P.has(p[4]))setPt(l,s.id,p[4],{0:p[0],1:p[1],3:p[3],7:p[7]});else if(Math.abs((p[7]||0)-(s.pts[i][7]||0))>1e-6)setPt(l,s.id,p[4],{7:p[7]})})}
+z.forEach((p,i)=>{if(P.has(p[4]))setPt(l,s.id,p[4],{0:p[0],1:p[1],3:p[3],7:p[7],9:p[9]??-1});else if(Math.abs((p[7]||0)-(s.pts[i][7]||0))>1e-6)setPt(l,s.id,p[4],{7:p[7]})})}
 if(!ok)say('Sélectionne au moins 3 points qui se suivent');return ok};
 const simplify=l=>{if(locked(l))return false;const z0=l.shapes.reduce((n,s)=>n+s.pts.length,0);
 for(let tol=1.5;tol<200&&l.shapes.reduce((n,s)=>n+s.pts.length,0)===z0;tol*=1.8)for(const s of l.shapes){const low=s.open?2:3,n0=s.pts.length;let z=copyPts(s),cov=segs(z,s.open).map(g=>poly(g,8));const memo=new Map();
@@ -494,7 +501,7 @@ if(l){const n=near(l,x,y,touch?14:9);if(n){P=new Set([n.p[4]]);drag=grab(l,x,y,[
 }
 const f=onLine(x,y);if(f){if(locked(f.o))return;const id=D.n++;addOn(f.o.shapes.find(s=>s.id===f.s.id).pts,f.j,f.p,id,f.s.open);if(f.o===l)P=new Set([id]);const q=f.o.shapes[0].pts.find(q=>q[4]===id);drag=grab(f.o,x,y,[[f.s.id,id,q[0],q[1]]]);return}
 const q=[...w,0,1];pen=[q];drag={x,y,pen:q};opt()},
-curv(l,x,y){if(l){const n=near(l,x,y);let t=null,d=(touch?20:9)*dpr;for(const c of tangents(l)){const e=Math.hypot(c.b[0]-x,c.b[1]-y);if(e<d){d=e;t=c}}if(t&&(!n||d<n.d)){drag={x,y,l,tan:t};return}if(n){if(!P.has(n.p[4]))P=new Set([n.p[4]]);drag={x,y,l,cv:vis(l).flatMap(s=>s.pts.filter(p=>P.has(p[4])).map(p=>[s.id,p[4],p[2]?0:p[3]]))};return}}tap(x,y)},
+curv(l,x,y){if(l){const n=near(l,x,y),t=onTan(l,x,y);if(t&&(!n||t.d<n.d)){drag={x,y,l,tan:t.t,split:mod==='sub'};return}if(n&&mod==='sub'){const p=n.p,pk=p[2]||p[3]<.05;P=new Set([p[4]]);setPt(l,n.s.id,p[4],pk?JOIN:{2:1});commit();return}if(n){if(!P.has(n.p[4]))P=new Set([n.p[4]]);drag={x,y,l,cv:vis(l).flatMap(s=>s.pts.filter(p=>P.has(p[4])).map(p=>[s.id,p[4],p[2]?0:p[3],broken(p)?p[9]:-1]))};return}}tap(x,y)},
 del(l,x,y){const n=l&&near(l,x,y);if(!n)return tap(x,y);if(locked(l))return;const s=l.shapes.find(s=>s.id===n.s.id);if(s.pts.length<(s.open?3:4))return say(s.open?'Une ligne garde au moins 2 points':'Une forme garde au moins 3 points');s.pts=without(s.pts,s.open,p=>p[4]===n.p[4]);P.clear();commit()},
 free(l,x,y){drag={x,y,free:[[(x-ox)/k,(y-oy)/k,press]]}},
 shape(l,x,y){const p=[(x-ox)/k,(y-oy)/k];drag={x,y,prev:shapePts(...p,...p)}},
@@ -516,7 +523,7 @@ const two=()=>{const[p,q]=[...ptr.values()];return{x:(p[0]+q[0])/2,y:(p[1]+q[1])
 // cursors: a point under the mouse, with + or - when a click would add or remove it
 const csr=(d,x,y,f)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`)}") ${x} ${y}, ${f}`;
 const tip2=`<path d="M4 3v14l4-3.5 2.5 6 2.6-1.1L10.6 12.6H16Z" fill="#fff" stroke="#111" stroke-width="1.3"/>`,sgn=d=>`<path d="${d}" stroke="#111" stroke-width="5"/><path d="${d}" stroke="#ffd84a" stroke-width="2.4"/>`;
-const CU={pivot:csr(tip2+'<circle cx="20" cy="20" r="3.2" stroke="#111" stroke-width="4"/><path d="M20 13.5v13M13.500 20h13" stroke="#111" stroke-width="4"/><circle cx="20" cy="20" r="3.2" stroke="#ffd84a" stroke-width="1.7"/><path d="M20 13.5v13M13.500 20h13" stroke="#ffd84a" stroke-width="1.7"/>',4,3,'move'),pt:csr(tip2+'<rect x="17" y="17" width="7" height="7" fill="#ffd84a" stroke="#111" stroke-width="1.4"/>',4,3,'pointer'),add:csr(tip2+sgn('M21 16v8M17 20h8'),4,3,'copy'),sub:csr(tip2+sgn('M17 20h8'),4,3,'not-allowed'),
+const CU={cut:csr(tip2+sgn('M15 25l4-6M21 19l5 4'),4,3,'pointer'),peak:csr(tip2+sgn('M15 25l5-8 5 8'),4,3,'pointer'),pivot:csr(tip2+'<circle cx="20" cy="20" r="3.2" stroke="#111" stroke-width="4"/><path d="M20 13.5v13M13.500 20h13" stroke="#111" stroke-width="4"/><circle cx="20" cy="20" r="3.2" stroke="#ffd84a" stroke-width="1.7"/><path d="M20 13.5v13M13.500 20h13" stroke="#ffd84a" stroke-width="1.7"/>',4,3,'move'),pt:csr(tip2+'<rect x="17" y="17" width="7" height="7" fill="#ffd84a" stroke="#111" stroke-width="1.4"/>',4,3,'pointer'),add:csr(tip2+sgn('M21 16v8M17 20h8'),4,3,'copy'),sub:csr(tip2+sgn('M17 20h8'),4,3,'not-allowed'),
 rot:csr(['#111" stroke-width="5','#fff" stroke-width="2.200'].map(c=>`<path d="M20.500 9A8 8 0 1 0 22 14M21.500 4v5.500H16" stroke="${c}"/>`).join(''),14,14,'grab')};
 let mouse=null;
 const modeOf=e=>e.shiftKey?'add':e.altKey?'sub':cur.mode;
@@ -527,6 +534,7 @@ if(pick||['free','shape','bucket','drop'].includes(tool))c='crosshair';else if(t
 const pts=VT.includes(tool)&&(tool!=='trans'||ptMode()),n=l&&pts?near(l,x,y):null,o=frame(l),g=handle(l,x,y,o);
 const pd=md==='new'?pvAt(o,x,y):null,pon=pd!==null&&(!n||pd<n.d)&&(!g||pd<=g.d);if(pon!==pvHov){pvHov=pon;draw()}
 if(pon)c=CU.pivot;else if(g&&(!n||g.d<n.d)){if(g.h.rot)c=CU.rot;else{const C=ap(o.v,...o.mid),a=(Math.atan2(g.h.y-C[1],g.h.x-C[0])*180/Math.PI+360)%180,q=g.h.i!==.5&&g.h.j!==.5;const b=q?(a<90?45:135):a;c=['ew-resize','nwse-resize','ns-resize','nesw-resize'][Math.round(b/45)%4]}}
+else if(tool==='curv'&&l&&(!n||onTan(l,x,y)?.d<n.d)&&onTan(l,x,y))c=e?.altKey?CU.cut:CU.pt;else if(n&&tool==='curv'&&e?.altKey){h=n.p[4];c=CU.peak}
 else if(n){h=n.p[4];const s=tool==='trans'||tool==='sel';c=tool==='del'||(s&&md==='sub')?CU.sub:s&&md==='add'?CU.add:CU.pt}
 else if(tool==='add'||tool==='sel'||(pts&&md!=='new'))c='crosshair';
 else if(o&&(pts||ss)&&md==='new'&&inBox(o,x,y))c='move';else if(!pts&&(BX.includes(tool))&&md!=='new')c=md==='add'?CU.add:CU.sub;else if(!pts&&l&&picked().some(p=>inside(p,x,y,p===l?ss:null)))c='move';else if(!pts&&hit(x,y))c='pointer'}else if(pen)c='crosshair';
@@ -564,8 +572,8 @@ else if('edge'in g){const f=onLine(x,y);if(f&&f.s.strokeOn)setPt(f.o,f.s.id,f.s.
 else if(g.rad){setMag(g.rad+dx);return}
 else if(g.move){const e=inv(G(l));l.x=g.a.x+e[0]*dx+e[2]*dy;l.y=g.a.y+e[1]*dx+e[3]*dy}
 else if(g.pen){g.pen[0]=(x-ox)/k;g.pen[1]=(y-oy)/k}
-else if(g.tan)turnTo(l,g.tan,x,y);
-else if(g.cv)for(const[sid,pid,c]of g.cv){const n=Math.max(0,Math.min(2.5,c+(x-g.x)/dpr/90));setPt(l,sid,pid,{2:n<.05?1:0,3:n<.05?1:n})}
+else if(g.tan){if(e.altKey)g.split=true;if(g.mv)turnTo(l,g.tan,x,y,g.split)}
+else if(g.cv)for(const[sid,pid,c,ci]of g.cv){const n=Math.max(0,Math.min(2.5,c+(x-g.x)/dpr/90));setPt(l,sid,pid,{2:n<.05?1:0,3:n<.05?1:n,...(ci>=0?{9:Math.max(.05,Math.min(2.5,ci+n-c))}:{})})}
 else if(g.mq)g.mq=[x,y];
 else if(g.free){const f=g.free,c=e.getCoalescedEvents?.()||[];for(const v of c.length?c:[e]){const[a,b]=xy(v),z=f[f.length-1],w=[(a-ox)/k,(b-oy)/k,e.pointerType==='pen'?v.pressure:.5];if(Math.hypot(w[0]-z[0],w[1]-z[1])*k>=cur.fh.px*dpr)f.push(w)}}
 else if(g.prev)g.prev=shapePts((g.x-ox)/k,(g.y-oy)/k,(x-ox)/k,(y-oy)/k);
@@ -592,7 +600,7 @@ const TL=[['Draw',[
 ['sel','Select Points','G','Touche ou encadre les points, ou plusieurs objets',I('<path d="M5 3v15l4-4 3 7 3-1-3-7h6Z"/>')],
 ['trans','Transform Points','T','Touche un objet ou un groupe, ou encadre-en plusieurs',I('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>')],
 ['add','Add Point','A','Sur le contour : ajoute un point. Ailleurs : trace une nouvelle forme',I('<path d="M3 19C5 9 11 6 15 6M19 13v8M15 17h8"/><circle cx="17" cy="5" r="2.5"/>')],
-['curv','Curvature','C','Tire une poignée orange pour orienter la tangente, ou glisse un point vers la gauche ou la droite',I('<path d="M3 19C6 4 18 4 21 19"/><circle cx="12" cy="7.5" r="2.5"/>')],
+['curv','Curvature','C','Tire une poignée orange. Option + tirer : casser la tangente. Option + clic sur un point : Smooth ou Peak',I('<path d="M3 19C6 4 18 4 21 19"/><circle cx="12" cy="7.5" r="2.5"/>')],
 ['del','Delete Point','D','Touche un point pour le supprimer',I('<path d="M3 19C5 9 11 6 15 6M16 14l6 6M22 14l-6 6"/><circle cx="17" cy="5" r="2.5"/>')],
 ['mag','Magnet','X','Tire les points du cercle. Shift : les détendre',I('<path d="M5 4v8a7 7 0 0 0 14 0V4h-4.500v8a2.500 2.500 0 0 1-5 0V4ZM5 8h4.500M14.500 8H19"/>')],
 ['free','Freehand','F','Dessine la forme d\'un seul geste',I('<path d="M3 20c3-7 6 2 8-4s-5-6-1-10 8 2 11-3"/>')],
@@ -646,7 +654,7 @@ $('opt').onclick=e=>{const mm=e.target.closest('[data-m]');if(mm){cur.mode=mm.da
 if(o==='close')return closePen();if(o==='leave')return closePen(true);if(o==='cancel')pen=null;if(o==='all'&&(!l||l.grp||many()))return edit('all');if(o==='none'&&(l?.grp||many()))return edit('none');if(o==='all'&&l)P=new Set(vis(l).flatMap(s=>s.pts.map(p=>p[4])));if(o==='none')P.clear();
 if(o==='pivot'){const f=frame(l);if(f)setPv(l,f,null);commit();ui();return draw()}
 if(o==='whole'){pickLayer(sel);ui()}
-if((o==='smooth'||o==='corner')&&l){if(!P.size)return say('Touche d\'abord un point');for(const s of vis(l))for(const p of s.pts)if(P.has(p[4]))setPt(l,s.id,p[4],{2:o==='corner'?1:0,3:1,7:0});commit()}
+if((o==='smooth'||o==='corner')&&l){if(!P.size)return say('Touche d\'abord un point');for(const s of vis(l))for(const p of s.pts)if(P.has(p[4]))setPt(l,s.id,p[4],{...JOIN,2:o==='corner'?1:0});commit()}
 {const f={respace,split:subdivide,simplify}[o];if(f){if(l&&f(l)){commit();draw()}return opt()}}
 if(o==='fh')return $('pop').hidden?popOn():popOff();
 if(o==='wreset'){const z=inP();for(const{o:q,s,p}of z.length?z:magOn().flatMap(o=>shapesOf(o).flatMap(s=>s.pts.map(p=>({o,s,p})))))setPt(q,s.id,p[4],{5:1});commit()}
