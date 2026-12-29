@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Atelier d'animation</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.10, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where layers are dragged to reorder or nest them in groups. A person draws several shapes per layer, moves, stretches or turns a shape or a whole layer, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a track matte, and saves the project to a file. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.11, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a track matte, and saves the project to a file. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -60,11 +60,11 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}@me
 .ck{display:flex;gap:8px;align-items:center;min-height:var(--b)}
 .bs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
 .row{display:flex;align-items:center;border-radius:5px}
-.row.on{background:var(--sel)}.row.in{background:color-mix(in srgb,var(--sel) 45%,transparent)}.row.live{box-shadow:inset 0 0 0 2px var(--acc)}
+.row.on{background:var(--sel)}.row.live{box-shadow:inset 0 0 0 2px var(--acc)}
 .row{position:relative}.row.dg{opacity:.4}.row.dI{background:var(--sel);outline:2px solid #ffb443;outline-offset:-2px}
 .row.dB::after,.row.dA::after{content:"";position:absolute;left:4px;right:0;height:3px;border-radius:2px;background:#ffb443;z-index:2;pointer-events:none}.row.dB::after{top:-2px}.row.dA::after{bottom:-2px}
 #ghost{position:fixed;z-index:21;top:0;left:0;background:#ffb443;color:#1b1408;font-weight:600;padding:4px 9px;border-radius:5px;pointer-events:none;white-space:nowrap}
-#tree{-webkit-touch-callout:none}.nm .kd{flex:none;overflow:visible}.kd svg{stroke-width:1.4}.kd.layer{color:#8fb4ff}.kd.group{color:#ffb443}.kd.shape{color:#7fd6a4}
+#tree{-webkit-touch-callout:none}.nm .kd{flex:none;overflow:visible}.kd svg{stroke-width:1.4}.kd.group{color:#ffb443}.kd.shape{color:#7fd6a4}
 .row button{border:0;background:none}
 .tg{width:var(--b);height:var(--b);padding:0;display:grid;place-items:center;place-content:center;flex:none}.tg svg{scale:.85}.tg.no{visibility:hidden}
 .nm{flex:1;display:flex;align-items:center;gap:8px;text-align:left;padding:0 8px 0 2px}ul ul .nm{padding-left:6px}
@@ -81,7 +81,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Atelier <small>V0.2.10</small></h1>
+<h1>Atelier <small>V0.2.11</small></h1>
 <button class="ic" id="undo" aria-label="Annuler" title="Annuler"><svg width="20" height="20"><path d="M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H8"/></svg></button>
 <button class="ic" id="redo" aria-label="Rétablir" title="Rétablir"><svg width="20" height="20"><path d="m13 3 4 4-4 4M17 7H8a5 5 0 0 0 0 10h4"/></svg></button>
 <button class="ic" id="open" aria-label="Ouvrir un projet" title="Ouvrir un projet"><svg width="20" height="20"><path d="M2 16V4h5l2 2h7v3M2 16l3-7h14l-3 7Z"/></svg></button>
@@ -141,20 +141,25 @@ const clean=d=>{if(d.shapes)d=migrate(d);const col=c=>/^#[0-9a-f]{6}$/i.test(c)?
 const lk0=o=>({fill:col(o.fill),fillOn:o.fillOn!==false,stroke:o.stroke?col(o.stroke):LOOK.stroke,strokeOn:!!o.strokeOn,sw:Math.max(0,num(o.sw,4)),soft:Math.max(0,num(o.soft))});
 const styles=(d.styles||[]).map(s=>({id:String(s.id),name:String(s.name),...lk0(s)}));
 const lk=o=>({...lk0(o),style:styles.some(s=>s.id===o.style)?o.style:null});
-const layers=d.layers.map(l=>({id:String(l.id),name:String(l.name),x:num(l.x),y:num(l.y),r:num(l.r),sx:num(l.sx,1)||1,sy:num(l.sy,1)||1,k:num(l.k),grp:!!l.grp,solo:!!l.solo,par:l.par||null,px:num(l.px,null),py:num(l.py,null),op:num(l.op,1),vis:!!l.vis,matte:l.matte||null,inv:!!l.inv,src:l.src||null,look:l.look?lk(l.look):null,
+const layers=d.layers.map(l=>({id:String(l.id),name:String(l.name),x:num(l.x),y:num(l.y),r:num(l.r),sx:num(l.sx,1)||1,sy:num(l.sy,1)||1,k:num(l.k),grp:!!l.grp,par:l.par||null,px:num(l.px,null),py:num(l.py,null),op:num(l.op,1),vis:!!l.vis,matte:l.matte||null,inv:!!l.inv,src:l.src||null,look:l.look?lk(l.look):null,
 ov:Object.fromEntries(Object.entries(l.ov||{}).map(([i,o])=>[i,{look:o.look?lk(o.look):null,d:Object.fromEntries(Object.entries(o.d||{}).map(([p,q])=>[p,[num(q[0]),num(q[1]),num(q[2],null),num(q[3],null)]]))}])),
 shapes:(l.shapes||[]).filter(s=>Array.isArray(s.pts)&&s.pts.length>2).map(s=>({id:String(s.id),name:String(s.name),...lk(s),pts:s.pts.map(q=>{const p=num(q[4],0)||n++;n=Math.max(n,p+1);return[num(q[0]),num(q[1]),q[2]?1:0,num(q[3],1),p]})}))}));
-const m=new Map(layers.map(l=>[l.id,l]));for(const l of layers){if(!m.has(l.matte)||l.matte===l.id)l.matte=null;let s=l,c=0;while(s&&s.src&&c++<=layers.length)s=m.get(s.src);if(l.src&&(!m.has(l.src)||c>layers.length)){l.src=null}if(l.src||l.grp)l.shapes=[];l.solo=l.solo&&l.shapes.length===1;if(l.grp)l.src=l.look=null}
+const m=new Map(layers.map(l=>[l.id,l]));for(const l of layers){if(!m.has(l.matte)||l.matte===l.id)l.matte=null;let s=l,c=0;while(s&&s.src&&c++<=layers.length)s=m.get(s.src);if(l.src&&(!m.has(l.src)||c>layers.length)){l.src=null}if(l.src||l.grp)l.shapes=[];if(l.grp)l.src=l.look=null}
 for(const l of layers){let p=l,c=0;while(p&&p.par&&c++<=layers.length)p=m.get(p.par);if(l.par&&(c>layers.length||!m.get(l.par)?.grp))l.par=null;if(m.get(l.src)?.grp)l.src=null}
-return{n,styles,layers:tree(layers)}};
+return{n,styles,layers:tree(split(layers))}};
+// up to V0.2.10 a layer could hold several shapes: it becomes a group of objects, and so do its copies
+const split=ls=>{const m=new Map(ls.map(l=>[l.id,l])),root=l=>l.src?root(m.get(l.src)):l,o=[];
+for(const l of ls){o.push(l);const r=root(l);if(l.grp||r.shapes.length===1)continue;const src=l.src,own=l.shapes;l.shapes=[];l.src=null;l.was=[own,src]}
+for(const l of o.slice()){if(!l.was)continue;const all=(function g(l){return l.was[1]?g(m.get(l.was[1])):l.was[0]})(l);
+for(const s of all)o.push({id:l.id+'~'+s.id,name:s.name+(l.was[1]?' copie':''),x:0,y:0,r:0,sx:1,sy:1,k:0,grp:false,par:l.id,px:null,py:null,op:1,vis:true,matte:null,inv:false,src:l.was[1]?l.was[1]+'~'+s.id:null,look:l.was[1]?l.ov[s.id]?.look||l.look:null,ov:l.was[1]&&l.ov[s.id]?{[s.id]:{look:null,d:l.ov[s.id].d}}:{},shapes:l.was[1]?[]:[s]})}
+for(const l of o)if(l.was){delete l.was;l.grp=true;l.look=null;l.ov={};l.px??=0;l.py??=0}
+return o};
 // layers stay in one list, a group followed by what it holds: the list order is the drawing order
 const tree=ls=>{const o=[],go=p=>{for(const l of ls)if(l.par===p){o.push(l);if(l.grp)go(l.id)}};go(null);return o};
 let D,sel='arm',live='arm',ss=null,tool='trans',wig=false,pick=false,U=[],R=[],last,P=new Set(),pen=null,drag=null,pinch=null,cur={fill:'#4a63c9',kind:'oval',tol:3,mode:'new'},touch=false,hov=null,how='new';
 const by=id=>D.layers.find(l=>l.id===id),res=o=>{const s=o.style&&D.styles.find(s=>s.id===o.style);return s?{...only(s),style:s.id}:{...only(o),style:null}};
 // an instance owns no points: it reads the original and adds its own differences on top
 const kids=l=>D.layers.filter(m=>m.par===l.id),sibs=l=>D.layers.filter(m=>m.par===l.par),up2=l=>{const o=[];while(l&&l.par){l=by(l.par);if(l)o.push(l)}return o},holds=(g,l)=>g===l||up2(l).includes(g);
-// an object on its own in the stack: one shape that needs no layer around it (or a copy of one)
-const obj=l=>!!l&&(l.solo||(!!l.src&&obj(by(l.src)))),box=l=>!l.grp&&!l.src&&!l.solo;
 const deep=l=>l.grp?kids(l).flatMap(deep):[l],seen=l=>l.vis&&up2(l).every(g=>g.vis);
 // the drawable layers of a group, without those hidden inside it
 const leaves=l=>l.grp?kids(l).filter(m=>m.vis).flatMap(leaves):[l];
@@ -225,7 +230,7 @@ const vis=l=>shapesOf(l).filter(s=>!ss||s.id===ss);
 const frame=l=>{if(!l||!BX.includes(tool))return null;let q,m,p=ID,items=null;
 if(tool==='trans'&&ptMode()){if(P.size<2)return null;items=vis(l).flatMap(s=>s.pts.filter(p=>P.has(p[4])).map(p=>[s.id,p[4],p[0],p[1]]));if(items.length<2)return null;q=items.map(i=>[i[2],i[3]]);m=M(l)}
 else if(ss){const s=vis(l);items=s.flatMap(s=>s.pts.map(p=>[s.id,p[4],p[0],p[1]]));q=curvePts(s,[1,0,0,1,0,0]);m=M(l)}
-else if(tool==='xform'||tool==='trans'){m=own(l);p=G(l);if(l.grp){const i=inv(M(l));q=leaves(l).flatMap(c=>curvePts(shapesOf(c),mul(i,M(c))))}else q=curvePts(shapesOf(l),inM(l))}else return null;
+else if(BX.includes(tool)){m=own(l);p=G(l);if(l.grp){const i=inv(M(l));q=leaves(l).flatMap(c=>curvePts(shapesOf(c),mul(i,M(c))))}else q=curvePts(shapesOf(l),inM(l))}else return null;
 if(!q.length)return null;const v=mul(mul(VM(),p),m),e=16*dpr/mag(v);let[x0,y0,x1,y1]=bounds(q);x0-=e;y0-=e;x1+=e;y1+=e;const h=[];
 for(const i of[0,.5,1])for(const j of[0,.5,1])if(i!==.5||j!==.5){const[x,y]=ap(v,x0+(x1-x0)*i,y0+(y1-y0)*j);h.push({i,j,x,y})}
 const c=[(x0+x1)/2,(y0+y1)/2],C=ap(v,...c),t=ap(v,c[0],y0),n=Math.hypot(t[0]-C[0],t[1]-C[1])||1;h.push({rot:1,x:t[0]+(t[0]-C[0])/n*28*dpr,y:t[1]+(t[1]-C[1])/n*28*dpr});return{x0,y0,x1,y1,h,c,m,p,v,items}};
@@ -258,9 +263,9 @@ const into=(g,l)=>{const c=[l,...up2(l)];return c[c.indexOf(g)-1]||l};
 const aim=l=>{const u=by(sel)?up2(by(sel)):[];return[l,...up2(l)].find(c=>!c.par||u.some(g=>g.id===c.par))||l};
 const near=(l,x,y,r=touch?22:10)=>{const m=SM(l);let o=null,d=r*dpr;for(const s of vis(l))for(const p of s.pts){const q=ap(m,p[0],p[1]),e=Math.hypot(q[0]-x,q[1]-y);if(e<d){d=e;o={s,p,d}}}return o};
 const tap=(x,y)=>{const h=hit(x,y);pickLayer(h?(tool==='trans'?aim(h.l):h.l).id:null)};
-const create=(p,name)=>{let l=home();const sid=uid();if(!l||!box(l)){l=fresh1(name+' '+D.n);l.solo=true}
-const m=inv(M(l));l.shapes.unshift({id:sid,name:l.solo?l.name:name+' '+(l.shapes.length+1),...LOOK,fill:cur.fill,style:null,pts:p.map(q=>[...ap(m,q[0],q[1]),q[2]?1:0,q[3]??1,D.n++])});if(l.px===null)pivot(l);pickLayer(l.id,l.solo?null:sid)};
-const mk=o=>({id:uid(),x:0,y:0,r:0,sx:1,sy:1,k:0,px:null,py:null,op:1,vis:true,matte:null,inv:false,src:null,look:null,ov:{},shapes:[],grp:false,solo:false,par:null,...o});
+const create=(p,name)=>{const l=fresh1(name+' '+D.n),m=inv(M(l));
+l.shapes=[{id:uid(),name:l.name,...LOOK,fill:cur.fill,style:null,pts:p.map(q=>[...ap(m,q[0],q[1]),q[2]?1:0,q[3]??1,D.n++])}];pivot(l);pickLayer(l.id)};
+const mk=o=>({id:uid(),x:0,y:0,r:0,sx:1,sy:1,k:0,px:null,py:null,op:1,vis:true,matte:null,inv:false,src:null,look:null,ov:{},shapes:[],grp:false,par:null,...o});
 const blank=(name,at,par=null)=>{const o=mk({name,par});D.layers.splice(Math.max(0,at),0,o);return o};
 // a new layer just above the active one, or at the top of the active group
 const fresh1=name=>{const h=home(),o=blank(name,h?D.layers.indexOf(h)+(h.grp?1:0):0,h?h.grp?h.id:h.par:null);if(h?.grp)OPEN.add(h.id);return o};
@@ -276,10 +281,10 @@ const grip=(l,x,y,o,h)=>{drag={x,y,l,o,h,w:inv(o.v),a:{...l},c:h.rot?o.c:[h.i===
 const inBox=(o,x,y)=>{const[u,v]=ap(inv(o.v),x,y);return u>o.x0&&u<o.x1&&v>o.y0&&v<o.y1};
 // move, stretch or turn the selected shape, else the whole layer
 const xf=(l,x,y,shapes)=>{let o=frame(l);const h=l&&handle(l,x,y,o);if(h)return grip(l,x,y,o,h.h);const t=hit(x,y);
-const mv=()=>{l=by(sel);const s=ss&&vis(l)[0];drag=s?grab(l,x,y,s.pts.map(p=>[s.id,p[4],p[0],p[1]])):{x,y,l,a:{...l},move:1}};
-if(l&&(ss||!shapes)&&inside(l,x,y,ss)){mv();drag.tap=t;drag.shapes=shapes;return}
-if(t){if(shapes||(ss&&t.l===l))pickLayer(t.l.id,t.s.id);else pickLayer(aim(t.l).id);return mv()}
-if(o&&inBox(o,x,y))return mv();if(ss)pickLayer(sel);else if(!shapes)pickLayer(null)};
+const mv=()=>{l=by(sel);drag={x,y,l,a:{...l},move:1}};
+if(l&&!(shapes&&l.grp)&&inside(l,x,y)){mv();drag.tap=t;drag.shapes=shapes;return}
+if(t){pickLayer((shapes?t.l:aim(t.l)).id);return mv()}
+if(o&&inBox(o,x,y))return mv();pickLayer(null)};
 const locked=l=>{if(!l.src)return false;say('La copie suit l\'original : change le nombre de points sur '+by(l.src).name);return true};
 // new selection, or add to it (Shift) or take away from it (Alt)
 const choose=i=>{if(how==='sub')P.delete(i);else if(how==='add')P.add(i);else P=new Set([i])};
@@ -300,7 +305,7 @@ del(l,x,y){const n=l&&near(l,x,y);if(!n)return tap(x,y);if(locked(l))return;cons
 free(l,x,y){drag={x,y,free:[[(x-ox)/k,(y-oy)/k]]}},
 shape(l,x,y){const p=[(x-ox)/k,(y-oy)/k];drag={x,y,prev:shapePts(...p,...p)}},
 pickS(l,x,y){xf(l,x,y,true)},xform(l,x,y){xf(l,x,y,false)},
-bucket(l,x,y){const h=hit(x,y);if(!h)return;pickLayer(h.l.id,h.s.id);look({bake:true,fill:cur.fill,fillOn:true});commit()},
+bucket(l,x,y){const h=hit(x,y);if(!h)return;pickLayer(h.l.id);look({bake:true,fill:cur.fill,fillOn:true});commit()},
 drop(l,x,y){const h=hit(x,y);if(h){cur.fill=h.s.fill;opt()}},
 pan(l,x,y){drag={x,y,v:{...V}}},
 zoom(l,x,y){drag={x,y,z:1}}};
@@ -358,7 +363,7 @@ else if(g.v){V={z:V.z,x:g.v.x-dx,y:g.v.y-dy};return view()}
 else if(g.z){const f=Math.exp((x-g.x)/dpr/120);zoom(f/g.z,g.x,g.y);g.z=f;return}
 draw()};
 const up=e=>{ptr.delete(e.pointerId);if(pinch){if(!ptr.size){pinch=null;draw()}return}if(!drag)return;const g=drag,[x,y]=xy(e);drag=null;
-if(g.tap&&!g.mv){const t=g.tap,l=by(sel);if(l?.grp&&holds(l,t.l))pickLayer(into(l,t.l).id);else if(t.l===l||g.shapes)pickLayer(t.l.id,g.drill||g.shapes||ss?t.s.id:null);else pickLayer(aim(t.l).id)}
+if(g.tap&&!g.mv){const t=g.tap,l=by(sel);if(l?.grp&&holds(l,t.l))pickLayer(into(l,t.l).id);else if(t.l===l||g.shapes)pickLayer(t.l.id,g.drill?t.s.id:null);else pickLayer(aim(t.l).id)}
 if(g.mq){const l=by(sel);if(Math.hypot(g.mq[0]-g.x,g.mq[1]-g.y)<6*dpr){const t=hit(g.x,g.y);if(g.how!=='new'){}else if(P.size)P.clear();else if(!g.back)tap(g.x,g.y);else if(t)t.l===l?pickLayer(l.id,t.s.id):pickLayer(aim(t.l).id);else pickLayer(sel)}
 else if(l){if(g.how==='new')P.clear();const m=SM(l),b=bounds([[g.x,g.y],g.mq]);for(const s of vis(l))for(const p of s.pts){const[u,v]=ap(m,p[0],p[1]);if(u>b[0]&&u<b[2]&&v>b[1]&&v<b[3])g.how==='sub'?P.delete(p[4]):P.add(p[4])}}}
 if(g.free){const p=freeze(g.free);if(p)create(p,'Freehand')}
@@ -371,7 +376,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),I=d=>`<sv
 const ds='<rect x="3" y="15" width="5" height="5"/><rect x="16" y="4" width="5" height="5"/>';
 const TL=[['Draw',[
 ['sel','Select Points','G','Touche les points ou encadre-les',I('<path d="M5 3v15l4-4 3 7 3-1-3-7h6Z"/>')],
-['trans','Transform Points','T','Touche un calque',I('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>')],
+['trans','Transform Points','T','Touche un objet ou un groupe',I('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>')],
 ['add','Add Point','A','Sur le contour : ajoute un point. Ailleurs : trace une nouvelle forme',I('<path d="M3 19C5 9 11 6 15 6M19 13v8M15 17h8"/><circle cx="17" cy="5" r="2.5"/>')],
 ['curv','Curvature','C','Glisse un point vers la gauche ou la droite',I('<path d="M3 19C6 4 18 4 21 19"/><circle cx="12" cy="7.5" r="2.5"/>')],
 ['del','Delete Point','D','Touche un point pour le supprimer',I('<path d="M3 19C5 9 11 6 15 6M16 14l6 6M22 14l-6 6"/><circle cx="17" cy="5" r="2.5"/>')],
@@ -381,7 +386,7 @@ const TL=[['Draw',[
 ['pickS','Select Shape','Q','Touche une forme, puis déplace, étire ou tourne-la',I('<path d="M4 4h12v7M4 4v12h7" stroke-dasharray="3 3"/><path d="M12 11v11l3-3 5 1Z"/>')],
 ['bucket','Paint Bucket','P','Touche une forme pour la remplir',I('<path d="m10 3 9 9-8 8-8-8 8-8M4 12h14M21 15c2 3 1 5 0 5s-2-2 0-5"/>')],
 ['drop','Eyedropper','I','Touche une forme pour prendre sa couleur',I('<path d="m13 7 4 4M15 9l-9 9-3 3 1-5 9-9M14 6c2-4 6-4 6-1s-1 3-2 5Z"/>')]]],
-['Layer',[['xform','Transform','M','Touche un calque ou une forme',I('<path d="m12 3 9 5-9 5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>')]]],
+['Layer',[['xform','Transform','M','Touche un objet ou un groupe',I('<path d="m12 3 9 5-9 5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>')]]],
 ['View',[
 ['pan','Pan','H','Ou deux doigts, avec tout outil',I('<path d="M7 12V6a1.5 1.5 0 0 1 3 0V4a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v6c0 5-3 7-6 7-4 0-5-2-9-7 0-2 2-2 3 0"/>')],
 ['zoom','Zoom','Z','Glisse à droite pour agrandir',I('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/>')]]]];
@@ -397,13 +402,13 @@ else if(tool==='shape')x=c+`<button data-o="oval" aria-pressed="${cur.kind==='ov
 else if(tool==='free')x=c+`<label for="tol">Lissage</label><input type="range" id="tol" min="1" max="10" value="${cur.tol}">`;
 else if(tool==='bucket'||tool==='drop'||tool==='add')x=c;
 else if(tool==='pan'||tool==='zoom')x='<button data-o="fit">Recadrer</button>';
-if(l&&ss&&(BX.includes(tool)||VT.includes(tool)))x+=`<button data-o="whole">${obj(l)?'Quitter les points':'Revenir au calque'}</button>`;
-if(tool==='trans'&&l)t=ptMode()?esc(ss?vis(l)[0]?.name:l.name)+' : tire un point, ou encadre une zone':l.grp?'Groupe : '+esc(l.name)+'. Touche-le encore pour entrer dedans':obj(l)?'Forme : '+esc(l.name)+'. Touche-la encore pour ses points':'Calque entier : '+esc(l.name)+'. Touche-le encore pour ses points';
-if(tool==='xform')t=l?(ss?'Forme : '+esc(vis(l)[0]?.name):(l.grp?'Groupe : ':obj(l)?'Forme : ':'Calque entier : ')+esc(l.name)):h;
-if(['free','shape','add'].includes(tool)&&!pen)t=(!home()?'Dans la pile':home().grp?'Dans le groupe '+esc(home().name):box(home())?'Dans le calque '+esc(home().name):'Au-dessus de '+esc(home().name))+'. '+h;
+if(l&&ss&&(BX.includes(tool)||VT.includes(tool)))x+=`<button data-o="whole">Quitter les points</button>`;
+if(tool==='trans'&&l)t=ptMode()?esc(l.name)+' : tire un point, ou encadre une zone':l.grp?'Groupe : '+esc(l.name)+'. Touche-le encore pour entrer dedans':'Objet : '+esc(l.name)+'. Touche-le encore pour ses points';
+if(tool==='xform')t=l?(l.grp?'Groupe : ':'Objet : ')+esc(l.name):h;
+if(['free','shape','add'].includes(tool)&&!pen)t=(!home()?'Dans la pile':home().grp?'Dans le groupe '+esc(home().name):'Au-dessus de '+esc(home().name))+'. '+h;
 $('opt').innerHTML=`<b>${n}</b>${x}<span>${t}</span>${by('arm')?`<button data-o="wig" aria-pressed="${wig}">Tester le mouvement</button>`:''}`;
 document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool))};
-const setTool=t=>{if(pen&&t!=='add')pen=null;tool=t;opt();draw()};
+const setTool=t=>{if(pen&&t!=='add')pen=null;if(t==='xform'||t==='pickS')ss=null;tool=t;opt();draw()};
 $('tools').onclick=e=>{const t=e.target.closest('[data-t]');if(t){setTool(t.dataset.t);$('opt').scrollLeft=0}};
 const loop=()=>{if(!wig)return;render();requestAnimationFrame(loop)};
 $('opt').onclick=e=>{const mm=e.target.closest('[data-m]');if(mm){cur.mode=mm.dataset.m;return opt()}const o=e.target.closest('[data-o]')?.dataset.o,l=by(sel);if(!o)return;
@@ -420,7 +425,7 @@ const x=left?r.right+6:Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2))
 addEventListener('pointerdown',tipOff,true);document.documentElement.addEventListener('pointerleave',tipOff);
 let st;const say=t=>{$('hint').textContent=t;$('hint').hidden=false;clearTimeout(st);st=setTimeout(()=>{if(!pick)$('hint').hidden=true},700+t.length*22)};
 const pickOff=()=>{pick=false;document.body.classList.remove('pick');$('hint').hidden=true};
-const pickOn=()=>{pick=true;tab(false);document.body.classList.add('pick');clearTimeout(st);$('hint').textContent='Touche le calque qui servira de matte';$('hint').hidden=false};
+const pickOn=()=>{pick=true;tab(false);document.body.classList.add('pick');clearTimeout(st);$('hint').textContent='Touche l\'objet ou le groupe qui servira de matte';$('hint').hidden=false};
 // colour picker: it drives the swatch it was opened from; one undo step per opening
 let pc=null;
 const toHex=(h,s,v)=>'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round((v-v*s*Math.max(0,Math.min(k,4-k,1)))*255).toString(16).padStart(2,'0')}).join('');
@@ -449,109 +454,89 @@ const UP='<path d="M12 20V4M6 10l6-6 6 6"/>',DN='<path d="M12 4v16M6 14l6 6 6-6"
 const cks=(id,on,n)=>`<input type="checkbox" id="${id}" aria-label="${n}"${on?' checked':''}>`,colr=(id,v,n)=>`<button type="button" class="sw" id="${id}" aria-label="${n}" title="${n}" value="${esc(v)}" style="--c:${esc(v)}"></button>`;
 const linkOf=(l,s)=>(l.src?l.ov[s.id]?.look||l.look:l.shapes.find(x=>x.id===s.id))?.style||null;
 const uses=id=>D.layers.reduce((n,l)=>n+l.shapes.filter(s=>s.style===id).length+(l.src?shapesOf(l).filter(s=>linkOf(l,s)===id).length:0),0);
-const propsUI=()=>{const l=by(sel),part=ss&&!obj(l);if(!l)return`<p class="note">Rien de sélectionné.</p>${home()?`<p class="note">${home().grp?'Groupe actif':obj(home())?'Forme active':'Calque actif'} : ${esc(home().name)}. ${home().grp||box(home())?'Les nouvelles formes iront dedans.':'Les nouvelles formes iront juste au-dessus.'}</p>`:''}`;const z=vis(l),s=z[0],lids=[...new Set(z.map(s=>linkOf(l,s)))],mix=lids.length>1,t=!mix&&D.styles.find(t=>t.id===lids[0]),src=l.src&&by(l.src),md=Object.values(l.ov).reduce((n,o)=>n+Object.keys(o.d).length,0);
+const propsUI=()=>{const l=by(sel);if(!l)return`<p class="note">Rien de sélectionné.</p>${home()?`<p class="note">${home().grp?'Groupe actif':'Objet actif'} : ${esc(home().name)}. ${home().grp?'Les nouvelles formes iront dedans.':'Les nouvelles formes iront juste au-dessus.'}</p>`:''}`;const z=vis(l),s=z[0],t=s&&D.styles.find(t=>t.id===linkOf(l,s)),src=l.src&&by(l.src),md=Object.values(l.ov).reduce((n,o)=>n+Object.keys(o.d).length,0);
 const us=D.layers.filter(m=>m.matte===l.id).length,ks=D.layers.filter(m=>m.src===l.id).length;
-let h=`<div class="f"><label for="nm">${part||(l&&obj(l))?'Forme':l.grp?'Groupe':'Calque'}</label><input type="text" id="nm" value="${esc(part?s.name:l.name)}"${part&&src?' disabled':''}></div>`;
-if(s){const n=t?uses(t.id):0;h+=`${!ss&&z.length>1&&!mix&&!t?`<p class="note">Les réglages s'appliquent aux ${z.length} formes du calque.</p>`:''}
-<fieldset class="look${t?' linked':''}"${mix?' disabled':''}>${t?`<legend>Style : ${esc(t.name)}</legend><p class="note">Tu modifies le style : ${n>1?`les ${n} objets liés changent`:'un seul objet lié'}.</p>`:mix?'<p class="note">Ces formes n\'ont pas le même style. Sélectionne une forme pour la régler.</p>':''}
+let h=`<div class="f"><label for="nm">${l.grp?'Groupe':'Objet'}</label><input type="text" id="nm" value="${esc(l.name)}"></div>`;
+if(s){const n=t?uses(t.id):0;h+=`<fieldset class="look${t?' linked':''}">${t?`<legend>Style : ${esc(t.name)}</legend><p class="note">Tu modifies le style : ${n>1?`les ${n} objets liés changent`:'un seul objet lié'}.</p>`:''}
 <div class="f"><label for="fillOn">Fill</label>${cks('fillOn',s.fillOn,'Activer le fill')}${colr('fill',s.fill,'Couleur du fill')}</div>
 <div class="f"><label for="strokeOn">Stroke</label>${cks('strokeOn',s.strokeOn,'Activer le stroke')}${colr('stroke',s.stroke,'Couleur du stroke')}</div>
 ${rng('sw','Stroke width',s.sw,0,40)}${rng('soft','Soft edge',s.soft,0,60)}
 ${t?`<div class="f"><label for="snm">Nom du style</label><input type="text" id="snm" value="${esc(t.name)}"></div>`:''}</fieldset>
-<div class="f"><label for="sty">Style</label><select id="sty">${mix?'<option value="-" selected disabled>Plusieurs</option>':''}<option value="">Aucun</option>${D.styles.map(o=>`<option value="${esc(o.id)}"${o===t?' selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
-<div class="bs"><button data-a="newS"${mix?' disabled':''} title="Créer un style à partir de cet objet">Créer</button><button data-a="bake"${t||mix?'':' disabled'} title="Copier le style dans l'objet, puis couper le lien">Appliquer</button><button data-a="unlink"${t||mix?'':' disabled'} title="Retirer le style et retrouver les propriétés de l'objet">Annuler</button></div>`}
-if(part)return h+(src?`<p class="note">Copie de ${esc(src.name)} : ces réglages ne touchent pas l'original.</p>`:`<div class="bs"><button data-a="sOut">Sortir du calque</button></div>`);
+<div class="f"><label for="sty">Style</label><select id="sty"><option value="">Aucun</option>${D.styles.map(o=>`<option value="${esc(o.id)}"${o===t?' selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
+<div class="bs"><button data-a="newS" title="Créer un style à partir de cet objet">Créer</button><button data-a="bake"${t?'':' disabled'} title="Copier le style dans l'objet, puis couper le lien">Appliquer</button><button data-a="unlink"${t?'':' disabled'} title="Retirer le style et retrouver les propriétés de l'objet">Annuler</button></div>`}
 return h+`<hr>${rng('op','Opacité',l.op*100,0,100,'%')}
-<div class="f"><label for="matte">Matte</label><select id="matte"><option value="">Aucun</option>${D.layers.filter(m=>!holds(l,m)&&!holds(m,l)).map(m=>`<option value="${esc(m.id)}"${m.id===l.matte?' selected':''}>${esc(m.name)}</option>`).join('')}</select><button class="ic lasso" id="lasso" aria-label="Lasso : glisser vers le calque matte" title="Lasso : glisse vers le calque matte">${I('<path d="M12 12a2 2 0 1 1 2-2c0 4-7 4-7-1s10-7 12 0-4 12-11 11"/>')}</button></div>
+<div class="f"><label for="matte">Matte</label><select id="matte"><option value="">Aucun</option>${D.layers.filter(m=>!holds(l,m)&&!holds(m,l)).map(m=>`<option value="${esc(m.id)}"${m.id===l.matte?' selected':''}>${esc(m.name)}</option>`).join('')}</select><button class="ic lasso" id="lasso" aria-label="Lasso : glisser vers le matte" title="Lasso : glisse vers l'objet ou le groupe">${I('<path d="M12 12a2 2 0 1 1 2-2c0 4-7 4-7-1s10-7 12 0-4 12-11 11"/>')}</button></div>
 ${l.matte?`<label class="ck"><input type="checkbox" id="inv"${l.inv?' checked':''}>Inverser le matte</label>`:''}
 ${src?rng('ox','Décalage X',l.x,-120,120)+rng('oy','Décalage Y',l.y,-120,120)+`<p class="note">Copie de ${esc(src.name)} : elle suit l'original.${md?` ${md} point${md>1?'s':''} modifié${md>1?'s':''} ici.`:''}</p><div class="bs">${md?'<button data-a="sync">Recaler sur l\'original</button>':''}<button data-a="det">Détacher</button></div>`:''}
-${ks?`<p class="note">Original de ${ks} copie${ks>1?'s':''}.</p>`:''}${us?`<p class="note">Sert de matte à ${us} calque${us>1?'s':''}.</p>`:''}
-${l.grp?'<div class="bs"><button data-a="ungroup">Dégrouper</button></div>':src||l.solo?'':'<div class="bs"><button data-a="merge">Fusionner avec le calque dessous</button></div>'}`};
+${ks?`<p class="note">Original de ${ks} copie${ks>1?'s':''}.</p>`:''}${us?`<p class="note">Sert de matte à ${us} élément${us>1?'s':''}.</p>`:''}
+${l.grp?'<div class="bs"><button data-a="ungroup">Dégrouper</button></div>':''}`};
 const OPEN=new Set();let shown=null;
 const sw=s=>`<i style="background:${s&&s.fillOn?esc(s.fill):'transparent'}${s?.strokeOn?`;border:3px solid ${esc(s.stroke)}`:''}"></i>`;
-const ui=scroll=>{const in1=ss&&!obj(by(sel)),Q=$('tree'),t=$('layers').scrollTop,l=by(sel),z=l&&l.shapes,i=ss&&box(l)?z.findIndex(s=>s.id===ss):l?sibs(l).indexOf(l):0,n=ss&&box(l)?z.length:l?sibs(l).length:0,no=!l||(in1&&l.src),w=ss||(l&&obj(l))?'la forme':'le calque';
-if(l&&shown!==sel+'|'+ss){up2(l).forEach(g=>OPEN.add(g.id));if(ss)OPEN.add(sel);shown=sel+'|'+ss}$('props').innerHTML=propsUI();
-$('bar').innerHTML=`${btn('new','Nouveau calque','<path d="M12 4v16M4 12h16"/>')}${btn(in1?'sDup':'dup','Dupliquer '+w,DUP,no)}<button data-a="inst"${l?'':' disabled'}>Instance</button>${btn(in1?'sUp':'up','Monter '+w,UP,no||!i)}${btn(in1?'sDn':'dn','Descendre '+w,DN,no||i===n-1)}${btn(in1?'sDel':'del','Supprimer '+w,BIN,no)}`;
+const ui=scroll=>{const Q=$('tree'),t=$('layers').scrollTop,l=by(sel),i=l?sibs(l).indexOf(l):0,n=l?sibs(l).length:0,no=!l,w=l?.grp?'le groupe':'l\'objet';
+if(l&&shown!==sel+'|'+ss){up2(l).forEach(g=>OPEN.add(g.id));shown=sel+'|'+ss}$('props').innerHTML=propsUI();
+$('bar').innerHTML=`${btn('new','Nouveau groupe','<path d="M12 4v16M4 12h16"/>')}${btn('dup','Dupliquer '+w,DUP,no)}<button data-a="inst"${l?'':' disabled'}>Instance</button>${btn('up','Monter '+w,UP,no||!i)}${btn('dn','Descendre '+w,DN,no||i===n-1)}${btn('del','Supprimer '+w,BIN,no)}`;
 // one icon per kind of row; new kinds of object (images...) only need a line here
-const KIND={layer:['Calque','<path d="m8 1.500 6.500 3.500L8 8.500 1.500 5ZM1.500 8 8 11.500 14.500 8M1.500 11 8 14.500l6.500-3.500"/>'],group:['Groupe','<path d="M1.500 13V3h4.500l1.500 2h7v8Z"/>'],shape:['Forme','<path d="M3 13C3 6 6 3 13 3c0 7-3 10-10 10Z"/><rect x="1.500" y="11.500" width="3" height="3" fill="currentColor"/><rect x="11.500" y="1.500" width="3" height="3" fill="currentColor"/>']};
+const KIND={group:['Groupe','<path d="M1.500 13V3h4.500l1.500 2h7v8Z"/>'],shape:['Forme','<path d="M3 13C3 6 6 3 13 3c0 7-3 10-10 10Z"/><rect x="1.500" y="11.500" width="3" height="3" fill="currentColor"/><rect x="11.500" y="1.500" width="3" height="3" fill="currentColor"/>']};
 const kind=t=>`<span class="kd ${t}" title="${KIND[t][0]}"><svg width="16" height="16" aria-label="${KIND[t][0]}" role="img">${KIND[t][1]}</svg></span>`;
-const item=l=>{const m=l.matte&&by(l.matte),one=obj(l),z=l.grp?kids(l):shapesOf(l),o=!one&&OPEN.has(l.id)&&z.length,dim=seen(l)?'':' off';
-return`<li><div class="row${l.id===sel?ss&&!one?' in':' on':''}${l===home()?' live':''}${dim}" data-id="${esc(l.id)}"><button class="tg${one?' no':''}" data-tg aria-expanded="${!!o}" aria-label="${o?'Replier':'Déplier'} ${esc(l.name)}"${z.length?'':' disabled'}><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M4.5 8h7${o?'':'M8 4.5v7'}"/></svg></button><button class="ic" data-eye aria-label="Afficher ou masquer ${esc(l.name)}">${eye(l.vis)}</button><button class="nm" aria-pressed="${l.id===sel&&(one||!ss)}">${one?kind(z[0]?.type||'shape')+sw(z[0]):kind(l.grp?'group':'layer')}<b>${esc(l.name)}</b>${l.src||m?`<em title="${[l.src?'Instance de '+esc(by(l.src).name):'',m?'Matte : '+esc(m.name):''].filter(Boolean).join(', ')}">${[l.src?'instance':'',m?'matte : '+esc(m.name):''].filter(Boolean).join(', ')}</em>`:''}</button></div>
-${o?`<ul>${l.grp?z.map(item).join(''):z.map(s=>`<li><div class="row${l.id===sel&&s.id===ss?' on':''}${dim}" data-l="${esc(l.id)}" data-s="${esc(s.id)}"><button class="nm" aria-pressed="${l.id===sel&&s.id===ss}">${kind(s.type||'shape')}${sw(s)}<span>${esc(s.name)}</span></button></div></li>`).join('')}</ul>`:''}</li>`};
+const item=l=>{const m=l.matte&&by(l.matte),one=!l.grp,z=one?shapesOf(l):kids(l),o=!one&&OPEN.has(l.id)&&z.length,dim=seen(l)?'':' off';
+return`<li><div class="row${l.id===sel?' on':''}${l===home()?' live':''}${dim}" data-id="${esc(l.id)}"><button class="tg${one?' no':''}" data-tg aria-expanded="${!!o}" aria-label="${o?'Replier':'Déplier'} ${esc(l.name)}"${z.length?'':' disabled'}><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M4.5 8h7${o?'':'M8 4.5v7'}"/></svg></button><button class="ic" data-eye aria-label="Afficher ou masquer ${esc(l.name)}">${eye(l.vis)}</button><button class="nm" aria-pressed="${l.id===sel}">${one?kind(z[0]?.type||'shape')+sw(z[0]):kind('group')}<b>${esc(l.name)}</b>${l.src||m?`<em title="${[l.src?'Instance de '+esc(by(l.src).name):'',m?'Matte : '+esc(m.name):''].filter(Boolean).join(', ')}">${[l.src?'instance':'',m?'matte : '+esc(m.name):''].filter(Boolean).join(', ')}</em>`:''}</button></div>
+${o?`<ul>${z.map(item).join('')}</ul>`:''}</li>`};
 Q.innerHTML=D.layers.filter(l=>!l.par).map(item).join('');
 $('layers').scrollTop=t;$('undo').disabled=!U.length&&!pen;$('redo').disabled=!R.length;opt();if(scroll===true)Q.querySelector('.on')?.scrollIntoView({block:'nearest'})};
 // a style is shared, so it is only kept when the scale does not change
 const scl=(s,z)=>{if(Math.abs(z-1)<.001)return{};const o=res(s);return{...o,style:null,soft:o.soft*z,sw:o.sw*z}};
-const copyS=s=>({...s,id:uid(),pts:s.pts.map(p=>[p[0],p[1],p[2],p[3],D.n++])});
 // give a copy its own points, placed exactly where they are now
-const free=l=>{const m=inM(l),o=obj(l);l.shapes=shapesOf(l).map(s=>({id:s.id,name:s.name,...only(s),soft:s.soft*mag(m),sw:s.sw*mag(m),style:null,pts:s.pts.map(p=>[...ap(m,p[0],p[1]),p[2],p[3],p[4]])}));l.src=null;l.look=null;l.ov={};l.solo=o&&l.shapes.length===1};
+const free=l=>{const m=inM(l);l.shapes=shapesOf(l).map(s=>({id:s.id,name:s.name,...only(s),soft:s.soft*mag(m),sw:s.sw*mag(m),style:null,pts:s.pts.map(p=>[...ap(m,p[0],p[1]),p[2],p[3],p[4]])}));l.src=null;l.look=null;l.ov={}};
 // put a layer in a group (or at the root), before another one, without moving it on screen
 const move=(l,par,next)=>keep(()=>{const from=D.layers.filter(m=>m!==l);l.par=par;from.splice(next?from.indexOf(next):from.length,0,l);D.layers=from});
 // dropped on a group: goes inside. Dropped on a layer: both go in a new group that takes its place
 const nest=(l,t)=>{let g=t;if(!t.grp){g=blank(t.name+'_group',D.layers.indexOf(t),t.par);g.grp=true;g.px=g.py=0}keep(()=>{l.par=g.id;if(g!==t)t.par=g.id});OPEN.add(g.id);return g};
-const toLayer=(l,sid,o,next)=>{const s=l.shapes.find(s=>s.id===sid);if(o!==l){const m=mul(inv(M(o)),M(l));Object.assign(s,scl(s,mag(m)));s.pts.forEach(p=>{[p[0],p[1]]=ap(m,p[0],p[1])})}
-l.shapes=l.shapes.filter(q=>q!==s);const i=next?o.shapes.findIndex(q=>q.id===next):-1;o.shapes.splice(next===undefined?0:i<0?o.shapes.length:i,0,s);if(!o.name)o.name=s.name;if(o.px===null)pivot(o);pickLayer(o.id,sid)};
-// take a shape out of its layer: it stands alone just above. When it was the only one, the layer itself becomes the object, so its copies and mattes stay linked
-const extract=(a,sid)=>{let o=a;if(a.shapes.length>1){o=blank('',D.layers.indexOf(a),a.par);o.matte=a.matte;o.inv=a.inv;o.op=a.op;toLayer(a,sid,o)}else a.name=a.shapes[0].name;o.solo=true;pickLayer(o.id);return o};
-// the opposite: an object goes into a layer as one of its shapes
-const absorb=(a,t,next)=>{const q=a.shapes[0];q.name=a.name;D.layers.filter(m=>m.src===a.id).forEach(free);if(a.op<1||(a.matte&&a.matte!==t.matte))say('Dans un calque, l\'opacité et le matte sont ceux du calque');toLayer(a,q.id,t,next);D.layers=D.layers.filter(m=>m!==a);D.layers.forEach(m=>{if(m.matte===a.id)m.matte=null})};
 const act={
-new(){pickLayer(fresh1('Layer '+D.n).id)},
+new(){const g=fresh1('Group '+D.n);g.grp=true;g.px=g.py=0;pickLayer(g.id)},
 inst(l){if(l.grp){const ids=new Map(),cp=(m,par)=>{const c=mk({name:m.name+' copie',par,grp:m.grp,op:m.op,vis:m.vis,matte:m.matte,inv:m.inv,src:m.grp?null:m.id});ids.set(m.id,c.id);D.layers.push(c);if(m.grp)c.px=c.py=0;kids(m).forEach(q=>cp(q,c.id));return c};
 const c=cp(l,l.par);D.layers.splice(D.layers.indexOf(c),1);D.layers.splice(D.layers.indexOf(l)+1,0,c);D.layers=tree(D.layers);for(const i of ids.values()){const m=by(i);if(ids.has(m.matte))m.matte=ids.get(m.matte);if(!m.grp)pivot(m)}c.x=14;c.y=18;return pickLayer(c.id)}
 const c=blank(l.name+' copie',D.layers.indexOf(l)+1,l.par);c.src=l.id;c.x=14;c.y=18;pivot(c);pickLayer(c.id)},
-dup(l){const all=D.layers.filter(m=>holds(l,m)),ids=new Map(all.map(m=>[m.id,uid()])),to=i=>ids.get(i)||i,cs=all.map(m=>{const c=JSON.parse(JSON.stringify(m));c.id=to(m.id);c.matte=to(c.matte);c.src=to(c.src);if(m!==l)c.par=to(c.par);c.shapes=c.shapes.map(copyS);return c});
+dup(l){const all=D.layers.filter(m=>holds(l,m)),ids=new Map(all.map(m=>[m.id,uid()])),to=i=>ids.get(i)||i,cs=all.map(m=>{const c=JSON.parse(JSON.stringify(m));c.id=to(m.id);c.matte=to(c.matte);c.src=to(c.src);if(m!==l)c.par=to(c.par);return c});
 cs[0].name=l.name+' 2';cs[0].x+=14;cs[0].y+=14;D.layers.splice(D.layers.indexOf(l),0,...cs);D.layers=tree(D.layers);pickLayer(cs[0].id)},
 det(l){free(l)},sync(l){for(const o of Object.values(l.ov))o.d={}},
 up(l){const z=sibs(l),i=z.indexOf(l);if(i>0)move(l,l.par,z[i-1])},
 dn(l){const z=sibs(l),i=z.indexOf(l);if(i<z.length-1)move(l,l.par,z[i+2]||null)},
 ungroup(l){const z=kids(l);keep(()=>{for(const m of z){m.par=l.par;m.op*=l.op;if(!m.matte&&l.matte){m.matte=l.matte;m.inv=l.inv}}const at=D.layers.indexOf(l);D.layers=D.layers.filter(m=>m!==l&&!z.includes(m));D.layers.splice(at,0,...z)});D.layers.forEach(m=>{if(m.matte===l.id)m.matte=null});pickLayer(z[0]?.id||null)},
 del(l){const z=sibs(l),i=z.indexOf(l),gone=new Set(D.layers.filter(m=>holds(l,m)).map(m=>m.id));live=(z[i+1]||z[i-1]||by(l.par))?.id;D.layers.filter(m=>gone.has(m.src)&&!gone.has(m.id)).forEach(free);D.layers=D.layers.filter(m=>!gone.has(m.id));D.layers.forEach(m=>{if(gone.has(m.matte))m.matte=null});pickLayer(null);if(!by('arm'))wig=false},
-merge(l){const z=sibs(l),t=z[z.indexOf(l)+1];if(!t)return say('Aucun calque dessous');if(t.grp)return say('Le calque dessous est un groupe');if(t.src)return say('Le calque dessous est une copie : détache-la d\'abord');
-D.layers.filter(m=>m.src===l.id).forEach(free);const m=mul(inv(M(t)),M(l));t.shapes.unshift(...l.shapes.map(s=>({...s,...scl(s,mag(m)),pts:s.pts.map(p=>[...ap(m,p[0],p[1]),p[2],p[3],p[4]])})));t.solo=false;D.layers=D.layers.filter(m=>m!==l);D.layers.forEach(m=>{if(m.matte===l.id)m.matte=m===t?null:t.id});pickLayer(t.id);if(!by('arm'))wig=false},
 newS(l){const s=vis(l)[0];if(!s)return;const n={id:uid(),name:'Style '+(D.styles.length+1),...only(s)};D.styles.push(n);look({style:n.id})},
 bake(){look({bake:true})},unlink(){look({style:null})},
-sUp(l){const i=l.shapes.findIndex(s=>s.id===ss);if(i>0)l.shapes.splice(i-1,0,l.shapes.splice(i,1)[0])},
-sDn(l){const i=l.shapes.findIndex(s=>s.id===ss);l.shapes.splice(i+1,0,l.shapes.splice(i,1)[0])},
-sDup(l){const s=copyS(l.shapes.find(s=>s.id===ss));s.name+=' 2';s.pts.forEach(p=>{p[0]+=14;p[1]+=14});l.shapes.splice(l.shapes.findIndex(s=>s.id===ss),0,s);pickLayer(sel,s.id)},
-sDel(l){l.shapes=l.shapes.filter(s=>s.id!==ss);pickLayer(sel)},
-sOut(l){extract(l,ss)}
 };
 const side=$('side');
 const tab=p=>{side.classList.toggle('sty',p);$('tabS').setAttribute('aria-selected',p);$('tabL').setAttribute('aria-selected',!p)};
-side.onclick=e=>{if(ate){ate=false;return}const sh=e.target.closest('[data-s]'),r=e.target.closest('[data-id]'),ac=e.target.closest('[data-a]');
+side.onclick=e=>{if(ate){ate=false;return}const r=e.target.closest('[data-id]'),ac=e.target.closest('[data-a]');
 if(e.target.id==='tabL'||e.target.id==='tabS')return tab(e.target.id==='tabS');
 if(ac){const l=by(sel);if(!l&&ac.dataset.a!=='new')return;act[ac.dataset.a](l);commit();draw();return}
-if(sh){if(pick)return setMatte(sh.dataset.l);pickLayer(sh.dataset.l,sh.dataset.s);ui();draw();return}
 if(!r){if(e.target.closest('#layers')&&!pick){pickLayer(null);ui();draw()}return}const id=r.dataset.id;if(e.target.closest('[data-tg]')){OPEN.has(id)?OPEN.delete(id):OPEN.add(id);return ui()}
 if(e.target.closest('[data-eye]')){by(id).vis=!by(id).vis;commit();draw();return}
 if(pick)return setMatte(id);pickLayer(id);ui();draw()};
 side.oninput=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;
 if(i==='soft')look({soft:+v});else if(i==='sw')look({sw:+v,...(vis(l)[0]?.strokeOn?{}:{strokeOn:true})});else if(i==='fill')look({fill:v,fillOn:true});else if(i==='stroke')look({stroke:v,strokeOn:true});else if(i==='op')l.op=v/100;else if(i==='ox')l.x=+v;else if(i==='oy')l.y=+v;else return;
 if(e.target.type==='range')e.target.nextElementSibling.textContent=v+(i==='op'?'%':'');draw()};
-side.onchange=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;if(i==='nm'){const o=ss&&!obj(l)?l.shapes.find(s=>s.id===ss):l;if(o)o.name=v.trim()||o.name}if(i==='fillOn'||i==='strokeOn')look({[i]:e.target.checked});if(i==='snm'){const t=D.styles.find(t=>t.id===linkOf(l,vis(l)[0]));if(t)t.name=v.trim()||t.name}if(i==='matte')l.matte=v||null;if(i==='inv')l.inv=e.target.checked;
+side.onchange=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;if(i==='nm'){l.name=v.trim()||l.name}if(i==='fillOn'||i==='strokeOn')look({[i]:e.target.checked});if(i==='snm'){const t=D.styles.find(t=>t.id===linkOf(l,vis(l)[0]));if(t)t.name=v.trim()||t.name}if(i==='matte')l.matte=v||null;if(i==='inv')l.inv=e.target.checked;
 if(i==='sty')look({style:v||null});setTimeout(()=>{commit();draw()})};
 // drag rows: on the edge of a row to change the order, on its middle to go inside. With a finger, hold first so the list can still scroll
 let dg=null,ate=false;const box1=$('layers'),marks=()=>$('tree').querySelectorAll('.dB,.dA,.dI').forEach(e=>e.classList.remove('dB','dA','dI'));
-const spot=(x,y)=>{const q=box1.getBoundingClientRect();if(x<q.left-40||x>q.right+40||y<q.top-20||y>q.bottom+20)return null;const row=document.elementFromPoint(Math.max(q.left+4,Math.min(q.right-14,x)),Math.max(q.top+2,Math.min(q.bottom-2,y)))?.closest('#tree .row'),a=by(dg.id),shape=dg.s;
+const spot=(x,y)=>{const q=box1.getBoundingClientRect();if(x<q.left-40||x>q.right+40||y<q.top-20||y>q.bottom+20)return null;const row=document.elementFromPoint(Math.max(q.left+4,Math.min(q.right-14,x)),Math.max(q.top+2,Math.min(q.bottom-2,y)))?.closest('#tree .row'),a=by(dg.id);
 if(!row){const z=$('tree').getBoundingClientRect();return y>z.bottom-2?{to:'end',txt:'tout en bas'}:null}
-const b=row.getBoundingClientRect(),f=(y-b.top)/b.height,t=by(row.dataset.id||row.dataset.l);
-if(row.dataset.s){if(t.src||!(shape||a.solo))return shape||t===a?null:{row,cls:'dI',to:'in',t,txt:'dans '+t.name+'_group'};if(t===a&&row.dataset.s===shape)return null;return{row,cls:f<.5?'dB':'dA',to:'shape',t,next:f<.5?row.dataset.s:t.shapes[t.shapes.findIndex(s=>s.id===row.dataset.s)+1]?.id||null,txt:'dans '+t.name}}
-if(!shape&&holds(a,t))return null;const open=t.grp&&OPEN.has(t.id)&&kids(t).length;
+const b=row.getBoundingClientRect(),f=(y-b.top)/b.height,t=by(row.dataset.id);
+if(holds(a,t))return null;const open=t.grp&&OPEN.has(t.id)&&kids(t).length;
 if(f<.27)return{row,cls:'dB',to:'before',t,txt:'au-dessus de '+t.name};
 if(f>.73)return open?{row,cls:'dA',to:'first',t,txt:'en haut de '+t.name}:{row,cls:'dA',to:'after',t,txt:'en dessous de '+t.name};
-if(t===a)return null;return{row,cls:'dI',to:'in',t,txt:'dans '+(t.grp||(box(t)&&(shape||a.solo))?t.name:t.name+'_group')}};
-const drop=p=>{let a=by(dg.id);const t=p.t,join=(o,n)=>dg.s?toLayer(a,dg.s,o,n):absorb(a,o,n);
-if(p.to==='shape')return join(t,p.next);if(p.to==='in'&&box(t)&&(dg.s||a.solo))return join(t);
-if(dg.s)a=extract(a,dg.s);
+return{row,cls:'dI',to:'in',t,txt:'dans '+(t.grp?t.name:t.name+'_group')}};
+const drop=p=>{const a=by(dg.id),t=p.t;
 if(p.to==='in')nest(a,t);else{const z=t?sibs(t):[],par=p.to==='end'?null:p.to==='first'?t.id:t.par;let n=p.to==='before'?t:p.to==='after'?z[z.indexOf(t)+1]||null:p.to==='first'?kids(t)[0]:null;if(n===a){const q=n.par===par?sibs(a):[];n=q[q.indexOf(a)+1]||null}move(a,par,n)}
-// a layer cannot be masked by the group it now sits in
+// nothing can be masked by the group it now sits in
 for(const m of D.layers){const g=m.matte&&by(m.matte);if(g&&(holds(g,m)||holds(m,g))){m.matte=null;say(g.name+' ne peut plus masquer '+m.name+', qui est dedans')}}pickLayer(a.id)};
 const dgGo=()=>{dg.on=true;const r=dg.row;r.classList.add('dg');$('ghost').hidden=false;tipOff();dg.tick=setInterval(()=>{const q=box1.getBoundingClientRect();if(dg.y<q.top+22)box1.scrollTop-=7;else if(dg.y>q.bottom-22)box1.scrollTop+=7;else return;dgMove()},16)};
 const dgMove=()=>{marks();const p=dg.at=spot(dg.x,dg.y);p?.row?.classList.add(p.cls);const g=$('ghost');g.textContent=dg.name+(p?' : '+p.txt:'');const w=g.offsetWidth;g.style.transform=`translate(${Math.max(4,Math.min(innerWidth-w-4,dg.x+12))}px,${dg.y+14}px)`};
 const dgEnd=ok=>{if(!dg)return;const d=dg;clearTimeout(d.hold);clearInterval(d.tick);marks();d.row.classList.remove('dg');$('ghost').hidden=true;if(d.on){ate=true;setTimeout(()=>ate=false,60);if(ok&&d.at){drop(d.at);commit();draw()}}dg=null};
-$('tree').addEventListener('pointerdown',e=>{const row=e.target.closest('.row');if(!row||pick||e.button||e.target.closest('[data-tg],[data-eye]')||dg)return;const l=by(row.dataset.id||row.dataset.l),s=row.dataset.s;if(s&&l.src)return;
-dg={id:l.id,s,row,name:s?l.shapes.find(q=>q.id===s).name:l.name,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,p:e.pointerId,touch:e.pointerType==='touch'};if(dg.touch)dg.hold=setTimeout(()=>{dgGo();dgMove()},320)});
+$('tree').addEventListener('pointerdown',e=>{const row=e.target.closest('.row');if(!row||pick||e.button||e.target.closest('[data-tg],[data-eye]')||dg)return;const l=by(row.dataset.id);
+dg={id:l.id,row,name:l.name,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,p:e.pointerId,touch:e.pointerType==='touch'};if(dg.touch)dg.hold=setTimeout(()=>{dgGo();dgMove()},320)});
 addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.p)return;dg.x=e.clientX;dg.y=e.clientY;const d=Math.hypot(dg.x-dg.sx,dg.y-dg.sy);if(!dg.on){if(dg.touch){if(d>8)dgEnd(false);return}if(d<4)return;dgGo()}dgMove()});
 addEventListener('pointerup',e=>{if(dg&&e.pointerId===dg.p)dgEnd(true)});addEventListener('pointercancel',()=>dgEnd(false));
 $('tree').addEventListener('touchmove',e=>{if(dg?.on)e.preventDefault()},{passive:false});$('tree').addEventListener('contextmenu',e=>e.preventDefault());
@@ -559,7 +544,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&dg?.on){e.stopImmediatePropa
 let w=null;
 side.addEventListener('pointerdown',e=>{const t=e.target.closest('.lasso');if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();w={x:r.left+r.width/2,y:r.top+r.height/2,sx:e.clientX,sy:e.clientY,mv:false}});
 addEventListener('pointermove',e=>{if(!w)return;if(Math.hypot(e.clientX-w.sx,e.clientY-w.sy)>8)w.mv=true;if(w.mv)$('wire').innerHTML=`<path d="M${w.x} ${w.y}L${e.clientX} ${e.clientY}" stroke="var(--acc)" stroke-width="3"/><circle cx="${e.clientX}" cy="${e.clientY}" r="7" fill="var(--acc)"/>`});
-addEventListener('pointerup',e=>{if(!w)return;const m=w.mv;w=null;$('wire').innerHTML='';if(!m)return pick?pickOff():pickOn();const t=document.elementFromPoint(e.clientX,e.clientY);if(t===cv)setMatte(hit(...xy(e))?.l.id);else setMatte(t?.closest('[data-id]')?.dataset.id||t?.closest('[data-l]')?.dataset.l)});
+addEventListener('pointerup',e=>{if(!w)return;const m=w.mv;w=null;$('wire').innerHTML='';if(!m)return pick?pickOff():pickOn();const t=document.elementFromPoint(e.clientX,e.clientY);if(t===cv)setMatte(hit(...xy(e))?.l.id);else setMatte(t?.closest('[data-id]')?.dataset.id)});
 addEventListener('pointercancel',()=>{w=null;$('wire').innerHTML=''});
 $('undo').onclick=()=>go(U,R);$('redo').onclick=()=>go(R,U);
 const load=d=>{start(d);pickLayer(by('arm')?'arm':D.layers[0]?.id||null);pen=null;commit();draw()};
@@ -569,7 +554,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 addEventListener('keydown',e=>{if(/^(text|file)$/.test(e.target.type)||e.target.tagName==='SELECT')return;const c=e.ctrlKey||e.metaKey,y=e.key.toLowerCase();
 if(c&&y==='z'){e.preventDefault();return e.shiftKey?go(R,U):go(U,R)}if(c||e.altKey)return;
 if(y==='escape'){if(pick)pickOff();else if(pen)pen=null;else if(P.size)P.clear();else pickLayer(ss?sel:by(sel)?.par||null);ui();return draw()}if(y==='enter'&&pen)return closePen();
-if(y==='delete'||y==='backspace'){const l=by(sel);if(!l)return;if(P.size){if(locked(l))return;const n=l.shapes.map(s=>s.pts.filter(p=>!P.has(p[4])));if(n.some(p=>p.length<3))return say('Une forme garde au moins 3 points');l.shapes.forEach((s,i)=>s.pts=n[i]);P.clear()}else if(ss&&!obj(l)){if(l.src)return locked(l);act.sDel(l)}else act.del(l);commit();return draw()}
+if(y==='delete'||y==='backspace'){const l=by(sel);if(!l)return;if(P.size){if(locked(l))return;const n=l.shapes.map(s=>s.pts.filter(p=>!P.has(p[4])));if(n.some(p=>p.length<3))return say('Une forme garde au moins 3 points');l.shapes.forEach((s,i)=>s.pts=n[i]);P.clear()}else act.del(l);commit();return draw()}
 const t=Object.values(info).find(t=>t[2].toLowerCase()===y);if(t)setTool(t[0])});
 const ro=new ResizeObserver(size);ro.observe($('stage'));opt();ui();
 // outside Claude (GitHub Pages, local file) the browser saves the file itself
