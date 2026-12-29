@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.20, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from a File menu with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.21, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -21,7 +21,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .ic{width:var(--b);height:var(--b);padding:0;display:grid;place-items:center;place-content:center;flex:none}.ic svg{scale:var(--z)}
 header{display:flex;align-items:center;gap:4px;padding:4px max(8px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px));background:var(--bar)}
 h1{font-size:14px;font-weight:600;margin:0 6px 0 0;flex:none;white-space:nowrap}
-#fileB{background:none;border-color:transparent}#fileB[aria-expanded=true]{background:var(--sel)}
+#fileB,#editB{background:none;border-color:transparent;padding:0 7px}header [aria-expanded=true]{background:var(--sel)}
 #pname{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
 #menu{position:fixed;z-index:30;min-width:250px;max-width:calc(100vw - 16px);max-height:calc(100vh - 60px);overflow-y:auto;background:var(--bar);border:1px solid var(--line);border-radius:7px;padding:4px;box-shadow:0 8px 28px #0009}
 #menu button{display:flex;width:100%;justify-content:space-between;gap:24px;align-items:center;border:0;background:none;text-align:left;border-radius:4px}#menu button:hover:enabled,#menu button:focus{background:var(--sel);outline:0}#menu kbd{font:inherit;color:var(--dim)}@media(pointer:coarse){#menu kbd{display:none}}#menu p{margin:4px 8px 2px;color:var(--dim)}#menu hr{margin:4px 0}#menu button span{overflow:hidden;text-overflow:ellipsis}
@@ -90,8 +90,9 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.20</small></h1>
+<h1>Kisarisary <small>V0.2.21</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
+<button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
 <button class="ic" id="undo" aria-label="Annuler" title="Annuler"><svg width="20" height="20"><path d="M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H8"/></svg></button>
 <button class="ic" id="redo" aria-label="Rétablir" title="Rétablir"><svg width="20" height="20"><path d="m13 3 4 4-4 4M17 7H8a5 5 0 0 0 0 10h4"/></svg></button>
@@ -383,6 +384,30 @@ const addOn=(pts,j,p,id,open)=>{const n=pts.length,line=(z,ks)=>{const g=segs(z,
 const A=pts[j],B=pts[(j+1)%n],da=Math.hypot(p[0]-A[0],p[1]-A[1]),db=Math.hypot(p[0]-B[0],p[1]-B[1]),q=[p[0],p[1],0,1,id,(A[5]??1)+((B[5]??1)-(A[5]??1))*da/(da+db||1),A[6]||0];pts.splice(j+1,0,q);const N=n+1,tune=[pts[j],q,pts[(j+2)%N]].filter(a=>!a[2]),ks=open?[j-1,j,j+1,j+2]:[j-1,j,j+1,j+2].map(k=>(k+N)%N);
 const err=()=>{const z=line(pts,ks);let e=0;for(const a of old){let b=1/0;for(let i=0;i<z.length;i++){const u=z[i],v=z[(i+1)%z.length],dx=v[0]-u[0],dy=v[1]-u[1],t=Math.max(0,Math.min(1,((a[0]-u[0])*dx+(a[1]-u[1])*dy)/(dx*dx+dy*dy||1)));b=Math.min(b,(a[0]-u[0]-dx*t)**2+(a[1]-u[1]-dy*t)**2)}e+=b}return e};
 let e=err();for(let h=.4;h>.01;h/=2)for(let r=0;r<3;r++)for(const a of tune)for(const d of[h,-h]){const v=a[3];a[3]=Math.max(.05,Math.min(2.5,v+d));const w=err();if(w<e)e=w;else a[3]=v}};
+// ---------- respace, split, simplify the selected points of one object
+const poly=(g,n=10)=>Array.from({length:n+1},(_,i)=>bez(g,i/n));
+const toPoly=(a,z)=>{let b=1/0;for(let i=1;i<z.length;i++){const u=z[i-1],v=z[i],dx=v[0]-u[0],dy=v[1]-u[1],t=Math.max(0,Math.min(1,((a[0]-u[0])*dx+(a[1]-u[1])*dy)/(dx*dx+dy*dy||1)));b=Math.min(b,(a[0]-u[0]-dx*t)**2+(a[1]-u[1]-dy*t)**2)}return b};
+const tune=(z,err,fast)=>{let e=err();for(let h=fast?.3:.4;h>(fast?.05:.02);h/=fast?3:2)for(let i=0;i<(fast?1:2);i++)for(const a of z)if(!a[2])for(const d of[h,-h]){const v=a[3]??1;a[3]=Math.max(.05,Math.min(2.5,v+d));const w=err();if(w<e)e=w;else a[3]=v}return e};
+const copyPts=s=>s.pts.map(p=>p.slice());
+// runs of neighbouring selected points, as lists of indexes; `ring` when the whole closed outline is taken
+const runsOf=(pts,open)=>{const n=pts.length,on=pts.map(p=>P.has(p[4]));if(!open&&on.every(Boolean))return{ring:true,runs:[pts.map((_,i)=>i)]};let st=0;if(!open)while(on[(st+n-1)%n]&&st<n)st++;const o=[];let u=null;for(let i=0;i<n;i++){const j=(st+i)%n;if(on[j]){if(!u)o.push(u=[]);u.push(j)}else u=null}return{runs:o}};
+const respace=l=>{let ok=false;for(const s of shapesOf(l)){const z=copyPts(s),n=z.length,{runs,ring}=runsOf(s.pts,s.open),old=segs(s.pts,s.open);
+for(let u of runs){if(ring){const c=u.findIndex(i=>z[i][2]);if(c>0)u=[...u.slice(c),...u.slice(0,c)];u=[...u,u[0]]}
+// a peak keeps its place, the points on each side of it are respaced
+const cuts=u.map((i,j)=>j).filter(j=>!j||j===u.length-1||z[u[j]][2]);for(let c=1;c<cuts.length;c++){const w=u.slice(cuts[c-1],cuts[c]+1);if(w.length<3)continue;ok=true;const line=[];for(let i=0;i<w.length-1;i++)line.push(...poly(old[w[i]],40).slice(i?1:0));
+const L=[0];for(let i=1;i<line.length;i++)L.push(L[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));const T=L[L.length-1];
+for(let i=1;i<w.length-1;i++){const d=T*i/(w.length-1),j=L.findIndex(v=>v>=d),t=(d-L[j-1])/(L[j]-L[j-1]||1);z[w[i]][0]=line[j-1][0]+(line[j][0]-line[j-1][0])*t;z[w[i]][1]=line[j-1][1]+(line[j][1]-line[j-1][1])*t}
+const some=line.filter((_,i)=>!(i%Math.ceil(line.length/60)));if(w.length<40)tune(w.map(i=>z[i]),()=>{const g=segs(z,s.open),q=w.slice(0,-1).flatMap(i=>poly(g[i],8));return some.reduce((e,a)=>e+toPoly(a,q),0)})}}
+z.forEach((p,i)=>{if(P.has(p[4]))setPt(l,s.id,p[4],{0:p[0],1:p[1],3:p[3]})})}
+if(!ok)say('Sélectionne au moins 3 points qui se suivent');return ok};
+const simplify=l=>{if(locked(l))return false;const z0=l.shapes.reduce((n,s)=>n+s.pts.length,0);
+for(let tol=1.5;tol<200&&l.shapes.reduce((n,s)=>n+s.pts.length,0)===z0;tol*=1.8)for(const s of l.shapes){const low=s.open?2:3,n0=s.pts.length;let z=copyPts(s),cov=segs(z,s.open).map(g=>poly(g,8));const memo=new Map();
+const wrap=(i,n)=>s.open?i:(i+n)%n,tryIt=(i,fast)=>{const n=z.length;if((s.open&&(!i||i===n-1))||!P.has(z[i][4]))return null;const m=z.filter((_,j)=>j!==i).map(p=>p.slice()),k=n-1,a=s.open?i-1:(i-1+n)%n,merged=[...cov[a],...cov[i]],c=cov.filter((_,j)=>j!==i),ai=a>i?a-1:a;c[ai]=merged;
+const ks=[ai-1,ai,ai+1].map(q=>wrap(q,k)).filter(q=>q>=0&&q<c.length),err=()=>{const g=segs(m,s.open);let e=0;for(const q of new Set(ks)){const w=poly(g[q],8);for(const v of c[q])e=Math.max(e,toPoly(v,w))}return e};return{e:Math.sqrt(tune([m[ai],m[wrap(ai+1,k)]],err,fast)),m,c}};
+while(z.length>low){let best=null;z.forEach((p,i)=>{let t=memo.get(p[4]);if(t===undefined){t=tryIt(i,true);memo.set(p[4],t&&t.e)}else if(t!==null)t={e:t};if(t&&(!best||t.e<best.e))best={e:t.e,i}});if(!best||best.e>tol)break;const i=best.i,n=z.length,t=tryIt(i);for(const d of[-3,-2,-1,0,1,2,3]){const q=z[(i+d+n*3)%n];if(q)memo.delete(q[4])}z=t.m;cov=t.c}
+if(z.length<n0)s.pts=z}
+const left=l.shapes.reduce((n,s)=>n+s.pts.length,0);P=new Set(l.shapes.flatMap(s=>s.pts).map(p=>p[4]).filter(i=>P.has(i)));say(left<z0?(z0-left)+' point'+(z0-left>1?'s':'')+' enlevé'+(z0-left>1?'s':'')+', reste '+left:'Plus rien à simplifier');return left<z0};
+const subdivide=l=>{if(locked(l))return false;let n=0;for(const s of l.shapes){for(let i=segs(s.pts,s.open).length-1;i>=0;i--){const a=s.pts[i],b=s.pts[(i+1)%s.pts.length];if(!P.has(a[4])||!P.has(b[4]))continue;const id=D.n++;addOn(s.pts,i,bez(segs(s.pts,s.open)[i],.5),id,s.open);P.add(id);n++}}if(!n)say('Sélectionne au moins 2 points qui se suivent');return n>0};
 const nearAny=(x,y)=>{let f=null,d=(touch?22:11)*dpr;for(const o of magOn()){const m=SM(o);for(const s of shapesOf(o))for(const p of s.pts){const q=ap(m,p[0],p[1]),e=Math.hypot(q[0]-x,q[1]-y);if(e<d){d=e;f={o,s,p}}}}return f};
 const inP=()=>magOn().flatMap(o=>shapesOf(o).flatMap(s=>s.pts.filter(p=>P.has(p[4])).map(p=>({o,s,p}))));
 const noStroke=s=>{if(s.strokeOn&&s.sw>0)return false;say('Pas de stroke sur '+s.name+' : active-le dans Properties');return true};
@@ -527,7 +552,7 @@ $('pop').oninput=e=>{const k=e.target.dataset.k;if(k){cur.fh[k]=+e.target.value;
 addEventListener('pointerdown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop,[data-o=fh]'))popOff()},true);
 const opt=()=>{const[,n,,h]=info[tool],l=by(sel),c=colr('curF',cur.fill,'Couleur de remplissage');let x='',t=h;
 if(tool==='add'&&pen)x=`<button data-o="close"${pen.length<3?' disabled':''}>Fermer la forme</button><button data-o="leave"${pen.length<2?' disabled':''}>Garder ouverte</button><button data-o="cancel">Abandonner</button>`;
-else if(tool==='sel')x=modes()+'<button data-o="all">Tout</button><button data-o="none">Aucun</button>';
+else if(tool==='sel')x=modes()+'<button data-o="all">Tout</button><button data-o="none">Aucun</button>'+[['respace','Répartir','Espacer les points régulièrement sur la ligne'],['split','Split','Ajouter un point au milieu, entre les points sélectionnés'],['simplify','Simplify','Enlever les points inutiles sans changer la forme. Reclique pour en enlever plus']].map(([o,n,d])=>`<button data-o="${o}" title="${d}"${l&&!l.grp&&!many()&&P.size?'':' disabled'}>${n}</button>`).join('');
 else if(tool==='trans'&&l&&ptMode())x=modes();
 else if(tool==='curv')x=`<div class="g"><button class="ic" data-o="smooth" aria-label="Smooth : lisser le point" title="Smooth : lisser le point">${I('<path d="M2 20C3 3 21 3 22 20"/><rect x="9.500" y="4.700" width="5" height="5" fill="currentColor"/>')}</button><button class="ic" data-o="corner" aria-label="Peak : faire un angle" title="Peak : faire un angle">${I('<path d="M3 20 12 7l9 13"/><rect x="9.500" y="4.500" width="5" height="5" fill="currentColor"/>')}</button></div>`;
 else if(tool==='shape')x=c+`<button data-o="oval" aria-pressed="${cur.kind==='oval'}">Ovale</button><button data-o="rect" aria-pressed="${cur.kind==='rect'}">Rectangle</button>`;
@@ -550,6 +575,7 @@ $('opt').onclick=e=>{const mm=e.target.closest('[data-m]');if(mm){cur.mode=mm.da
 if(o==='close')return closePen();if(o==='leave')return closePen(true);if(o==='cancel')pen=null;if(o==='all'&&l)P=new Set(vis(l).flatMap(s=>s.pts.map(p=>p[4])));if(o==='none')P.clear();
 if(o==='whole'){pickLayer(sel);ui()}
 if((o==='smooth'||o==='corner')&&l){if(!P.size)return say('Touche d\'abord un point');for(const s of vis(l))for(const p of s.pts)if(P.has(p[4]))setPt(l,s.id,p[4],{2:o==='corner'?1:0,3:1});commit()}
+{const f={respace,split:subdivide,simplify}[o];if(f){if(l&&f(l)){commit();draw()}return opt()}}
 if(o==='fh')return $('pop').hidden?popOn():popOff();
 if(o==='wreset'){const z=inP();for(const{o:q,s,p}of z.length?z:magOn().flatMap(o=>shapesOf(o).flatMap(s=>s.pts.map(p=>({o,s,p})))))setPt(q,s.id,p[4],{5:1});commit()}
 if(o==='showall'){for(const q of new Set(picked().flatMap(leaves)))for(const s of shapesOf(q))for(const p of s.pts)if(p[6])setPt(q,s.id,p[4],{6:0});commit()}
@@ -636,7 +662,8 @@ $('layers').scrollTop=t;titleUp();$('undo').disabled=!U.length&&!pen;$('redo').d
 // a style is shared, so it is only kept when the scale does not change
 const scl=(s,z)=>{if(Math.abs(z-1)<.001)return{};const o=res(s);return{...o,style:null,soft:o.soft*z,sw:o.sw*z}};
 // give a copy its own points, placed exactly where they are now
-const free=l=>{const m=inM(l);l.shapes=shapesOf(l).map(s=>({id:s.id,name:s.name,open:s.open,...only(s),soft:s.soft*mag(m),sw:s.sw*mag(m),style:null,pts:s.pts.map(p=>[...ap(m,p[0],p[1]),...p.slice(2)])}));l.src=null;l.look=null;l.ov={}};
+const baked=l=>{const m=inM(l);return shapesOf(l).map(s=>({id:s.id,name:s.name,open:s.open,...only(s),soft:s.soft*mag(m),sw:s.sw*mag(m),style:null,pts:s.pts.map(p=>[...ap(m,p[0],p[1]),...p.slice(2)])}))};
+const free=l=>{l.shapes=baked(l);l.src=null;l.look=null;l.ov={}};
 // nothing can be masked by the group it now sits in
 const unloop=()=>{for(const m of D.layers)if(m.matte&&loops(m)){say(by(m.matte).name+' ne peut plus être le mask de '+m.name);m.matte=null}};
 // put a layer in a group (or at the root), before another one, without moving it on screen
@@ -712,6 +739,22 @@ addEventListener('pointermove',e=>{if(!w)return;if(Math.hypot(e.clientX-w.sx,e.c
 addEventListener('pointerup',e=>{if(!w)return;const m=w.mv;w=null;$('wire').innerHTML='';if(!m)return pick?pickOff():pickOn();const t=document.elementFromPoint(e.clientX,e.clientY);if(t===cv)setMatte(hit(...xy(e))?.l.id);else setMatte(t?.closest('[data-id]')?.dataset.id)});
 addEventListener('pointercancel',()=>{w=null;$('wire').innerHTML=''});
 $('undo').onclick=()=>go(U,R);$('redo').onclick=()=>go(R,U);
+const delSel=()=>{const l=by(sel);if(!l)return;if(P.size){const z=(many()||l.grp?magOn():[l]).filter(o=>shapesOf(o).some(s=>s.pts.some(p=>P.has(p[4]))));if(z.some(locked))return;if(z.some(o=>o.shapes.some(s=>s.pts.filter(p=>!P.has(p[4])).length<(s.open?2:3))))return say('Une forme garde au moins 3 points, une ligne 2');z.forEach(o=>o.shapes.forEach(s=>s.pts=s.pts.filter(p=>!P.has(p[4]))));P.clear()}else run('del');commit();return draw()};
+// ---------- edit menu. With a point tool it speaks of points, otherwise of objects and groups
+const ptsOf=()=>{const l=by(sel);if(!l||pen)return null;if(tool==='mag'||tool==='width'){const z=magOn();return z.length?z.flatMap(o=>shapesOf(o).flatMap(s=>s.pts)):null}return!l.grp&&!many()&&(['sel','add','curv','del'].includes(tool)||(tool==='trans'&&ptMode()))?vis(l).flatMap(s=>s.pts):null};
+const level1=()=>{const p=by(sel)?.par||null;return D.layers.filter(l=>l.par===p)};
+let doc=Math.random();
+const copySel=()=>{const ls=picked();if(!ls.length)return false;const all=D.layers.filter(m=>ls.some(q=>holds(q,m))),on=new Set(all.map(m=>m.id)),used=new Set(all.flatMap(m=>[m.look?.style,...m.shapes.map(s=>s.style),...Object.values(m.ov).map(o=>o.look?.style)]));
+const c={doc,layers:all.map(m=>({...m,baked:m.src&&!on.has(m.src)?baked(m):null})),world:ls.map(l=>[l.id,M(l)]),styles:D.styles.filter(t=>used.has(t.id))};try{localStorage.setItem('kisarisary-copie',JSON.stringify(c))}catch(e){say('Trop gros à copier');return false}say(ls.length>1?ls.length+' éléments copiés':ls[0].name+' copié');return true};
+const clip=()=>{try{return JSON.parse(localStorage.getItem('kisarisary-copie'))}catch(e){return null}};
+const paste=()=>{const c=clip();if(!c?.layers?.length)return;const same=c.doc===doc,ids=new Map(c.layers.map(m=>[m.id,uid()])),h=home(),par=h?h.grp?h.id:h.par:null,at=h?D.layers.indexOf(h)+(h.grp?1:0):0,W0=new Map(c.world);for(const t of c.styles)if(!D.styles.some(q=>q.id===t.id))D.styles.push(t);
+const z=c.layers.map(({baked:bk,...m})=>{const top=W0.has(m.id),n={...m,id:ids.get(m.id),par:top?par:ids.get(m.par)};if(m.src){if(ids.has(m.src))n.src=ids.get(m.src);else if(!same||!by(m.src)){n.src=null;n.look=null;n.ov={};n.shapes=bk}}n.matte=ids.get(m.matte)||(same&&by(m.matte)?m.matte:null);return n});
+D.layers.splice(at,0,...z);D.layers=tree(uniq(D.layers,()=>D.n++));if(par)OPEN.add(par);for(const[i,w]of c.world){const l=by(ids.get(i));setOwn(l,mul(mul(inv(G(l)),w),inv(inM(l))))}unloop();P.clear();pickMany(c.world.map(([i])=>ids.get(i)),ids.get(c.world[0][0]))};
+const EDIT={undo:()=>go(U,R),redo:()=>go(R,U),copy:copySel,cut:()=>{if(copySel()){run('del');commit()}},paste:()=>{paste();commit()},dup:()=>{if(by(sel)){run('dup');commit()}},del:()=>delSel(),
+all:()=>{const p=ptsOf();if(p)P=new Set(p.map(q=>q[4]));else{const z=level1();if(z.length)pickMany(z.map(l=>l.id),z[0].id)}},none:()=>{if(P.size)P.clear();else pickLayer(null)},
+inv:()=>{const p=ptsOf();if(p)P=new Set(p.map(q=>q[4]).filter(i=>!P.has(i)));else{const z=level1().filter(l=>!isOn(l.id));z.length?pickMany(z.map(l=>l.id),z[0].id):pickLayer(null)}},
+group:()=>{if(picked().length){act.group();commit()}},ungroup:()=>{const z=picked().filter(l=>l.grp);if(!z.length)return;const o=[];for(const l of z){const k1=kids(l).map(m=>m.id);act.ungroup(l);o.push(...k1)}pickMany(o,o[0]);commit()}};
+const edit=a=>{if(drag)return;EDIT[a]();ui();draw()};
 // ---------- files. In Chrome a project stays tied to its file, elsewhere Save downloads a copy
 const db=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open('kisarisary',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>no(o.error);o.onsuccess=()=>{try{const t=o.result.transaction('kv',mode),q=f(t.objectStore('kv'));t.oncomplete=()=>{ok(q.result);o.result.close()};t.onerror=()=>no(t.error)}catch(e){o.result.close();no(e)}}});
 const dbGet=k=>db('readonly',s=>s.get(k)).catch(()=>null),dbSet=(k,v)=>db('readwrite',s=>s.put(v,k)).catch(()=>{});
@@ -720,7 +763,7 @@ const dirty=()=>last!==file.saved,pname=()=>file.name||'Sans titre';
 const titleUp=()=>{const d=dirty();$('pname').textContent=pname()+(d?' •':'');$('pname').title=d?'Modifications non enregistrées':'';document.title=pname()+(d?' •':'')+' - Kisarisary'};
 const setFile=(name,handle,saved)=>{file={name,handle,saved};dbSet('cur',file);if(handle){recent=[{name,handle},...recent.filter(q=>q.name!==name)].slice(0,6);dbSet('recent',recent)}titleUp()};
 // put a project on stage; its undo history starts there
-const load=d=>{const was=D;try{start(d)}catch(e){D=was;throw e}U=[];R=[];last=JSON.stringify(D);store();SP.clear();OPEN.clear();pen=null;pickLayer(null);live=D.layers[0]?.id;if(!by('arm'))wig=false;/*fit*/fitView();ui();view()};
+const load=d=>{const was=D;try{start(d)}catch(e){D=was;throw e}U=[];R=[];last=JSON.stringify(D);store();SP.clear();OPEN.clear();doc=Math.random();pen=null;pickLayer(null);live=D.layers[0]?.id;if(!by('arm'))wig=false;/*fit*/fitView();ui();view()};
 const norm=t=>{const was=D;try{start(JSON.parse(t));return JSON.stringify(D)}catch(e){return null}finally{D=was}};
 Promise.all([dbGet('cur'),dbGet('recent')]).then(([c,q])=>{recent=q||[];if(c&&!first)file={...c,saved:c.saved&&norm(c.saved)};titleUp()});
 // a small in-page dialog: resolves with the button pressed and the fields
@@ -757,19 +800,21 @@ png:async()=>{const b=await new Promise(ok=>picture().toBlob(ok,'image/png'));if
 settings:async()=>{const v=await settings();if(v)setSize(Math.round(+v.w),Math.round(+v.h),!!v.fit)},
 demo:async()=>{if(!await settle())return;load(demo());setFile('Démo',null,last)}};
 const mac=/Mac|iP/.test(navigator.platform),key=(k,sh)=>mac?(sh?'⇧':'')+'⌘'+k:'Ctrl+'+(sh?'Maj+':'')+k;
-const menuOff=()=>{$('menu').hidden=true;$('fileB').setAttribute('aria-expanded',false)};
-const menuOn=()=>{const it=(a,t,k='',off)=>`<button role="menuitem" data-f="${a}"${off?' disabled':''}><span>${t}</span><kbd>${k}</kbd></button>`,m=$('menu'),r=$('fileB').getBoundingClientRect();
-m.innerHTML=it('new','Nouveau projet…')+it('open','Ouvrir…',key('O'))+(recent.length&&window.showOpenFilePicker?'<hr><p>Récents</p>'+recent.map((q,i)=>it('r'+i,esc(q.name))).join(''):'')+'<hr>'+it('save','Save',key('S'))+it('saveAs','Save as…',key('S',1))+it('revert','Revenir à la version enregistrée','',!file.name||!file.saved||!dirty())+'<hr>'+it('png','Exporter en PNG…')+'<hr>'+it('settings','Project settings…')+it('demo','Charger la démo');
-m.hidden=false;m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=r.bottom+3+'px';$('fileB').setAttribute('aria-expanded',true);m.querySelector('button').focus()};
-$('fileB').onclick=()=>$('menu').hidden?menuOn():menuOff();
-$('menu').onclick=async e=>{const a=e.target.closest('[data-f]')?.dataset.f;if(!a)return;menuOff();if(/^r\d/.test(a)){const q=recent[a.slice(1)];if(await settle())openH(q.handle)}else FILE[a]()};
-$('menu').onkeydown=e=>{e.stopPropagation();const z=[...$('menu').querySelectorAll('button:enabled')],i=z.indexOf(document.activeElement);if(e.key==='Escape'){menuOff();$('fileB').focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();z[(i+(e.key==='ArrowDown'?1:-1)+z.length)%z.length].focus()}};
-addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#fileB'))menuOff()},true);
+const it=(a,t,k='',off)=>`<button role="menuitem" data-f="${a}"${off?' disabled':''}><span>${t}</span><kbd>${k}</kbd></button>`;
+const MENUS={fileB:()=>it('new','Nouveau projet…')+it('open','Ouvrir…',key('O'))+(recent.length&&window.showOpenFilePicker?'<hr><p>Récents</p>'+recent.map((q,i)=>it('r'+i,esc(q.name))).join(''):'')+'<hr>'+it('save','Save',key('S'))+it('saveAs','Save as…',key('S',1))+it('revert','Revenir à la version enregistrée','',!file.name||!file.saved||!dirty())+'<hr>'+it('png','Exporter en PNG…')+'<hr>'+it('settings','Project settings…')+it('demo','Charger la démo'),
+editB:()=>{const l=by(sel),p=ptsOf(),w=p?' (points)':'';return it('undo','Undo',key('Z'),!U.length&&!pen)+it('redo','Redo',key('Z',1),!R.length)+'<hr>'+it('cut','Cut',key('X'),!l)+it('copy','Copy',key('C'),!l)+it('paste','Paste',key('V'),!clip())+it('dup','Duplicate',key('D'),!l)+it('del','Delete'+(P.size?' (points)':''),mac?'⌫':'Suppr',!l)+'<hr>'+it('all','Select all'+w,key('A'),!p&&!D.layers.length)+it('none','Deselect all'+(P.size?' (points)':''),key('A',1),!l)+it('inv','Invert selection'+w,key('I',1),!p&&!D.layers.length)+'<hr>'+it('group','Group',key('G'),!l)+it('ungroup','Ungroup',key('G',1),!picked().some(q=>q.grp))}};
+let menuB=null;
+const menuOff=()=>{$('menu').hidden=true;if(menuB)$(menuB).setAttribute('aria-expanded',false);menuB=null};
+const menuOn=b=>{menuOff();menuB=b;const m=$('menu'),r=$(b).getBoundingClientRect();m.setAttribute('aria-label',$(b).textContent);m.innerHTML=MENUS[b]();m.hidden=false;m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=r.bottom+3+'px';$(b).setAttribute('aria-expanded',true);m.querySelector('button:enabled')?.focus()};
+for(const b of Object.keys(MENUS)){$(b).onclick=()=>menuB===b?menuOff():menuOn(b);$(b).onpointerenter=e=>{if(menuB&&menuB!==b&&e.pointerType!=='touch')menuOn(b)}}
+$('menu').onclick=async e=>{const a=e.target.closest('[data-f]')?.dataset.f,b=menuB;if(!a)return;menuOff();if(b==='editB')return edit(a);if(/^r\d/.test(a)){const q=recent[a.slice(1)];if(await settle())openH(q.handle)}else FILE[a]()};
+$('menu').onkeydown=e=>{e.stopPropagation();const z=[...$('menu').querySelectorAll('button:enabled')],i=z.indexOf(document.activeElement),b=menuB;if(e.key==='Escape'){menuOff();$(b).focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();z[(i+(e.key==='ArrowDown'?1:-1)+z.length)%z.length].focus()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft')menuOn(b==='fileB'?'editB':'fileB')};
+addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#fileB,#editB'))menuOff()},true);
 addEventListener('keydown',e=>{const y=e.key.toLowerCase();if(!(e.ctrlKey||e.metaKey)||e.altKey||(y!=='s'&&y!=='o'))return;e.preventDefault();e.stopImmediatePropagation();if($('dlg').open)return;menuOff();palClose();document.activeElement?.blur?.();setTimeout(()=>y==='o'?open1():e.shiftKey?saveAs():save(),20)},true);
 addEventListener('keydown',e=>{if($('dlg').open||/^(text|file|number)$/.test(e.target.type)||e.target.tagName==='SELECT')return;const c=e.ctrlKey||e.metaKey,y=e.key.toLowerCase();if(pc&&(y==='escape'||y==='enter')){e.preventDefault();return palClose(y==='escape')}
-if(c&&y==='z'){e.preventDefault();return e.shiftKey?go(R,U):go(U,R)}if(c&&y==='g'){e.preventDefault();if(picked().length){act.group();commit();draw()}return}if(c||e.altKey)return;
+if(c&&!e.altKey){const a=(e.shiftKey?{z:'redo',a:'none',i:'inv',g:'ungroup'}:{z:'undo',y:'redo',a:'all',c:'copy',x:'cut',v:'paste',d:'dup',g:'group'})[y];if(a){e.preventDefault();return edit(a)}}if(c||e.altKey)return;
 if(y==='escape'){if(!$('pop').hidden)return popOff();if(pick)pickOff();else if(pen)pen=null;else if(P.size)P.clear();else pickLayer(ss?sel:many()?null:by(sel)?.par||null);ui();return draw()}if(y==='enter'&&pen)return closePen();
-if(y==='delete'||y==='backspace'){const l=by(sel);if(!l)return;if(P.size){const z=(many()||l.grp?magOn():[l]).filter(o=>shapesOf(o).some(s=>s.pts.some(p=>P.has(p[4]))));if(z.some(locked))return;if(z.some(o=>o.shapes.some(s=>s.pts.filter(p=>!P.has(p[4])).length<(s.open?2:3))))return say('Une forme garde au moins 3 points, une ligne 2');z.forEach(o=>o.shapes.forEach(s=>s.pts=s.pts.filter(p=>!P.has(p[4]))));P.clear()}else run('del');commit();return draw()}
+if(y==='delete'||y==='backspace')return delSel();
 if(tool==='mag'&&(e.key==='['||e.key===']'))return setMag(cur.mag*(e.key===']'?1.12:1/1.12));
 const t=Object.values(info).find(t=>t[2].toLowerCase()===y);if(t)setTool(t[0])});
 const ro=new ResizeObserver(size);ro.observe($('stage'));opt();ui();
