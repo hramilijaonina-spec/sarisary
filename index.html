@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.30, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.31, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -91,7 +91,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.30</small></h1>
+<h1>Kisarisary <small>V0.2.31</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -156,7 +156,7 @@ const clean=d=>{if(d.shapes)d=migrate(d);const col=c=>/^#[0-9a-f]{6}$/i.test(c)?
 const lk0=o=>({fill:col(o.fill),fillOn:o.fillOn!==false,stroke:o.stroke?col(o.stroke):LOOK.stroke,strokeOn:!!o.strokeOn,sw:Math.max(0,num(o.sw,4)),soft:Math.max(0,num(o.soft))});
 const styles=(d.styles||[]).map(s=>({id:String(s.id),name:String(s.name),...lk0(s)}));
 const lk=o=>({...lk0(o),style:styles.some(s=>s.id===o.style)?o.style:null});
-const layers=d.layers.map(l=>({id:String(l.id),name:String(l.name),x:num(l.x),y:num(l.y),r:num(l.r),sx:num(l.sx,1)||1,sy:num(l.sy,1)||1,k:num(l.k),grp:!!l.grp,par:l.par||null,px:num(l.px,null),py:num(l.py,null),pv:Array.isArray(l.pv)?[num(l.pv[0]),num(l.pv[1])]:null,op:num(l.op,1),vis:!!l.vis,matte:l.matte||null,inv:!!l.inv,src:l.src||null,look:l.look?lk(l.look):null,
+const layers=d.layers.map(l=>({id:String(l.id),name:String(l.name),x:num(l.x),y:num(l.y),r:num(l.r),sx:num(l.sx,1)||1,sy:num(l.sy,1)||1,k:num(l.k),grp:!!l.grp,par:l.par||null,px:num(l.px,null),py:num(l.py,null),pv:Array.isArray(l.pv)?[num(l.pv[0]),num(l.pv[1])]:null,op:num(l.op,1),vis:!!l.vis,matte:l.matte||null,inv:!!l.inv,bs:!!l.bs,src:l.src||null,look:l.look?lk(l.look):null,
 ov:Object.fromEntries(Object.entries(l.ov||{}).map(([i,o])=>[i,{look:o.look?lk(o.look):null,d:Object.fromEntries(Object.entries(o.d||{}).map(([p,q])=>[p,[num(q[0]),num(q[1]),num(q[2],null),num(q[3],null),num(q[4],null),num(q[5],null),num(q[6],null),num(q[7],null),num(q[8],null)]]))}])),
 shapes:(l.shapes||[]).filter(s=>Array.isArray(s.pts)&&s.pts.length>(s.open?1:2)).map(s=>({id:String(s.id),name:String(s.name),open:!!s.open,...lk(s),pts:s.pts.map(q=>{const p=num(q[4],0)||n++;n=Math.max(n,p+1);return[num(q[0]),num(q[1]),q[2]?1:0,num(q[3],1),p,Math.max(0,num(q[5],1)),q[6]?1:0,num(q[7]),num(q[8]),num(q[9],-1)]})}))}));
 const m=new Map(layers.map(l=>[l.id,l]));for(const l of layers){if(!m.has(l.matte)||l.matte===l.id)l.matte=null;let s=l,c=0;while(s&&s.src&&c++<=layers.length)s=m.get(s.src);if(l.src&&(!m.has(l.src)||c>layers.length)){l.src=null}if(l.src||l.grp)l.shapes=[];if(l.grp)l.src=l.look=null}
@@ -261,7 +261,7 @@ const at=u.map((c,i)=>{const a=i?dir[i-1]:ring?dir[n-2]:null,b=i<n-1?dir[i]:ring
 u.forEach((c,i)=>{const d=u[i+1];if(d){const f=at[i].b,e=at[i+1].a;o.moveTo(c[0]-f[1]*c[2],c[1]+f[0]*c[2]);o.lineTo(d[0]-e[1]*d[2],d[1]+e[0]*d[2]);o.lineTo(d[0]+e[1]*d[2],d[1]-e[0]*d[2]);o.lineTo(c[0]+f[1]*c[2],c[1]-f[0]*c[2]);o.closePath()}
 if(at[i].cap&&c[2]>.05){o.moveTo(c[0]+c[2],c[1]);o.arc(c[0],c[1],c[2],0,Math.PI*2,true);o.closePath()}})}return o};
 const ink=(c,s,m)=>{const p=trace(s.pts,m,s.open);if(s.fillOn){c.shadowColor=c.fillStyle=s.fill;c.fill(p)}if(s.strokeOn&&s.sw>0){if(s.pts.some(p=>p[6]||(p[5]??1)!==1)){c.shadowColor=c.fillStyle=s.stroke;c.fill(ribbon(s,m))}else{c.shadowColor=c.strokeStyle=s.stroke;c.lineWidth=s.sw*mag(m);c.lineJoin=c.lineCap='round';c.stroke(p)}}};
-const sprite=(l,s,m)=>{const id=l.id+'|'+s.id,geo=KEYS.map(k=>s[k])+s.open+JSON.stringify(s.pts);let c=SP.get(id);
+const sprite=(l,s,m)=>{const id=l.id+'|'+s.id+(s.part||''),geo=KEYS.map(k=>s[k])+s.open+JSON.stringify(s.pts);let c=SP.get(id);
 const r0=Math.min(k*mag(M(l)),8/s.soft);if(c&&c.geo===geo&&(c.r0===r0||pinch||drag?.z))return c;
 const g=segs(s.pts,s.open),wm=s.strokeOn?s.sw*Math.max(...s.pts.map(p=>p[5]??1)):0;let[x0,y0,x1,y1]=bounds(g.flatMap(g=>[[g[0],g[1]],[g[2],g[3]],[g[4],g[5]]]));const e=s.soft*1.6+2/r0+wm/2,right=x1+wm;x0-=e;y0-=e;x1+=e;y1+=e;
 const q=Math.min(r0,2048/Math.max(x1-x0,y1-y0)),w=Math.max(1,Math.ceil((x1-x0)*q)),h=Math.max(1,Math.ceil((y1-y0)*q));
@@ -295,8 +295,11 @@ if(!free){z.forEach(p=>see(p,ap(o.v,...p)));const i=inv(o.v);for(const c of many
 setPv(l,o,q===o.mid?null:q)};
 // a mask is the visible form of a layer: cut by its own mask, by those of its content and of the groups around it
 const TMP=[],tmp=d=>{const t=TMP[d]??=document.createElement('canvas').getContext('2d');if(t.canvas.width!==W||t.canvas.height!==H){t.canvas.width=W;t.canvas.height=H}t.globalCompositeOperation='source-over';t.globalAlpha=1;t.clearRect(0,0,W,H);return t};
-const cutBy=(c,m,no,d)=>{const t=tmp(d);stencil(t,m,d+1);c.globalCompositeOperation=no?'destination-out':'destination-in';c.drawImage(t.canvas,0,0);c.globalCompositeOperation='source-over'};
-const stencil=(c,m,d)=>{if(m.grp){const z=kids(m);for(let i=z.length-1;i>=0;i--){const q=z[i];if(!q.vis)continue;if(q.grp||q.matte){const t=tmp(d);stencil(t,q,d+1);c.drawImage(t.canvas,0,0)}else paint(c,q)}}else paint(c,m);if(m.matte)cutBy(c,by(m.matte),m.inv,d)};
+// "behind stroke": the strokes of the mask are taken out of it, so they stay in front. An outline without fill then counts for its inside
+const core=(c,l)=>{const m=SM(l),z=shapesOf(l),put=s=>{if(s.soft>0){const p=sprite(l,s);c.setTransform(...m);c.drawImage(p.cv,p.x,p.y,p.w,p.h);c.setTransform(1,0,0,1,0,0)}else ink(c,s,m)};
+for(let i=z.length-1;i>=0;i--){const s=z[i],st=s.strokeOn&&s.sw>0;if(s.fillOn||(st&&!s.open))put({...s,fillOn:true,strokeOn:false,part:'|f'});if(st){c.globalCompositeOperation='destination-out';put({...s,fillOn:false,part:'|s'});c.globalCompositeOperation='source-over'}}};
+const cutBy=(c,m,no,d,bs)=>{const t=tmp(d);stencil(t,m,d+1,bs&&!no);c.globalCompositeOperation=no?'destination-out':'destination-in';c.drawImage(t.canvas,0,0);c.globalCompositeOperation='source-over'};
+const stencil=(c,m,d,bs)=>{const paint1=bs?core:paint;if(m.grp){const z=kids(m);for(let i=z.length-1;i>=0;i--){const q=z[i];if(!q.vis)continue;if(q.grp||q.matte){let t=tmp(d);stencil(t,q,d+1);if(bs){c.globalCompositeOperation='destination-out';c.drawImage(t.canvas,0,0);c.globalCompositeOperation='source-over';t=tmp(d);stencil(t,q,d+1,true)}c.drawImage(t.canvas,0,0)}else paint1(c,q)}}else paint1(c,m);if(m.matte)cutBy(c,by(m.matte),m.inv,d,m.bs)};
 const around=(m,l)=>up2(m).filter(g=>g.matte&&!holds(g,l));
 // when every form of the chain has a hard edge, plain clipping does the same much faster: list of [layer, inverted], or null
 const chain=(m,no,l,o=[])=>{const z=leaves(m).flatMap(shapesOf),u=around(m,l);if(z.some(s=>s.soft>0||s.strokeOn||!s.fillOn)||(no&&(z.length>1||m.matte||u.length))||(m.grp&&D.layers.some(q=>q!==m&&q.matte&&holds(m,q))))return null;o.push([m,no]);
@@ -304,7 +307,7 @@ for(const g of[m,...u])if(g.matte&&!chain(by(g.matte),g.inv,l,o))return null;ret
 const level=(c,par,n)=>{const z=D.layers.filter(l=>l.par===par);for(let i=z.length-1;i>=0;i--){const l=z[i];if(!l.vis)continue;const m=l.matte&&by(l.matte),cnt=l.grp?leaves(l).length:shapesOf(l).length;if(!cnt)continue;
 const clips=m&&chain(m,l.inv,l),mask=m&&!clips,layer=mask||(l.op<1&&(l.grp||cnt>1));let t=a;
 if(layer){if(l.grp){t=POOL[n]??=document.createElement('canvas').getContext('2d');if(t.canvas.width!==W||t.canvas.height!==H){t.canvas.width=W;t.canvas.height=H}t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);level(t,l.id,n+1)}else off(a,l);
-if(mask){const k0=tmp(0);stencil(k0,m,1);for(const g of around(m,l))cutBy(k0,by(g.matte),g.inv,1);t.globalCompositeOperation=l.inv?'destination-out':'destination-in';t.drawImage(k0.canvas,0,0);t.globalCompositeOperation='source-over'}}
+if(mask){const k0=tmp(0);stencil(k0,m,1,l.bs&&!l.inv);for(const g of around(m,l))cutBy(k0,by(g.matte),g.inv,1,g.bs);t.globalCompositeOperation=l.inv?'destination-out':'destination-in';t.drawImage(k0.canvas,0,0);t.globalCompositeOperation='source-over'}}
 c.save();if(clips)for(const[g,no]of clips){const p=union(g);if(no){p.rect(-9,-9,W+18,H+18);c.clip(p,'evenodd')}else c.clip(p)}
 if(layer||!l.grp)c.globalAlpha=l.op;if(layer)c.drawImage(t.canvas,0,0);else if(l.grp){if(l.op<1)c.globalAlpha=1;level(c,l.id,n+1)}else paint(c,l);c.restore()}};
 const render=()=>{if(!W)return;if(snap)snap.old=true;cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.clearRect(0,0,W,H);
@@ -338,8 +341,9 @@ box()};
 
 const xy=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr]};
 const inside=(l,x,y,only)=>{if(l.grp){for(const c of leaves(l)){const s=inside(c,x,y);if(s)return s}return}const m=SM(l);return shapesOf(l).find(s=>{if(only&&s.id!==only)return false;const p=trace(s.pts,m,s.open);if((s.fillOn||(only&&!s.open))&&cx.isPointInPath(p,x,y))return true;if(!s.strokeOn&&s.fillOn)return false;cx.lineCap='butt';cx.lineWidth=Math.max(s.strokeOn?s.sw*mag(m)*Math.max(...s.pts.map(p=>p[5]??1)):0,14*dpr);return cx.isPointInStroke(p,x,y)})};
-const visAt=(m,x,y)=>(m.grp?kids(m).some(c=>c.vis&&visAt(c,x,y)):!!inside(m,x,y))&&![m,...up2(m)].some(g=>masked(g,x,y));
-const masked=(l,x,y)=>{const m=l.matte&&by(l.matte);return!!m&&visAt(m,x,y)===l.inv};
+const coreAt=(l,x,y)=>{const m=SM(l);for(const s of shapesOf(l)){const p=trace(s.pts,m,s.open),st=s.strokeOn&&s.sw>0;if(st&&cx.isPointInPath(ribbon(s,m),x,y))return false;if((s.fillOn||(st&&!s.open))&&cx.isPointInPath(p,x,y))return true}return false};
+const visAt=(m,x,y,bs)=>(m.grp?bs?[kids(m).find(c=>c.vis&&visAt(c,x,y))].some(c=>c&&visAt(c,x,y,true)):kids(m).some(c=>c.vis&&visAt(c,x,y)):bs?coreAt(m,x,y):!!inside(m,x,y))&&![m,...up2(m)].some(g=>masked(g,x,y));
+const masked=(l,x,y)=>{const m=l.matte&&by(l.matte);return!!m&&visAt(m,x,y,l.bs&&!l.inv)===l.inv};
 const hit=(x,y)=>{for(const l of D.layers){if(l.grp||!seen(l))continue;const s=inside(l,x,y);if(s&&![l,...up2(l)].some(g=>masked(g,x,y)))return{l,s}}return null};
 // a click takes the outer group first, then goes one level in each time; next to something selected, it stays on that level
 const into=(g,l)=>{const c=[l,...up2(l)];return c[c.indexOf(g)-1]||l};
@@ -357,7 +361,7 @@ const onTan=(l,x,y)=>{let t=null,d=(touch?20:9)*dpr;for(const c of tangents(l)){
 const tap=(x,y)=>{const h=hit(x,y);pickLayer(h?(tool==='trans'?aim(h.l):h.l).id:null)};
 const create=(p,name,look={},open=false)=>{const l=fresh1(name+' '+D.n),m=inv(M(l));if(look.sw)look.sw*=mag(m);
 l.shapes=[{id:uid(),name:l.name,...LOOK,fill:cur.fill,stroke:cur.stroke,...look,open,style:null,pts:carry(p,m,open).map(q=>[q[0],q[1],q[2]?1:0,q[3]??1,D.n++,q[5]??1,q[6]||0,q[7]||0,q[8]||0,q[9]??-1])}];pivot(l);pickLayer(l.id)};
-const mk=o=>({id:uid(),x:0,y:0,r:0,sx:1,sy:1,k:0,px:null,py:null,op:1,vis:true,matte:null,inv:false,src:null,look:null,ov:{},shapes:[],grp:false,par:null,...o});
+const mk=o=>({id:uid(),x:0,y:0,r:0,sx:1,sy:1,k:0,px:null,py:null,op:1,vis:true,matte:null,inv:false,bs:false,src:null,look:null,ov:{},shapes:[],grp:false,par:null,...o});
 const blank=(name,at,par=null)=>{const o=mk({name,par});D.layers.splice(Math.max(0,at),0,o);return o};
 // a new layer just above the active one, or at the top of the active group
 const fresh1=name=>{const h=home(),o=blank(name,h?D.layers.indexOf(h)+(h.grp?1:0):0,h?h.grp?h.id:h.par:null);if(h?.grp)OPEN.add(h.id);return o};
@@ -731,7 +735,7 @@ ${t?`<div class="f"><label for="snm">Nom du style</label><input type="text" id="
 <div class="bs"><button data-a="newS" title="Créer un style à partir de cet objet">Créer</button><button data-a="bake"${t||mix?'':' disabled'} title="Copier le style dans l'objet, puis couper le lien">Appliquer</button><button data-a="unlink"${t||mix?'':' disabled'} title="Retirer le style et retrouver les propriétés de l'objet">Annuler</button></div>`}
 return h+`<hr>${rng('op','Opacité',l.op*100,0,100,'%')}
 <div class="f"><label for="matte">Mask</label><select id="matte">${on.some(q=>q.matte!==l.matte)?'<option value="-" selected disabled>Plusieurs</option>':''}<option value="">Aucun</option>${D.layers.filter(m=>on.every(q=>!holds(q,m)&&!holds(m,q))).map(m=>{const no=on.some(q=>m.id!==q.matte&&!canMask(q,m));return`<option value="${esc(m.id)}"${on.every(q=>q.matte===m.id)?' selected':''}${no?' disabled':''}>${esc(m.name)}${no?' (boucle)':''}</option>`}).join('')}</select><button class="ic lasso" id="lasso" aria-label="Lasso : choisir le mask" title="Lasso : clique ici, puis sur l'objet ou le groupe">${I('<path d="M12 12a2 2 0 1 1 2-2c0 4-7 4-7-1s10-7 12 0-4 12-11 11"/>')}</button></div>
-${l.matte?`<label class="ck"><input type="checkbox" id="inv"${l.inv?' checked':''}>Inverser le mask</label>`:''}
+${l.matte?`<label class="ck"><input type="checkbox" id="inv"${l.inv?' checked':''}>Inverser le mask</label><label class="ck${l.inv?' no':''}" title="L'objet passe derrière le stroke de son mask"><input type="checkbox" id="bs"${l.bs?' checked':''}${l.inv?' disabled':''}>Behind stroke</label>`:''}
 ${src?rng('ox','Décalage X',l.x,-120,120)+rng('oy','Décalage Y',l.y,-120,120)+`<p class="note">Copie de ${esc(src.name)} : elle suit l'original.${md?` ${md} point${md>1?'s':''} modifié${md>1?'s':''} ici.`:''}</p><div class="bs">${md?'<button data-a="sync">Recaler sur l\'original</button>':''}<button data-a="det">Détacher</button></div>`:''}
 ${ks?`<p class="note">Original de ${ks} copie${ks>1?'s':''}.</p>`:''}${us?`<p class="note">Sert de mask à ${us} élément${us>1?'s':''}.</p>`:''}
 ${l.grp&&!mn?'<div class="bs"><button data-a="ungroup">Dégrouper</button></div>':''}`};
@@ -762,7 +766,7 @@ const move=(l,par,next)=>keep(()=>{const from=D.layers.filter(m=>m!==l);l.par=pa
 const nest=(l,t)=>{let g=t;if(!t.grp){g=blank(t.name+'_group',D.layers.indexOf(t),t.par);g.grp=true;g.px=g.py=0}keep(()=>{l.par=g.id;if(g!==t)t.par=g.id});OPEN.add(g.id);return g};
 const act={
 new(){const g=fresh1('Group '+D.n);g.grp=true;g.px=g.py=0;pickLayer(g.id)},
-inst(l){if(l.grp){const ids=new Map(),cp=(m,par)=>{const c=mk({name:m.name+' copie',par,grp:m.grp,op:m.op,vis:m.vis,matte:m.matte,inv:m.inv,src:m.grp?null:m.id});ids.set(m.id,c.id);D.layers.push(c);if(m.grp)c.px=c.py=0;kids(m).forEach(q=>cp(q,c.id));return c};
+inst(l){if(l.grp){const ids=new Map(),cp=(m,par)=>{const c=mk({name:m.name+' copie',par,grp:m.grp,op:m.op,vis:m.vis,matte:m.matte,inv:m.inv,bs:m.bs,src:m.grp?null:m.id});ids.set(m.id,c.id);D.layers.push(c);if(m.grp)c.px=c.py=0;kids(m).forEach(q=>cp(q,c.id));return c};
 const c=cp(l,l.par);D.layers.splice(D.layers.indexOf(c),1);D.layers.splice(D.layers.indexOf(l)+1,0,c);D.layers=tree(D.layers);for(const i of ids.values()){const m=by(i);if(ids.has(m.matte))m.matte=ids.get(m.matte);if(!m.grp)pivot(m)}c.x=14;c.y=18;return pickLayer(c.id)}
 const c=blank(l.name+' copie',D.layers.indexOf(l)+1,l.par);c.src=l.id;c.x=14;c.y=18;pivot(c);pickLayer(c.id)},
 dup(l,ls=[l]){const all=D.layers.filter(m=>ls.some(q=>holds(q,m))),ids=new Map(all.map(m=>[m.id,uid()])),to=i=>ids.get(i)||i,tops=[];
@@ -772,7 +776,7 @@ group(){const ls=picked();if(!ls.length)return;const g=blank('Group '+D.n,D.laye
 det(l){free(l)},sync(l){for(const o of Object.values(l.ov))o.d={}},
 up(l){const z=sibs(l),i=z.indexOf(l);if(i>0)move(l,l.par,z[i-1])},
 dn(l){const z=sibs(l),i=z.indexOf(l);if(i<z.length-1)move(l,l.par,z[i+2]||null)},
-ungroup(l){const z=kids(l);keep(()=>{for(const m of z){m.par=l.par;m.op*=l.op;if(!m.matte&&l.matte){m.matte=l.matte;m.inv=l.inv}}const at=D.layers.indexOf(l);D.layers=D.layers.filter(m=>m!==l&&!z.includes(m));D.layers.splice(at,0,...z)});D.layers.forEach(m=>{if(m.matte===l.id)m.matte=null});pickLayer(z[0]?.id||null)},
+ungroup(l){const z=kids(l);keep(()=>{for(const m of z){m.par=l.par;m.op*=l.op;if(!m.matte&&l.matte){m.matte=l.matte;m.inv=l.inv;m.bs=l.bs}}const at=D.layers.indexOf(l);D.layers=D.layers.filter(m=>m!==l&&!z.includes(m));D.layers.splice(at,0,...z)});D.layers.forEach(m=>{if(m.matte===l.id)m.matte=null});pickLayer(z[0]?.id||null)},
 del(l){const z=sibs(l),i=z.indexOf(l),gone=new Set(D.layers.filter(m=>holds(l,m)).map(m=>m.id));live=(z[i+1]||z[i-1]||by(l.par))?.id;D.layers.filter(m=>gone.has(m.src)&&!gone.has(m.id)).forEach(free);D.layers=D.layers.filter(m=>!gone.has(m.id));D.layers.forEach(m=>{if(gone.has(m.matte))m.matte=null});pickLayer(null);if(!by('arm'))wig=false},
 newS(l){const s=vis(l)[0];if(!s)return;const n={id:uid(),name:'Style '+(D.styles.length+1),...only(s)};D.styles.push(n);look({style:n.id})},
 bake(){look({bake:true})},unlink(){look({style:null})},
@@ -801,7 +805,7 @@ if(e.shiftKey){range(id,e.metaKey||e.ctrlKey);ui();draw();return}if(e.metaKey||e
 side.oninput=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;
 if(i==='soft')look({soft:+v});else if(i==='sw')look({sw:+v,...(vis(l)[0]?.strokeOn?{}:{strokeOn:true})});else if(i==='fill')look({fill:v,fillOn:true});else if(i==='stroke')look({stroke:v,strokeOn:true});else if(i==='op')picked().forEach(l=>l.op=v/100);else if(i==='ox')l.x=+v;else if(i==='oy')l.y=+v;else return;
 if(e.target.type==='range')e.target.nextElementSibling.textContent=v+(i==='op'?'%':'');draw()};
-side.onchange=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;if(i==='nm'){l.name=v.trim()||l.name}if(i==='closed')for(const o of picked())for(const s of o.shapes)if(e.target.checked?s.pts.length>2:true)s.open=!e.target.checked;if(i==='fillOn'||i==='strokeOn')look({[i]:e.target.checked});if(i==='snm'){const t=D.styles.find(t=>t.id===linkOf(l,vis(l)[0]));if(t)t.name=v.trim()||t.name}if(i==='matte')for(const l of picked())if(!v||canMask(l,by(v)))l.matte=v||null;if(i==='inv')picked().forEach(l=>l.inv=e.target.checked);
+side.onchange=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;if(i==='nm'){l.name=v.trim()||l.name}if(i==='closed')for(const o of picked())for(const s of o.shapes)if(e.target.checked?s.pts.length>2:true)s.open=!e.target.checked;if(i==='fillOn'||i==='strokeOn')look({[i]:e.target.checked});if(i==='snm'){const t=D.styles.find(t=>t.id===linkOf(l,vis(l)[0]));if(t)t.name=v.trim()||t.name}if(i==='matte')for(const l of picked())if(!v||canMask(l,by(v)))l.matte=v||null;if(i==='inv')picked().forEach(l=>l.inv=e.target.checked);if(i==='bs')picked().forEach(l=>l.bs=e.target.checked);
 if(i==='sty')look({style:v||null});setTimeout(()=>{commit();draw()})};
 // drag rows: on the edge of a row to change the order, on its middle to go inside. With a finger, hold first so the list can still scroll
 let dg=null,ate=false;const box1=$('layers'),marks=()=>$('tree').querySelectorAll('.dB,.dA,.dI').forEach(e=>e.classList.remove('dB','dA','dI'));
