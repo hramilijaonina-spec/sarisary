@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#353538">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.34, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.35, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -92,26 +92,26 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.34</small></h1>
+<h1>Kisarisary <small>V0.2.35</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
-<button class="ic" id="undo" aria-label="Annuler" title="Annuler"><svg width="20" height="20"><path d="M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H8"/></svg></button>
-<button class="ic" id="redo" aria-label="Rétablir" title="Rétablir"><svg width="20" height="20"><path d="m13 3 4 4-4 4M17 7H8a5 5 0 0 0 0 10h4"/></svg></button>
+<button class="ic" id="undo" aria-label="Undo" title="Undo"><svg width="20" height="20"><path d="M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H8"/></svg></button>
+<button class="ic" id="redo" aria-label="Redo" title="Redo"><svg width="20" height="20"><path d="m13 3 4 4-4 4M17 7H8a5 5 0 0 0 0 10h4"/></svg></button>
 <input type="file" id="file" accept=".json,application/json" hidden>
 </header>
-<div id="opt" aria-label="Options de l'outil"></div>
+<div id="opt" aria-label="Tool options"></div>
 <main>
-<nav id="tools" aria-label="Outils"></nav>
-<section id="stage"><canvas id="cv" aria-label="Scène"></canvas><div id="hint" role="status" hidden></div></section>
+<nav id="tools" aria-label="Tools"></nav>
+<section id="stage"><canvas id="cv" aria-label="Stage"></canvas><div id="hint" role="status" hidden></div></section>
 <section id="side"><div id="tabs" role="tablist"><button role="tab" id="tabS" aria-selected="false">Properties</button><button role="tab" id="tabL" aria-selected="true">Layers</button></div>
 <h2>Properties</h2><div class="win" id="style"><div id="props"></div></div><h2>Layers</h2><div class="bs" id="bar"></div><div class="win" id="layers"><ul id="tree"></ul></div></section>
 </main>
 <svg id="wire"></svg>
-<div id="pal" role="dialog" aria-label="Couleur" hidden><div id="sv"><i></i></div><input type="range" id="hue" min="0" max="360" aria-label="Teinte"><div><b></b><input type="text" id="hex" aria-label="Valeur hexa" maxlength="24" spellcheck="false" autocomplete="off" autocapitalize="off"></div></div>
+<div id="pal" role="dialog" aria-label="Color" hidden><div id="sv"><i></i></div><input type="range" id="hue" min="0" max="360" aria-label="Hue"><div><b></b><input type="text" id="hex" aria-label="Hex value" maxlength="24" spellcheck="false" autocomplete="off" autocapitalize="off"></div></div>
 <div id="menu" role="menu" aria-label="File" hidden></div>
 <dialog id="dlg"><form method="dialog"></form></dialog>
-<div id="pop" role="dialog" aria-label="Options du Freehand" hidden></div>
+<div id="pop" role="dialog" aria-label="Freehand options" hidden></div>
 <div id="ghost" hidden></div>
 <svg id="loupe" width="96" height="96" viewBox="-48 -48 96 96" aria-hidden="true" hidden><circle r="25" stroke="#111" stroke-width="13"/><circle r="25" stroke="#fff" stroke-width="11"/><path id="lpT" d="M-25 0A25 25 0 0 1 25 0" stroke-width="9"/><path id="lpB" d="M-25 0A25 25 0 0 0 25 0" stroke-width="9"/><path d="M-9 0H-3M3 0H9M0-9V-3M0 3V9" stroke="#111" stroke-width="3.4"/><path d="M-9 0H-3M3 0H9M0-9V-3M0 3V9" stroke="#fff" stroke-width="1.5"/><g transform="translate(21 -45)"><path d="m13 7 4 4M15 9l-9 9-3 3 1-5 9-9M14 6c2-4 6-4 6-1s-1 3-2 5Z" stroke="#111" stroke-width="5"/><path d="m13 7 4 4M15 9l-9 9-3 3 1-5 9-9M14 6c2-4 6-4 6-1s-1 3-2 5Z" stroke="#fff"/></g></svg>
 <div id="tip" role="tooltip" hidden></div>
@@ -168,7 +168,7 @@ const all=tree(uniq(split(layers),()=>n++));return{n,size:{w:px(d.size?.w,1920),
 const split=ls=>{const m=new Map(ls.map(l=>[l.id,l])),root=l=>l.src?root(m.get(l.src)):l,o=[];
 for(const l of ls){o.push(l);const r=root(l);if(l.grp||r.shapes.length===1)continue;const src=l.src,own=l.shapes;l.shapes=[];l.src=null;l.was=[own,src]}
 for(const l of o.slice()){if(!l.was)continue;const all=(function g(l){return l.was[1]?g(m.get(l.was[1])):l.was[0]})(l);
-for(const s of all)o.push({id:l.id+'~'+s.id,name:s.name+(l.was[1]?' copie':''),x:0,y:0,r:0,sx:1,sy:1,k:0,grp:false,par:l.id,px:null,py:null,op:1,vis:true,matte:null,inv:false,src:l.was[1]?l.was[1]+'~'+s.id:null,look:l.was[1]?l.ov[s.id]?.look||l.look:null,ov:l.was[1]&&l.ov[s.id]?{[s.id]:{look:null,d:l.ov[s.id].d}}:{},shapes:l.was[1]?[]:[s]})}
+for(const s of all)o.push({id:l.id+'~'+s.id,name:s.name+(l.was[1]?' copy':''),x:0,y:0,r:0,sx:1,sy:1,k:0,grp:false,par:l.id,px:null,py:null,op:1,vis:true,matte:null,inv:false,src:l.was[1]?l.was[1]+'~'+s.id:null,look:l.was[1]?l.ov[s.id]?.look||l.look:null,ov:l.was[1]&&l.ov[s.id]?{[s.id]:{look:null,d:l.ov[s.id].d}}:{},shapes:l.was[1]?[]:[s]})}
 for(const l of o)if(l.was){delete l.was;l.grp=true;l.look=null;l.ov={};l.px??=0;l.py??=0}
 return o};
 // every point has its own number in the whole project. Copies keep their retouches when a number changes
@@ -176,7 +176,7 @@ const uniq=(ls,next)=>{const m=new Map(ls.map(l=>[l.id,l])),root=l=>l.src&&m.get
 if(ch.size)for(const l of ls)if(l.src){const c=ch.get(root(l));if(c)for(const o of Object.values(l.ov))o.d=Object.fromEntries(Object.entries(o.d).map(([i,v])=>[c[i]??i,v]))}return ls};
 // layers stay in one list, a group followed by what it holds: the list order is the drawing order
 const tree=ls=>{const o=[],go=p=>{for(const l of ls)if(l.par===p){o.push(l);if(l.grp)go(l.id)}};go(null);return o};
-let D,sel='arm',live='arm',ss=null,tool='trans',wig=false,pick=false,U=[],R=[],last,P=new Set(),pen=null,drag=null,pinch=null,press=.5,edge=null,cur={stroke:'#2b1a16',sw:8,fh:{close:true,sim:false,ts:30,te:30,min:0,px:2,peak:true,pen:true},fill:'#4a63c9',kind:'oval',tol:5,mode:'new',mag:70,relax:false,magS:false},soft1=false,snapAt=null,touch=false,hov=null,how='new',mod=null;
+let D,sel='arm',live='arm',ss=null,tool='trans',wig=false,pick=false,U=[],R=[],last,P=new Set(),pen=null,drag=null,pinch=null,press=.5,edge=null,cur={stroke:'#2b1a16',sw:8,fh:{close:true,sim:false,ts:30,te:30,min:0,px:2,peak:true,pen:true},fill:'#4a63c9',kind:'oval',shF:true,shS:false,tol:5,mode:'new',mag:70,relax:false,magS:false},soft1=false,snapAt=null,touch=false,hov=null,how='new',mod=null;
 const by=id=>D.layers.find(l=>l.id===id),res=o=>{const s=o.style&&D.styles.find(s=>s.id===o.style);return s?{...only(s),style:s.id}:{...only(o),style:null}};
 // an instance owns no points: it reads the original and adds its own differences on top
 const kids=l=>D.layers.filter(m=>m.par===l.id),sibs=l=>D.layers.filter(m=>m.par===l.par),up2=l=>{const o=[];while(l&&l.par){l=by(l.par);if(l)o.push(l)}return o},holds=(g,l)=>g===l||up2(l).includes(g);
@@ -207,7 +207,12 @@ for(let i=0;i<(open?n-1:n);i++){const q=p[i],r=p[(i+1)%n],s=tan(i),e=tan((i+1)%n
 const autoDir=(p,i,open)=>{const n=p.length,u=p[open?Math.max(0,i-1):(i+n-1)%n],v=p[open?Math.min(n-1,i+1):(i+1)%n];return Math.atan2(v[1]-u[1],v[0]-u[0])},dirOf=(p,i,open)=>autoDir(p,i,open)+(p[i][7]||0);
 const setDir=(p,i,open,a)=>{let d=(a-autoDir(p,i,open))%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;p[i][7]=Math.abs(d)<1e-6?0:d};
 // points carried through a matrix, tangents included
-const carry=(p,m,open)=>{const z=p.map(q=>[...ap(m,q[0],q[1]),...q.slice(2)]);p.forEach((q,i)=>{if(q[7]||broken(q)){const f=a=>{const x=Math.cos(a),y=Math.sin(a);return Math.atan2(m[1]*x+m[3]*y,m[0]*x+m[2]*y)},a=dirOf(p,i,open),b=f(a);setDir(z,i,open,b);if(broken(q))z[i][8]=f(a+q[8])-b}});return z};
+// points stretched more one way than the other: turn and resize their tangents so that the curve itself is stretched
+const stretch=(p,z,open,f,on=()=>true)=>{const G=segs(p,open),n=p.length,v=a=>{const x=Math.cos(a),y=Math.sin(a);return Math.atan2(f[1]*x+f[3]*y,f[0]*x+f[2]*y)},
+len=(i,j,x,y)=>on(p[j])?Math.hypot(f[0]*x+f[2]*y,f[1]*x+f[3]*y)/(.35*Math.hypot(z[j][0]-z[i][0],z[j][1]-z[i][1])||1):null;
+z.forEach((q,i)=>{if(q[2]||!on(p[i]))return;const a=dirOf(p,i,open),b=v(a),g=G[i],e=G[open?i-1:(i+n-1)%n],o=g?len(i,(i+1)%n,g[2]-g[0],g[3]-g[1]):null,t=e?len(i,(i+n-1)%n,e[6]-e[4],e[7]-e[5]):null,c=[o,t].filter(x=>x!==null);setDir(z,i,open,b);
+if(broken(q)){q[8]=v(a+p[i][8])-b;if(o!==null)q[3]=Math.max(.05,o);if(t!==null)q[9]=Math.max(.05,t)}else if(c.length)q[3]=Math.max(.05,c.reduce((x,y)=>x+y)/c.length)});return z};
+const carry=(p,m,open)=>{const z=p.map(q=>[...ap(m,q[0],q[1]),...q.slice(2)]),w=m[0]*m[0]+m[1]*m[1]+m[2]*m[2]+m[3]*m[3];if(Math.abs(m[0]*m[0]+m[1]*m[1]-m[2]*m[2]-m[3]*m[3])>1e-6*w||Math.abs(m[0]*m[2]+m[1]*m[3])>1e-6*w)return stretch(p,z,open,m);p.forEach((q,i)=>{if(q[7]||broken(q)){const f=a=>{const x=Math.cos(a),y=Math.sin(a);return Math.atan2(m[1]*x+m[3]*y,m[0]*x+m[2]*y)},a=dirOf(p,i,open),b=f(a);setDir(z,i,open,b);if(broken(q))z[i][8]=f(a+q[8])-b}});return z};
 // some points go away: the hand-set tangents of the others stay as they were
 const without=(p,open,f)=>{const a=p.map((q,i)=>q[7]||broken(q)?dirOf(p,i,open):null),z=p.filter(q=>!f(q));z.forEach((q,i)=>{const d=a[p.indexOf(q)];if(d!==null)setDir(z,i,open,d)});return z};
 const bez=(g,t)=>{const u=1-t,f=o=>u*u*u*g[o]+3*u*u*t*g[2+o]+3*u*t*t*g[4+o]+t*t*t*g[6+o];return[f(0),f(1)]};
@@ -322,7 +327,7 @@ const dot=(q,m,on,hv)=>{const[x,y]=ap(m,q[0],q[1]),r=((touch?on?7:5:on?5:4)+(hv?
 const red=(x,y)=>{cx.beginPath();cx.arc(x,y,5.5*dpr,0,7);cx.fillStyle='#ff2d2d';cx.fill();cx.lineWidth=1.6*dpr;cx.strokeStyle='#fff';cx.stroke()};
 if(pen){line(trace(pen,VM(),true));pen.forEach((q,i)=>dot(q,VM(),!i));if(mouse&&!drag&&pen.length>2){const x=pen[0][0]*k+ox,y=pen[0][1]*k+oy;if(Math.hypot(x-mouse[0],y-mouse[1])<22*dpr)red(x,y)}return}
 if(drag?.free){cx.beginPath();drag.free.forEach(q=>cx.lineTo(q[0]*k+ox,q[1]*k+oy));cx.lineJoin=cx.lineCap='round';if(cur.fh.close){cx.strokeStyle=BL;cx.lineWidth=2*dpr}else{cx.strokeStyle=cur.stroke;cx.lineWidth=Math.max(dpr,cur.sw*k)}cx.stroke();cx.lineCap='butt';return}
-if(drag?.prev){const p=trace(drag.prev,VM());cx.fillStyle=cur.fill;cx.fill(p);return line(p)}
+if(drag?.prev){ink(cx,{...LOOK,pts:drag.prev,fill:cur.fill,fillOn:cur.shF,stroke:cur.stroke,strokeOn:cur.shS,sw:cur.sw},VM());return line(trace(drag.prev,VM()))}
 const box=()=>{if(drag?.mq){const q=drag.mq;cx.fillStyle=BL+'33';cx.strokeStyle=BL;cx.lineWidth=dpr;cx.fillRect(drag.x,drag.y,q[0]-drag.x,q[1]-drag.y);cx.strokeRect(drag.x,drag.y,q[0]-drag.x,q[1]-drag.y)}};
 const l=by(sel);if(!l)return box();const m=SM(l),z=vis(l);z.forEach(s=>line(trace(s.pts,m,s.open)));if(l.grp)for(const c of leaves(l))for(const s of shapesOf(c))line(trace(s.pts,SM(c),s.open));
 if(many())for(const q of picked())if(q!==l)for(const c of leaves(q))for(const s of shapesOf(c))line(trace(s.pts,SM(c),s.open));
@@ -405,7 +410,7 @@ const freehand=raw=>{const h=cur.fh,pen=h.pen&&raw.some(q=>q[2]!==raw[0][2]),sim
 if(pen)min=Math.min(40,Math.ceil(L*k/dpr/50));if(sim)min=Math.max(min,4,...[h.ts,h.te].map(v=>v?Math.min(10,Math.ceil(100/v)):0));
 const p=gesture(raw,h.close,min);if(!p)return;p.forEach(q=>{q[5]=pen?Math.max(.05,q[8]*2):1;q.length=8});if(h.close)return create(p,'Freehand',{stroke:cur.stroke,sw:cur.sw,strokeOn:pen});
 if(sim)taper(p);create(p,'Line',{fillOn:false,strokeOn:true,stroke:cur.stroke,sw:cur.sw},true)};
-const shapePts=(x0,y0,x1,y1)=>{const x=(x0+x1)/2,y=(y0+y1)/2;return cur.kind==='rect'?[[x0,y0,1,1],[x1,y0,1,1],[x1,y1,1,1],[x0,y1,1,1]]:[[x,y0,0,1.116],[x1,y,0,1.116],[x,y1,0,1.116],[x0,y,0,1.116]]};
+const shapePts=(x0,y0,x1,y1)=>{const x=(x0+x1)/2,y=(y0+y1)/2;return cur.kind==='rect'?[[x0,y0,1,1],[x1,y0,1,1],[x1,y1,1,1],[x0,y1,1,1]]:(()=>{const a=Math.abs(x1-x0)/2,b=Math.abs(y1-y0)/2,d=.35*Math.hypot(a,b)||1,h=Math.max(.05,.5523*a/d),v=Math.max(.05,.5523*b/d);return[[x,y0,0,h],[x1,y,0,v],[x,y1,0,h],[x0,y,0,v]]})()};
 const grab=(l,x,y,items)=>({x,y,l,items,m:M(l),w:inv(SM(l))});
 const handle=(l,x,y,o,max=(touch?22:11)*dpr)=>{let h=null;if(o)for(const q of o.h){const e=Math.hypot(q.x-x,q.y-y);if(e<max){max=e;h=q}}return h&&{h,d:max}};
 const worlds=()=>{const on=picked(),z=D.layers.filter(l=>on.some(p=>holds(p,l))),lv=l=>l.src?1+lv(by(l.src)):0;return[...z.filter(l=>l.grp),...z.filter(l=>!l.grp).sort((a,b)=>lv(a)-lv(b))].map(l=>[l,M(l)])};
@@ -437,7 +442,7 @@ if(ok)o.add(aim(l).id)}return[...o]};
 const pickBox=(g,ids)=>{const on=picked().map(l=>l.id);if(g.how==='new')pickMany(ids,ids[0]);else if(g.how==='sub'){const z=on.filter(i=>!ids.includes(i));pickMany(z,z.includes(sel)?sel:z[0])}else if(ids.length)pickMany([...on,...ids],ids.find(i=>!on.includes(i))||sel)};
 // Shift or Alt + click on an object: in or out of the selection
 const clickMore=(g,t)=>{if(!t)return;const s=by(sel),l=tool==='sel'&&s&&!s.grp?t.l:aim(t.l),on=isOn(l.id);if(on&&!many()&&!g.obj)return;if(g.how==='sub'?on:true)toggle1(l.id)};
-const locked=l=>{if(!l.src)return false;say('La copie suit l\'original : change le nombre de points sur '+by(l.src).name);return true};
+const locked=l=>{if(!l.src)return false;say('An instance follows its original: change the number of points on '+by(l.src).name);return true};
 // new selection, or add to it (Shift) or take away from it (Alt)
 const choose=i=>{if(how==='sub')P.delete(i);else if(how==='add')P.add(i);else P=new Set([i])};
 // magnet: strength is set by the distance to the click, full at the centre and fading to nothing at the edge
@@ -481,24 +486,24 @@ for(let i=1;i<w.length-1;i++){const d=T*i/(w.length-1),j=L.findIndex(v=>v>=d),t=
 z.forEach((_,i)=>setDir(z,i,s.open,dir[i]));
 const some=line.filter((_,i)=>!(i%Math.ceil(line.length/60)));if(w.length<40)tune(w.map(i=>z[i]),()=>{const g=segs(z,s.open),q=w.slice(0,-1).flatMap(i=>poly(g[i],8));return some.reduce((e,a)=>e+toPoly(a,q),0)})}}
 z.forEach((p,i)=>{if(P.has(p[4]))setPt(l,s.id,p[4],{0:p[0],1:p[1],3:p[3],7:p[7],9:p[9]??-1});else if(Math.abs((p[7]||0)-(s.pts[i][7]||0))>1e-6)setPt(l,s.id,p[4],{7:p[7]})})}
-if(!ok)say('Sélectionne au moins 3 points qui se suivent');return ok};
+if(!ok)say('Select at least 3 points in a row');return ok};
 const simplify=l=>{if(locked(l))return false;const z0=l.shapes.reduce((n,s)=>n+s.pts.length,0);
 for(let tol=1.5;tol<200&&l.shapes.reduce((n,s)=>n+s.pts.length,0)===z0;tol*=1.8)for(const s of l.shapes){const low=s.open?2:3,n0=s.pts.length;let z=copyPts(s),cov=segs(z,s.open).map(g=>poly(g,8));const memo=new Map();
 const wrap=(i,n)=>s.open?i:(i+n)%n,tryIt=(i,fast)=>{const n=z.length;if((s.open&&(!i||i===n-1))||!P.has(z[i][4]))return null;const m=z.filter((_,j)=>j!==i).map(p=>p.slice()),k=n-1,a=s.open?i-1:(i-1+n)%n,merged=[...cov[a],...cov[i]],c=cov.filter((_,j)=>j!==i),ai=a>i?a-1:a;c[ai]=merged;const af=wrap(ai+1,k);for(const u of[ai,af])setDir(m,u,s.open,dirOf(z,u>=i?u+1:u,s.open));
 const ks=[ai-1,ai,ai+1].map(q=>wrap(q,k)).filter(q=>q>=0&&q<c.length),err=()=>{const g=segs(m,s.open);let e=0;for(const q of new Set(ks)){const w=poly(g[q],8);for(const v of c[q])e=Math.max(e,toPoly(v,w))}return e};return{e:Math.sqrt(tune([m[ai],m[wrap(ai+1,k)]],err,fast)),m,c}};
 while(z.length>low){let best=null;z.forEach((p,i)=>{let t=memo.get(p[4]);if(t===undefined){t=tryIt(i,true);memo.set(p[4],t&&t.e)}else if(t!==null)t={e:t};if(t&&(!best||t.e<best.e))best={e:t.e,i}});if(!best||best.e>tol)break;const i=best.i,n=z.length,t=tryIt(i);for(const d of[-3,-2,-1,0,1,2,3]){const q=z[(i+d+n*3)%n];if(q)memo.delete(q[4])}z=t.m;cov=t.c}
 if(z.length<n0)s.pts=z}
-const left=l.shapes.reduce((n,s)=>n+s.pts.length,0);P=new Set(l.shapes.flatMap(s=>s.pts).map(p=>p[4]).filter(i=>P.has(i)));say(left<z0?(z0-left)+' point'+(z0-left>1?'s':'')+' enlevé'+(z0-left>1?'s':'')+', reste '+left:'Plus rien à simplifier');return left<z0};
-const subdivide=l=>{if(locked(l))return false;let n=0;for(const s of l.shapes){for(let i=segs(s.pts,s.open).length-1;i>=0;i--){const a=s.pts[i],b=s.pts[(i+1)%s.pts.length];if(!P.has(a[4])||!P.has(b[4]))continue;const id=D.n++;addOn(s.pts,i,bez(segs(s.pts,s.open)[i],.5),id,s.open);P.add(id);n++}}if(!n)say('Sélectionne au moins 2 points qui se suivent');return n>0};
+const left=l.shapes.reduce((n,s)=>n+s.pts.length,0);P=new Set(l.shapes.flatMap(s=>s.pts).map(p=>p[4]).filter(i=>P.has(i)));say(left<z0?(z0-left)+' point'+(z0-left>1?'s':'')+' removed, '+left+' left':'Nothing left to simplify');return left<z0};
+const subdivide=l=>{if(locked(l))return false;let n=0;for(const s of l.shapes){for(let i=segs(s.pts,s.open).length-1;i>=0;i--){const a=s.pts[i],b=s.pts[(i+1)%s.pts.length];if(!P.has(a[4])||!P.has(b[4]))continue;const id=D.n++;addOn(s.pts,i,bez(segs(s.pts,s.open)[i],.5),id,s.open);P.add(id);n++}}if(!n)say('Select at least 2 points in a row');return n>0};
 const nearAny=(x,y)=>{let f=null,d=(touch?22:11)*dpr;for(const o of magOn()){const m=SM(o);for(const s of shapesOf(o))for(const p of s.pts){const q=ap(m,p[0],p[1]),e=Math.hypot(q[0]-x,q[1]-y);if(e<d){d=e;f={o,s,p}}}}return f};
 const inP=()=>magOn().flatMap(o=>shapesOf(o).flatMap(s=>s.pts.filter(p=>P.has(p[4])).map(p=>({o,s,p}))));
-const noStroke=s=>{if(s.strokeOn&&s.sw>0)return false;say('Pas de stroke sur '+s.name+' : active-le dans Properties');return true};
+const noStroke=s=>{if(s.strokeOn&&s.sw>0)return false;say('No stroke on '+s.name+': turn it on in Properties');return true};
 const T={
 width(l,x,y){const f=l&&nearAny(x,y);if(!f){if(P.size)P.clear();else tap(x,y);return}if(how==='sub'){P.delete(f.p[4]);return}if(!P.has(f.p[4]))choose(f.p[4]);if(noStroke(f.s))return;
 drag={x,y,wid:inP().filter(i=>i.s.strokeOn&&i.s.sw>0).map(({o,s,p})=>[o,s.id,p[4],p[5]??1,1/(s.sw*mag(M(o)))])}},
 hide(l,x,y){const f=l&&onLine(x,y);if(!f)return tap(x,y);if(noStroke(f.s))return;const p=f.s.pts[f.j],v=p[6]?0:1;setPt(f.o,f.s.id,p[4],{6:v});drag={x,y,edge:v}},
 mag(l,x,y){if(mod==='sub'){drag={x,y,rad:cur.mag};return}if(!l){const h=hit(x,y);if(!h)return;pickLayer(h.l.id);ui(true)}
-if(cur.magS&&!P.size&&mod!=='add')say('Aucun point sélectionné : prends-en avec Select Points, ou décoche l\'option');
+if(cur.magS&&!P.size&&mod!=='add')say('No point selected: pick some with Select Points, or uncheck the option');
 if(mod==='add'||cur.relax){drag={x,y,at:[x,y],relax:true,add:mod==='add'&&!!l,run:0};return}
 const c=[(x-ox)/k,(y-oy)/k],z=[];for(const o of magOn()){const m=M(o),i=inv(m);for(const s of shapesOf(o))for(const p of s.pts){const q=ap(m,p[0],p[1]),w=magOk(p)?pull(Math.hypot(q[0]-c[0],q[1]-c[1])):0;if(w>0)z.push([o,s.id,p[4],p[0],p[1],w,i])}}
 if(!cur.magS&&z.length)P=new Set(z.map(i=>i[2]));
@@ -515,7 +520,7 @@ if(l){const n=near(l,x,y,touch?14:9);if(n){P=new Set([n.p[4]]);drag=grab(l,x,y,[
 const f=onLine(x,y);if(f){if(locked(f.o))return;const id=D.n++;addOn(f.o.shapes.find(s=>s.id===f.s.id).pts,f.j,f.p,id,f.s.open);if(f.o===l)P=new Set([id]);const q=f.o.shapes[0].pts.find(q=>q[4]===id);drag=grab(f.o,x,y,[[f.s.id,id,q[0],q[1]]]);return}
 const q=[...w,0,1];pen=[q];drag={x,y,pen:q};opt()},
 curv(l,x,y){if(l){const n=near(l,x,y),t=onTan(l,x,y);if(t&&(!n||t.d<n.d)){drag={x,y,l,tan:t.t,split:mod==='sub'};return}if(n&&mod==='sub'){const p=n.p,pk=p[2]||p[3]<.05;P=new Set([p[4]]);setPt(l,n.s.id,p[4],pk?JOIN:{2:1});commit();return}if(n){if(!P.has(n.p[4]))P=new Set([n.p[4]]);drag={x,y,l,cv:vis(l).flatMap(s=>s.pts.filter(p=>P.has(p[4])).map(p=>[s.id,p[4],p[2]?0:p[3],broken(p)?p[9]:-1]))};return}}tap(x,y)},
-del(l,x,y){const n=l&&near(l,x,y);if(!n)return tap(x,y);if(locked(l))return;const s=l.shapes.find(s=>s.id===n.s.id);if(s.pts.length<(s.open?3:4))return say(s.open?'Une ligne garde au moins 2 points':'Une forme garde au moins 3 points');s.pts=without(s.pts,s.open,p=>p[4]===n.p[4]);P.clear();commit()},
+del(l,x,y){const n=l&&near(l,x,y);if(!n)return tap(x,y);if(locked(l))return;const s=l.shapes.find(s=>s.id===n.s.id);if(s.pts.length<(s.open?3:4))return say(s.open?'A line needs at least 2 points':'A shape needs at least 3 points');s.pts=without(s.pts,s.open,p=>p[4]===n.p[4]);P.clear();commit()},
 free(l,x,y){drag={x,y,free:[[(x-ox)/k,(y-oy)/k,press]]}},
 shape(l,x,y){const p=[(x-ox)/k,(y-oy)/k];drag={x,y,prev:shapePts(...p,...p)}},
 pickS(l,x,y){xf(l,x,y,true)},xform(l,x,y){xf(l,x,y,false)},
@@ -579,7 +584,8 @@ if(o.items){const c=Math.cos(t),s=Math.sin(t),i=inv(o.m);for(const[sid,pid,u,v]o
 else{l.r=g.a.r+t;l.x=g.a.x;l.y=g.a.y;const n=ap(own(l),ax,ay);l.x+=C[0]-n[0];l.y+=C[1]-n[1]}}
 else{const[px,py]=ap(g.w,x,y),[sx,sy]=ap(g.w,g.x,g.y);let fx=g.h.i===.5?1:ratio(px-ax,sx-ax),fy=g.h.j===.5?1:ratio(py-ay,sy-ay);if(g.h.i!==.5&&g.h.j!==.5)fx=fy=Math.hypot(px-ax,py-ay)/(Math.hypot(sx-ax,sy-ay)||1);
 const lim=f=>Math.abs(f)<.02?.02:f;fx=lim(fx);fy=lim(fy);
-if(o.items){for(const[sid,pid,u,v]of o.items)setPt(l,sid,pid,{0:ax+(u-ax)*fx,1:ay+(v-ay)*fy});if(g.pw){const w=mul(o.p,o.m),q=ap(inv(w),...g.pw);pvT={key:pvKey(),p:ap(w,ax+(q[0]-ax)*fx,ay+(q[1]-ay)*fy)}}}
+if(o.items){g.z0??=vis(l).map(s=>({id:s.id,open:s.open,pts:s.pts.map(q=>q.slice())}));const ids=new Set(o.items.map(i=>i[1]));
+for(const s of g.z0){const z=s.pts.map(q=>ids.has(q[4])?[ax+(q[0]-ax)*fx,ay+(q[1]-ay)*fy,...q.slice(2)]:q.slice());if(Math.abs(fx-fy)>1e-6)stretch(s.pts,z,s.open,[fx,0,0,fy,0,0],q=>ids.has(q[4]));for(const q of z)if(ids.has(q[4]))setPt(l,s.id,q[4],{0:q[0],1:q[1],3:q[3]??1,7:q[7]||0,...(broken(q)?{8:q[8],9:q[9]}:{})})}if(g.pw){const w=mul(o.p,o.m),q=ap(inv(w),...g.pw);pvT={key:pvKey(),p:ap(w,ax+(q[0]-ax)*fx,ay+(q[1]-ay)*fy)}}}
 else{const C=ap(o.m,ax,ay);l.sx=g.a.sx*fx;l.sy=g.a.sy*fy;l.x=g.a.x;l.y=g.a.y;const n=ap(own(l),ax,ay);l.x+=C[0]-n[0];l.y+=C[1]-n[1]}}}
 else if(g.items){const w=g.w,u=x-g.x,v=y-g.y,ex=w[0]*u+w[2]*v,ey=w[1]*u+w[3]*v;for(const[sid,pid,a,b]of g.items)setPt(l,sid,pid,{0:a+ex,1:b+ey});if(g.pw)pvT={key:pvKey(),p:[g.pw[0]+dx,g.pw[1]+dy]}}
 else if(g.mag){g.at=[x,y];for(const[o,sid,pid,u,v,w,i]of g.mag)setPt(o,sid,pid,{0:u+(i[0]*dx+i[2]*dy)*w,1:v+(i[1]*dx+i[3]*dy)*w})}
@@ -593,7 +599,7 @@ else if(g.tan){if(e.altKey)g.split=true;if(g.mv)turnTo(l,g.tan,x,y,g.split)}
 else if(g.cv)for(const[sid,pid,c,ci]of g.cv){const n=Math.max(0,Math.min(2.5,c+(x-g.x)/dpr/90));setPt(l,sid,pid,{2:n<.05?1:0,3:n<.05?1:n,...(ci>=0?{9:Math.max(.05,Math.min(2.5,ci+n-c))}:{})})}
 else if(g.mq)g.mq=[x,y];
 else if(g.free){const f=g.free,c=e.getCoalescedEvents?.()||[];for(const v of c.length?c:[e]){const[a,b]=xy(v),z=f[f.length-1],w=[(a-ox)/k,(b-oy)/k,e.pointerType==='pen'?v.pressure:.5];if(Math.hypot(w[0]-z[0],w[1]-z[1])*k>=cur.fh.px*dpr)f.push(w)}}
-else if(g.prev)g.prev=shapePts((g.x-ox)/k,(g.y-oy)/k,(x-ox)/k,(y-oy)/k);
+else if(g.prev){let u=x-g.x,v=y-g.y;if(e.shiftKey){const m=Math.max(Math.abs(u),Math.abs(v));u=u<0?-m:m;v=v<0?-m:m}g.prev=shapePts((g.x-ox)/k,(g.y-oy)/k,(g.x+u-ox)/k,(g.y+v-oy)/k)}
 else if(g.v){V={z:V.z,x:g.v.x-dx,y:g.v.y-dy};return view()}
 else if(g.z){const f=Math.exp((x-g.x)/dpr/120);zoom(f/g.z,g.x,g.y);g.z=f;return}
 draw()};
@@ -606,7 +612,7 @@ else if(l){const had=P.size;let got=false;if(g.how==='new')P.clear();const m=SM(
 // no point of this object in the box: it was meant for the objects around
 if(!got&&!had&&!ss&&g.how!=='sub'){const z=inBoxAll(...b);if(z.some(i=>i!==l.id))pickBox(g,z)}}}
 if(g.free)freehand(g.free);
-if(g.prev&&Math.hypot(x-g.x,y-g.y)>10*dpr)create(g.prev,cur.kind==='rect'?'Rectangle':'Oval');
+if(g.prev&&Math.hypot(x-g.x,y-g.y)>10*dpr)create(g.prev,cur.kind==='rect'?'Rectangle':'Circle',{fillOn:cur.shF,strokeOn:cur.shS,sw:cur.sw});
 commit();draw()};
 cv.onpointerup=e=>{if(drag?.hand){ptr.delete(e.pointerId);drag=null;cv.style.cursor=space?'grab':'';return hover(e)}if(pc){if(pc.drag){pc.drag=false;pc.took=true;palClose();hover(e)}return}up(e);if(e.pointerType!=='touch')hover(e)};cv.onpointercancel=e=>{if(drag?.hand){ptr.delete(e.pointerId);drag=null;return}if(pc){pc.drag=false;loupeOff();return}up(e)};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),...xy(e))},{passive:false});
@@ -614,55 +620,55 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ct
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),I=d=>`<svg width="24" height="24" aria-hidden="true">${d}</svg>`;
 const ds='<rect x="3" y="15" width="5" height="5"/><rect x="16" y="4" width="5" height="5"/>';
 const TL=[['Draw',[
-['sel','Select Points','V','Touche ou encadre les points, ou plusieurs objets',I('<path d="M5 3v15l4-4 3 7 3-1-3-7h6Z"/>')],
-['trans','Transform Points','T','Touche un objet ou un groupe, ou encadre-en plusieurs',I('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>')],
-['add','Add Point','A','Sur le contour : ajoute un point. Ailleurs : trace une nouvelle forme',I('<path d="M3 19C5 9 11 6 15 6M19 13v8M15 17h8"/><circle cx="17" cy="5" r="2.5"/>')],
-['curv','Curvature','C','Tire une poignée orange. Option + tirer : casser la tangente. Option + clic sur un point : Smooth ou Peak',I('<path d="M3 19C6 4 18 4 21 19"/><circle cx="12" cy="7.5" r="2.5"/>')],
-['del','Delete Point','D','Touche un point pour le supprimer',I('<path d="M3 19C5 9 11 6 15 6M16 14l6 6M22 14l-6 6"/><circle cx="17" cy="5" r="2.5"/>')],
-['mag','Magnet','X','Tire les points du cercle. Shift : les détendre',I('<path d="M5 4v8a7 7 0 0 0 14 0V4h-4.500v8a2.500 2.500 0 0 1-5 0V4ZM5 8h4.500M14.500 8H19"/>')],
-['free','Freehand','F','Dessine la forme d\'un seul geste',I('<path d="M3 20c3-7 6 2 8-4s-5-6-1-10 8 2 11-3"/>')],
-['shape','Draw Shape','S','Glisse sur la scène',I('<rect x="3" y="3" width="12" height="12"/><circle cx="15" cy="15" r="6"/>')]]],
+['sel','Select Points','V','Click or box-select points, or several objects',I('<path d="M5 3v15l4-4 3 7 3-1-3-7h6Z"/>')],
+['trans','Transform Points','T','Click an object or a group, or box-select several',I('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>')],
+['add','Add Point','A','On the outline: add a point. Elsewhere: draw a new shape',I('<path d="M3 19C5 9 11 6 15 6M19 13v8M15 17h8"/><circle cx="17" cy="5" r="2.5"/>')],
+['curv','Curvature','C','Drag an orange handle. Option + drag: break the tangent. Option + click a point: Smooth or Peak',I('<path d="M3 19C6 4 18 4 21 19"/><circle cx="12" cy="7.5" r="2.5"/>')],
+['del','Delete Point','D','Click a point to delete it',I('<path d="M3 19C5 9 11 6 15 6M16 14l6 6M22 14l-6 6"/><circle cx="17" cy="5" r="2.5"/>')],
+['mag','Magnet','X','Drag the points inside the circle. Shift: relax them',I('<path d="M5 4v8a7 7 0 0 0 14 0V4h-4.500v8a2.500 2.500 0 0 1-5 0V4ZM5 8h4.500M14.500 8H19"/>')],
+['free','Freehand','F','Draw the shape in one stroke',I('<path d="M3 20c3-7 6 2 8-4s-5-6-1-10 8 2 11-3"/>')],
+['shape','Draw Shape','S','Drag on the stage. Shift: perfect circle or square',I('<rect x="3" y="3" width="12" height="12"/><circle cx="15" cy="15" r="6"/>')]]],
 ['Fill',[
-['pickS','Select Shape','Q','Touche une forme, puis déplace, étire ou tourne-la',I('<path d="M4 4h12v7M4 4v12h7" stroke-dasharray="3 3"/><path d="M12 11v11l3-3 5 1Z"/>')],
-['bucket','Paint Bucket','P','Touche une forme pour la remplir',I('<path d="m10 3 9 9-8 8-8-8 8-8M4 12h14M21 15c2 3 1 5 0 5s-2-2 0-5"/>')],
-['width','Line Width','W','Glisse un point : à droite plus épais, à gauche plus fin',I('<path d="M3 12c5-7 13-7 18-7M3 12c5 7 13 7 18 7"/><path d="M15 8v8M13.500 9.500 15 8l1.500 1.500M13.500 14.500 15 16l1.500-1.500"/>')],
-['hide','Hide Edge','E','Touche un bord pour cacher ou montrer son stroke',I('<path d="M4 20V4h16v5"/><path d="M4 20h16v-6" stroke-dasharray="2 3.500"/><circle cx="4" cy="4" r="1.500" fill="currentColor"/><circle cx="20" cy="20" r="1.500" fill="currentColor"/>')],
-['drop','Eyedropper','I','Touche une forme pour prendre sa couleur',I('<path d="m13 7 4 4M15 9l-9 9-3 3 1-5 9-9M14 6c2-4 6-4 6-1s-1 3-2 5Z"/>')]]],
-['Layer',[['xform','Transform','M','Touche un objet ou un groupe, ou encadre-en plusieurs',I('<path d="m12 3 9 5-9 5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>')]]],
+['pickS','Select Shape','Q','Click a shape, then move, scale or rotate it',I('<path d="M4 4h12v7M4 4v12h7" stroke-dasharray="3 3"/><path d="M12 11v11l3-3 5 1Z"/>')],
+['bucket','Paint Bucket','P','Click a shape to fill it',I('<path d="m10 3 9 9-8 8-8-8 8-8M4 12h14M21 15c2 3 1 5 0 5s-2-2 0-5"/>')],
+['width','Line Width','W','Drag a point: right for thicker, left for thinner',I('<path d="M3 12c5-7 13-7 18-7M3 12c5 7 13 7 18 7"/><path d="M15 8v8M13.500 9.500 15 8l1.500 1.500M13.500 14.500 15 16l1.500-1.500"/>')],
+['hide','Hide Edge','E','Click an edge to hide or show its stroke',I('<path d="M4 20V4h16v5"/><path d="M4 20h16v-6" stroke-dasharray="2 3.500"/><circle cx="4" cy="4" r="1.500" fill="currentColor"/><circle cx="20" cy="20" r="1.500" fill="currentColor"/>')],
+['drop','Eyedropper','I','Click a shape to pick its color',I('<path d="m13 7 4 4M15 9l-9 9-3 3 1-5 9-9M14 6c2-4 6-4 6-1s-1 3-2 5Z"/>')]]],
+['Layer',[['xform','Transform','M','Click an object or a group, or box-select several',I('<path d="m12 3 9 5-9 5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>')]]],
 ['View',[
-['pan','Pan','H','Ou deux doigts, avec tout outil',I('<path d="M7 12V6a1.5 1.5 0 0 1 3 0V4a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v6c0 5-3 7-6 7-4 0-5-2-9-7 0-2 2-2 3 0"/>')],
-['zoom','Zoom','Z','Glisse à droite pour agrandir',I('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/>')]]]];
+['pan','Pan','H','Or hold Space with any tool',I('<path d="M7 12V6a1.5 1.5 0 0 1 3 0V4a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v6c0 5-3 7-6 7-4 0-5-2-9-7 0-2 2-2 3 0"/>')],
+['zoom','Zoom','Z','Drag right to zoom in',I('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/>')]]]];
 const info=Object.fromEntries(TL.flatMap(g=>g[1]).map(t=>[t[0],t]));
 $('tools').innerHTML=TL.map(([g,t])=>`<h2>${g}</h2><div>${t.map(([i,n,s,,c])=>`<button class="ic" data-t="${i}" aria-label="${n}" title="${n} (${s})">${c}</button>`).join('')}</div>`).join('');
-const modes=()=>`<div class="g">${[['new','Nouvelle sélection','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/>'],['add','Ajouter à la sélection (Shift)','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/><path d="M12 8v8M8 12h8"/>'],['sub','Soustraire de la sélection (Option / Alt)','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/><path d="M8 12h8"/>']].map(([m,n,d])=>`<button class="ic" data-m="${m}" aria-pressed="${cur.mode===m}" aria-label="${n}" title="${n}">${I(d)}</button>`).join('')}</div>`;
-const wbar=()=>colr('curS',cur.stroke,'Couleur du stroke')+`<label for="curW">Width</label><input type="range" id="curW" min="1" max="${Math.max(80,cur.sw)}" value="${cur.sw}"><output>${cur.sw}</output>`;
-const saveCur=()=>{try{localStorage.setItem('kisarisary-outils',JSON.stringify({fh:cur.fh,tol:cur.tol,fill:cur.fill,stroke:cur.stroke,sw:cur.sw}))}catch(e){}};
-try{const z=JSON.parse(localStorage.getItem('kisarisary-outils'));if(z){Object.assign(cur.fh,z.fh);cur.tol=num(z.tol,5);cur.sw=num(z.sw,8);if(/^#[0-9a-f]{6}$/i.test(z.stroke))cur.stroke=z.stroke;if(/^#[0-9a-f]{6}$/i.test(z.fill))cur.fill=z.fill}}catch(e){}
+const modes=()=>`<div class="g">${[['new','New selection','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/>'],['add','Add to selection (Shift)','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/><path d="M12 8v8M8 12h8"/>'],['sub','Subtract from selection (Option / Alt)','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/><path d="M8 12h8"/>']].map(([m,n,d])=>`<button class="ic" data-m="${m}" aria-pressed="${cur.mode===m}" aria-label="${n}" title="${n}">${I(d)}</button>`).join('')}</div>`;
+const wbar=()=>colr('curS',cur.stroke,'Stroke color')+`<label for="curW">Width</label><input type="range" id="curW" min="1" max="${Math.max(80,cur.sw)}" value="${cur.sw}"><output>${cur.sw}</output>`;
+const saveCur=()=>{try{localStorage.setItem('kisarisary-outils',JSON.stringify({fh:cur.fh,tol:cur.tol,fill:cur.fill,stroke:cur.stroke,sw:cur.sw,shF:cur.shF,shS:cur.shS}))}catch(e){}};
+try{const z=JSON.parse(localStorage.getItem('kisarisary-outils'));if(z){Object.assign(cur.fh,z.fh);cur.tol=num(z.tol,5);cur.sw=num(z.sw,8);cur.shS=!!z.shS;cur.shF=z.shF!==false||!cur.shS;if(/^#[0-9a-f]{6}$/i.test(z.stroke))cur.stroke=z.stroke;if(/^#[0-9a-f]{6}$/i.test(z.fill))cur.fill=z.fill}}catch(e){}
 // the "..." settings of the freehand tool
 const popOff=()=>{$('pop').hidden=true};
 const popOn=()=>{const h=cur.fh,p=$('pop'),b=document.querySelector('[data-o=fh]').getBoundingClientRect(),row=(k,t,mx,u,off)=>`<div class="f"><label for="fh-${k}">${t}</label><input type="range" id="fh-${k}" data-k="${k}" min="0" max="${mx}" value="${h[k]}"${off?' disabled':''}><output>${h[k]}${u}</output></div>`,no=h.close||!h.sim;
-p.innerHTML=`<b>Freehand options</b><p class="note">Simulate pressure${no?' (désactivé)':''}</p>${row('ts','Taper début',100,'%',no)}${row('te','Taper fin',100,'%',no)}${row('min','Largeur mini',100,'%',no)}<hr><p class="note">Tracé</p>${row('px','Pixel tolerance',30,'')}<label class="ck"><input type="checkbox" id="fh-peak"${h.peak?' checked':''}>Garder les angles (Peak)</label><label class="ck"><input type="checkbox" id="fh-pen"${h.pen?' checked':''}>Pression du stylet (tablette)</label>`;p.hidden=false;p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,b.left))+'px';p.style.top=b.bottom+6+'px'};
+p.innerHTML=`<b>Freehand options</b><p class="note">Simulate pressure${no?' (off)':''}</p>${row('ts','Taper start',100,'%',no)}${row('te','Taper end',100,'%',no)}${row('min','Min width',100,'%',no)}<hr><p class="note">Path</p>${row('px','Pixel tolerance',30,'')}<label class="ck"><input type="checkbox" id="fh-peak"${h.peak?' checked':''}>Keep corners (Peak)</label><label class="ck"><input type="checkbox" id="fh-pen"${h.pen?' checked':''}>Pen pressure (tablet)</label>`;p.hidden=false;p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,b.left))+'px';p.style.top=b.bottom+6+'px'};
 $('pop').oninput=e=>{const k=e.target.dataset.k;if(k){cur.fh[k]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+(k==='px'?'':'%')}else cur.fh[e.target.id==='fh-peak'?'peak':'pen']=e.target.checked;saveCur()};
 addEventListener('pointerdown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop,[data-o=fh]'))popOff()},true);
-const opt=()=>{const[,n,,h]=info[tool],l=by(sel),c=colr('curF',cur.fill,'Couleur de remplissage');let x='',t=h;
-if(tool==='add'&&pen)x=`<button data-o="close"${pen.length<3?' disabled':''}>Fermer la forme</button><button data-o="leave"${pen.length<2?' disabled':''}>Garder ouverte</button><button data-o="cancel">Abandonner</button>`;
-else if(tool==='sel')x=modes()+'<button data-o="all">Tout</button><button data-o="none">Aucun</button>'+[['respace','Répartir','Espacer les points régulièrement sur la ligne'],['split','Split','Ajouter un point au milieu, entre les points sélectionnés'],['simplify','Simplify','Enlever les points inutiles sans changer la forme. Reclique pour en enlever plus']].map(([o,n,d])=>`<button data-o="${o}" title="${d}"${l&&!l.grp&&!many()&&P.size?'':' disabled'}>${n}</button>`).join('');
+const opt=()=>{const[,n,,h]=info[tool],l=by(sel),c=colr('curF',cur.fill,'Fill color');let x='',t=h;
+if(tool==='add'&&pen)x=`<button data-o="close"${pen.length<3?' disabled':''}>Close shape</button><button data-o="leave"${pen.length<2?' disabled':''}>Keep open</button><button data-o="cancel">Cancel</button>`;
+else if(tool==='sel')x=modes()+'<button data-o="all">All</button><button data-o="none">None</button>'+[['respace','Distribute','Space the points evenly along the line'],['split','Split','Add a point halfway between the selected points'],['simplify','Simplify','Remove unneeded points without changing the shape. Click again to remove more']].map(([o,n,d])=>`<button data-o="${o}" title="${d}"${l&&!l.grp&&!many()&&P.size?'':' disabled'}>${n}</button>`).join('');
 else if(BX.includes(tool)){const no=frame(l)?'':' disabled';x=modes()+`<div class="g"><button class="ic" data-o="mirH" aria-label="Mirror horizontal" title="Mirror horizontal"${no}>${I('<path d="M12 3v3M12 9v3M12 15v3M12 20v1"/><path d="M9 6 2.500 18H9Z" fill="currentColor"/><path d="m15 6 6.500 12H15Z"/>')}</button><button class="ic" data-o="mirV" aria-label="Mirror vertical" title="Mirror vertical"${no}>${I('<path d="M3 12h3M9 12h3M15 12h3M20 12h1"/><path d="M6 9 18 2.500V9Z" fill="currentColor"/><path d="m6 15 12 6.500V15Z"/>')}</button></div>`}
-else if(tool==='curv')x=`<div class="g"><button class="ic" data-o="smooth" aria-label="Smooth : lisser le point" title="Smooth : lisser le point">${I('<path d="M2 20C3 3 21 3 22 20"/><rect x="9.500" y="4.700" width="5" height="5" fill="currentColor"/>')}</button><button class="ic" data-o="corner" aria-label="Peak : faire un angle" title="Peak : faire un angle">${I('<path d="M3 20 12 7l9 13"/><rect x="9.500" y="4.500" width="5" height="5" fill="currentColor"/>')}</button></div>`;
-else if(tool==='shape')x=c+`<button data-o="oval" aria-pressed="${cur.kind==='oval'}">Ovale</button><button data-o="rect" aria-pressed="${cur.kind==='rect'}">Rectangle</button>`;
-else if(tool==='free'){const h=cur.fh;x=`<button class="ic" data-o="fh" aria-haspopup="dialog" aria-label="Options du Freehand" title="Options du Freehand">...</button><label class="ck"><input type="checkbox" id="fhC"${h.close?' checked':''}>Auto-close</label><label class="ck${h.close?' no':''}"><input type="checkbox" id="fhS"${h.sim?' checked':''}${h.close?' disabled':''}>Simulate pressure</label>${h.close?c:wbar()}<label for="tol">Lissage</label><input type="range" id="tol" min="1" max="10" value="${cur.tol}">`}
-else if(tool==='width'){const z=inP(),i=z[0];x=`<label for="lw">Width</label><input type="number" id="lw" min="0" step="0.5" value="${i?+(i.s.sw*(i.p[5]??1)).toFixed(1):''}"${i?'':' disabled'}><button data-o="wreset"${l?'':' disabled'}>Reset</button>`;t=z.length?z.length+' point'+(z.length>1?'s':'')+'. '+h:l?h:'Touche un objet'}
-else if(tool==='hide'){x=`<button data-o="showall"${l?'':' disabled'}>Tout montrer</button>`;t=l?h:'Touche un objet'}
-else if(tool==='mag'){x=`<div class="g"><button class="ic" data-o="pull" aria-pressed="${!cur.relax}" aria-label="Tirer les points" title="Tirer les points">${I('<path d="M5 4v8a7 7 0 0 0 14 0V4h-4.500v8a2.500 2.500 0 0 1-5 0V4ZM5 8h4.500M14.500 8H19"/>')}</button><button class="ic" data-o="relax" aria-pressed="${cur.relax}" aria-label="Relax : détendre les points (Shift)" title="Relax : détendre les points (Shift)">${I('<path d="m2 8 3-4 3 5 3-5 3 5 3-5 4 4"/><path d="M2 18c6-4 14-4 20 0"/>')}</button></div><label for="magR">Radius</label><input type="range" id="magR" min="5" max="400" value="${cur.mag}"><output>${Math.round(cur.mag)}</output><label class="ck"><input type="checkbox" id="magS"${cur.magS?' checked':''}>Selected points only</label>`;t=(many()?also.size+' éléments. ':l?esc(l.name)+'. ':'Touche un objet. ')+(cur.relax?'Passe sur les points pour les détendre':h)}
+else if(tool==='curv')x=`<div class="g"><button class="ic" data-o="smooth" aria-label="Smooth: round the point" title="Smooth: round the point">${I('<path d="M2 20C3 3 21 3 22 20"/><rect x="9.500" y="4.700" width="5" height="5" fill="currentColor"/>')}</button><button class="ic" data-o="corner" aria-label="Peak: make a corner" title="Peak: make a corner">${I('<path d="M3 20 12 7l9 13"/><rect x="9.500" y="4.500" width="5" height="5" fill="currentColor"/>')}</button></div>`;
+else if(tool==='shape')x=`<div class="g"><button class="ic" data-o="oval" aria-pressed="${cur.kind==='oval'}" aria-label="Circle" title="Circle">${I('<circle cx="12" cy="12" r="8.500"/>')}</button><button class="ic" data-o="rect" aria-pressed="${cur.kind==='rect'}" aria-label="Rectangle" title="Rectangle">${I('<rect x="4" y="4" width="16" height="16"/>')}</button></div><label class="ck"><input type="checkbox" id="shF"${cur.shF?' checked':''}>Fill</label>${c}<label class="ck"><input type="checkbox" id="shS"${cur.shS?' checked':''}>Stroke</label>${wbar()}`;
+else if(tool==='free'){const h=cur.fh;x=`<button class="ic" data-o="fh" aria-haspopup="dialog" aria-label="Freehand options" title="Freehand options">...</button><label class="ck"><input type="checkbox" id="fhC"${h.close?' checked':''}>Auto-close</label><label class="ck${h.close?' no':''}"><input type="checkbox" id="fhS"${h.sim?' checked':''}${h.close?' disabled':''}>Simulate pressure</label>${h.close?c:wbar()}<label for="tol">Smoothing</label><input type="range" id="tol" min="1" max="10" value="${cur.tol}">`}
+else if(tool==='width'){const z=inP(),i=z[0];x=`<label for="lw">Width</label><input type="number" id="lw" min="0" step="0.5" value="${i?+(i.s.sw*(i.p[5]??1)).toFixed(1):''}"${i?'':' disabled'}><button data-o="wreset"${l?'':' disabled'}>Reset</button>`;t=z.length?z.length+' point'+(z.length>1?'s':'')+'. '+h:l?h:'Click an object'}
+else if(tool==='hide'){x=`<button data-o="showall"${l?'':' disabled'}>Show all</button>`;t=l?h:'Click an object'}
+else if(tool==='mag'){x=`<div class="g"><button class="ic" data-o="pull" aria-pressed="${!cur.relax}" aria-label="Pull points" title="Pull points">${I('<path d="M5 4v8a7 7 0 0 0 14 0V4h-4.500v8a2.500 2.500 0 0 1-5 0V4ZM5 8h4.500M14.500 8H19"/>')}</button><button class="ic" data-o="relax" aria-pressed="${cur.relax}" aria-label="Relax points (Shift)" title="Relax points (Shift)">${I('<path d="m2 8 3-4 3 5 3-5 3 5 3-5 4 4"/><path d="M2 18c6-4 14-4 20 0"/>')}</button></div><label for="magR">Radius</label><input type="range" id="magR" min="5" max="400" value="${cur.mag}"><output>${Math.round(cur.mag)}</output><label class="ck"><input type="checkbox" id="magS"${cur.magS?' checked':''}>Selected points only</label>`;t=(many()?also.size+' items. ':l?esc(l.name)+'. ':'Click an object. ')+(cur.relax?'Brush over the points to relax them':h)}
 else if(tool==='bucket'||tool==='drop'||tool==='add')x=c;
-else if(tool==='pan'||tool==='zoom')x='<button data-o="fit">Recadrer</button>';
-if(frame(l)?.moved)x+='<button data-o="pivot" title="Remettre le pivot au centre">Recentrer le pivot</button>';
-if(l&&ss&&(BX.includes(tool)||VT.includes(tool)))x+=`<button data-o="whole">Quitter les points</button>`;
-if(tool==='trans'&&l)t=many()?also.size+' éléments sélectionnés':ptMode()?esc(l.name)+' : tire un point, ou encadre une zone':l.grp?'Groupe : '+esc(l.name)+'. Touche-le encore pour entrer dedans':'Objet : '+esc(l.name)+'. Touche-le encore pour ses points';
-if(tool==='sel'&&many())t=also.size+' éléments sélectionnés';
-if(tool==='xform')t=many()?also.size+' éléments sélectionnés':l?(l.grp?'Groupe : ':'Objet : ')+esc(l.name):h;
-if(['free','shape','add'].includes(tool)&&!pen)t=(!home()?'Dans la pile':home().grp?'Dans le groupe '+esc(home().name):'Au-dessus de '+esc(home().name))+'. '+h;
-$('opt').innerHTML=`<b>${n}</b>${x}<span>${t}</span>${by('arm')?`<button data-o="wig" aria-pressed="${wig}">Tester le mouvement</button>`:''}`;
+else if(tool==='pan'||tool==='zoom')x='<button data-o="fit">Fit view</button>';
+if(frame(l)?.moved)x+='<button data-o="pivot" title="Move the pivot back to the center">Reset pivot</button>';
+if(l&&ss&&(BX.includes(tool)||VT.includes(tool)))x+=`<button data-o="whole">Exit points</button>`;
+if(tool==='trans'&&l)t=many()?also.size+' items selected':ptMode()?esc(l.name)+': drag a point, or box-select':l.grp?'Group: '+esc(l.name)+'. Click again to go inside':'Object: '+esc(l.name)+'. Click again for its points';
+if(tool==='sel'&&many())t=also.size+' items selected';
+if(tool==='xform')t=many()?also.size+' items selected':l?(l.grp?'Group: ':'Object: ')+esc(l.name):h;
+if(['free','shape','add'].includes(tool)&&!pen)t=(!home()?'On the stack':home().grp?'In group '+esc(home().name):'Above '+esc(home().name))+'. '+h;
+$('opt').innerHTML=`<b>${n}</b>${x}<span>${t}</span>${by('arm')?`<button data-o="wig" aria-pressed="${wig}">Test motion</button>`:''}`;
 document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool))};
 const setTool=t=>{snapAt=edge=null;if(t!=='mag'&&t!=='width'&&(many()||by(sel)?.grp))P.clear();if(pen&&t!=='add')pen=null;if(t==='xform'||t==='pickS')ss=null;tool=t;opt();draw()};
 $('tools').onclick=e=>{const t=e.target.closest('[data-t]');if(t){setTool(t.dataset.t);$('opt').scrollLeft=0}};
@@ -672,14 +678,14 @@ if(o==='close')return closePen();if(o==='leave')return closePen(true);if(o==='ca
 if(o==='mirH'||o==='mirV'){mirror(o==='mirH');commit();ui();return draw()}
 if(o==='pivot'){const f=frame(l);if(f)setPv(l,f,null);commit();ui();return draw()}
 if(o==='whole'){pickLayer(sel);ui()}
-if((o==='smooth'||o==='corner')&&l){if(!P.size)return say('Touche d\'abord un point');for(const s of vis(l))for(const p of s.pts)if(P.has(p[4]))setPt(l,s.id,p[4],{...JOIN,2:o==='corner'?1:0});commit()}
+if((o==='smooth'||o==='corner')&&l){if(!P.size)return say('Click a point first');for(const s of vis(l))for(const p of s.pts)if(P.has(p[4]))setPt(l,s.id,p[4],{...JOIN,2:o==='corner'?1:0});commit()}
 {const f={respace,split:subdivide,simplify}[o];if(f){if(l&&f(l)){commit();draw()}return opt()}}
 if(o==='fh')return $('pop').hidden?popOn():popOff();
 if(o==='wreset'){const z=inP();for(const{o:q,s,p}of z.length?z:magOn().flatMap(o=>shapesOf(o).flatMap(s=>s.pts.map(p=>({o,s,p})))))setPt(q,s.id,p[4],{5:1});commit()}
 if(o==='showall'){for(const q of new Set(picked().flatMap(leaves)))for(const s of shapesOf(q))for(const p of s.pts)if(p[6])setPt(q,s.id,p[4],{6:0});commit()}
 if(o==='pull'||o==='relax')cur.relax=o==='relax';if(o==='oval'||o==='rect')cur.kind=o;if(o==='fit'){fitView();view()}if(o==='wig'){wig=!wig;if(wig)loop()}opt();draw()};
 $('opt').onchange=e=>{if(e.target.id==='lw'){const v=Math.max(0,+e.target.value||0);for(const{o,s,p}of inP())if(s.sw>0)setPt(o,s.id,p[4],{5:Math.min(60,v/s.sw)});commit();draw()}};
-$('opt').oninput=e=>{if(e.target.id==='curF')cur.fill=e.target.value;if(e.target.id==='curS')cur.stroke=e.target.value;if(e.target.id==='curW'){cur.sw=+e.target.value;e.target.nextElementSibling.textContent=cur.sw}if(e.target.id==='fhC'||e.target.id==='fhS'){cur.fh[e.target.id==='fhC'?'close':'sim']=e.target.checked;popOff();opt()}saveCur();if(e.target.id==='magS'){cur.magS=e.target.checked;draw()}if(e.target.id==='magR')setMag(+e.target.value);if(e.target.id==='tol')cur.tol=+e.target.value};
+$('opt').oninput=e=>{if(e.target.id==='shF'||e.target.id==='shS'){const o=e.target.id==='shF'?'shS':'shF';cur[e.target.id]=e.target.checked;if(!cur.shF&&!cur.shS){cur[o]=true;$(o).checked=true}}if(e.target.id==='curF')cur.fill=e.target.value;if(e.target.id==='curS')cur.stroke=e.target.value;if(e.target.id==='curW'){cur.sw=+e.target.value;e.target.nextElementSibling.textContent=cur.sw}if(e.target.id==='fhC'||e.target.id==='fhS'){cur.fh[e.target.id==='fhC'?'close':'sim']=e.target.checked;popOff();opt()}saveCur();if(e.target.id==='magS'){cur.magS=e.target.checked;draw()}if(e.target.id==='magR')setMag(+e.target.value);if(e.target.id==='tol')cur.tol=+e.target.value};
 // tooltips of our own: they show at once, the browser's take about a second
 let tt,tipOn=null;const tipOff=()=>{clearTimeout(tt);tipOn=null;$('tip').hidden=true};
 addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest?.('[title],[data-tip]');if(b===tipOn)return;const quick=!$('tip').hidden;tipOff();if(!b)return;if(b.title){b.dataset.tip=b.title;b.removeAttribute('title')}tipOn=b;
@@ -688,7 +694,7 @@ const x=left?r.right+6:Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2))
 addEventListener('pointerdown',tipOff,true);document.documentElement.addEventListener('pointerleave',tipOff);
 let st;const say=t=>{$('hint').textContent=t;$('hint').hidden=false;clearTimeout(st);st=setTimeout(()=>{if(!pick)$('hint').hidden=true},700+t.length*22)};
 const pickOff=()=>{pick=false;$('wire').innerHTML='';document.body.classList.remove('pick');$('hint').hidden=true};
-const PICK='Clique l\'objet ou le groupe qui servira de mask (Échap pour annuler)';
+const PICK='Click the object or group to use as mask (Esc to cancel)';
 const pickOn=()=>{pick=true;tab(false);document.body.classList.add('pick');clearTimeout(st);$('hint').textContent=PICK;$('hint').hidden=false};
 // colour picker: it drives the swatch it was opened from; one undo step per opening
 let pc=null;
@@ -721,8 +727,8 @@ L.toggleAttribute('hidden',false);L.style.transform=`translate(${X}px,${Y}px)`;$
 const loupeOff=()=>{$('loupe').toggleAttribute('hidden',true);cv.style.cursor=''};
 const setMatte=(t,dropped)=>{const ls=picked();if(dropped||!ls.length)pickOff();
 // a click beside an object, or on one that cannot be used, leaves the lasso in hand
-const no=m=>{if(!pick)return say(m);clearTimeout(st);$('hint').textContent=m+'. Clique un autre objet, ou Échap';$('hint').hidden=false};
-if(!ls.length||(!t&&!pick))return;if(!t)return no('Rien ici');if(ls.some(l=>l.id===t))return no('Un objet ne peut pas être son propre mask');for(const l of ls)if(!canMask(l,by(t)))return no(holds(l,by(t))||holds(by(t),l)?'Un groupe ne peut pas être le mask de ce qu\'il contient':by(t).name+' dépend déjà de '+l.name+' : le mask tournerait en boucle');pickOff();for(const l of ls)l.matte=t;commit();draw()};
+const no=m=>{if(!pick)return say(m);clearTimeout(st);$('hint').textContent=m+'. Click another object, or press Esc';$('hint').hidden=false};
+if(!ls.length||(!t&&!pick))return;if(!t)return no('Nothing here');if(ls.some(l=>l.id===t))return no('An object cannot be its own mask');for(const l of ls)if(!canMask(l,by(t)))return no(holds(l,by(t))||holds(by(t),l)?'A group cannot mask what it contains':by(t).name+' already depends on '+l.name+': the mask would loop');pickOff();for(const l of ls)l.matte=t;commit();draw()};
 
 const eye=v=>I(`<path d="M3 12q9-12 18 0-9 12-18 0Z"/>${v?'<circle cx="12" cy="12" r="3" fill="currentColor"/>':'<path d="m5 19 14-14"/>'}`);
 const rng=(id,t,v,mn,mx,u='')=>`<div class="f"><label for="${id}">${t}</label><input type="range" id="${id}" min="${mn}" max="${id==='op'?mx:Math.max(mx,Math.round(v))}" value="${Math.round(v)}"><output>${Math.round(v)}${u}</output></div>`;
@@ -731,34 +737,34 @@ const UP='<path d="M12 20V4M6 10l6-6 6 6"/>',DN='<path d="M12 4v16M6 14l6 6 6-6"
 const cks=(id,on,n)=>`<input type="checkbox" id="${id}" aria-label="${n}"${on?' checked':''}>`,colr=(id,v,n)=>`<button type="button" class="sw" id="${id}" aria-label="${n}" title="${n}" value="${esc(v)}" style="--c:${esc(v)}"></button>`;
 const linkOf=(l,s)=>(l.src?l.ov[s.id]?.look||l.look:l.shapes.find(x=>x.id===s.id))?.style||null;
 const uses=id=>D.layers.reduce((n,l)=>n+l.shapes.filter(s=>s.style===id).length+(l.src?shapesOf(l).filter(s=>linkOf(l,s)===id).length:0),0);
-const propsUI=()=>{const on=picked(),mn=on.length>1,objs=on.filter(q=>!q.grp),l=mn?objs[0]||on[0]:on[0];if(!l)return`<p class="note">Rien de sélectionné.</p>${home()?`<p class="note">${home().grp?'Groupe actif':'Objet actif'} : ${esc(home().name)}. ${home().grp?'Les nouvelles formes iront dedans.':'Les nouvelles formes iront juste au-dessus.'}</p>`:''}`;const z=mn?shapesOf(l):vis(l),s=z[0],lk=[...new Set(objs.map(o=>linkOf(o,shapesOf(o)[0])))],mix=lk.length>1,t=s&&!mix&&D.styles.find(t=>t.id===lk[0]),src=!mn&&l.src&&by(l.src),md=Object.values(l.ov).reduce((n,o)=>n+Object.keys(o.d).length,0);
+const propsUI=()=>{const on=picked(),mn=on.length>1,objs=on.filter(q=>!q.grp),l=mn?objs[0]||on[0]:on[0];if(!l)return`<p class="note">Nothing selected.</p>${home()?`<p class="note">${home().grp?'Active group':'Active object'}: ${esc(home().name)}. ${home().grp?'New shapes go inside it.':'New shapes go right above it.'}</p>`:''}`;const z=mn?shapesOf(l):vis(l),s=z[0],lk=[...new Set(objs.map(o=>linkOf(o,shapesOf(o)[0])))],mix=lk.length>1,t=s&&!mix&&D.styles.find(t=>t.id===lk[0]),src=!mn&&l.src&&by(l.src),md=Object.values(l.ov).reduce((n,o)=>n+Object.keys(o.d).length,0);
 const us=mn?0:D.layers.filter(m=>m.matte===l.id).length,ks=mn?0:D.layers.filter(m=>m.src===l.id).length;
-let h=mn?`<p class="note">${on.length} éléments sélectionnés${objs.length&&objs.length<on.length?`. Fill et stroke : seulement les ${objs.length} objets hors groupe`:''}</p><div class="bs"><button data-a="group" title="Mettre la sélection dans un groupe (Cmd+G)">Grouper</button></div>`:`<div class="f"><label for="nm">${l.grp?'Groupe':'Objet'}</label><input type="text" id="nm" value="${esc(l.name)}"></div>`;
-if(s){const n=t?uses(t.id):0;h+=`<fieldset class="look${t?' linked':''}"${mix?' disabled':''}>${mix?'<p class="note">Ces objets n\'ont pas le même style. Annule ou applique les styles pour les régler ensemble.</p>':''}${t?`<legend>Style : ${esc(t.name)}</legend><p class="note">Tu modifies le style : ${n>1?`les ${n} objets liés changent`:'un seul objet lié'}.</p>`:''}
-<div class="f"><label for="fillOn">Fill</label>${cks('fillOn',s.fillOn,'Activer le fill')}${colr('fill',s.fill,'Couleur du fill')}</div>
-<div class="f"><label for="strokeOn">Stroke</label>${cks('strokeOn',s.strokeOn,'Activer le stroke')}${colr('stroke',s.stroke,'Couleur du stroke')}</div>
-${on.some(q=>q.src||q.grp)?'':`<label class="ck"><input type="checkbox" id="closed"${s.open?'':' checked'}>Forme fermée</label>`}
+let h=mn?`<p class="note">${on.length} items selected${objs.length&&objs.length<on.length?`. Fill and stroke: only the ${objs.length} objects that are not groups`:''}</p><div class="bs"><button data-a="group" title="Put the selection in a group (Cmd+G)">Group</button></div>`:`<div class="f"><label for="nm">${l.grp?'Group':'Object'}</label><input type="text" id="nm" value="${esc(l.name)}"></div>`;
+if(s){const n=t?uses(t.id):0;h+=`<fieldset class="look${t?' linked':''}"${mix?' disabled':''}>${mix?'<p class="note">These objects have different styles. Unlink or apply the styles to edit them together.</p>':''}${t?`<legend>Style: ${esc(t.name)}</legend><p class="note">You are editing the style: ${n>1?`all ${n} linked objects change`:'only one linked object'}.</p>`:''}
+<div class="f"><label for="fillOn">Fill</label>${cks('fillOn',s.fillOn,'Turn fill on')}${colr('fill',s.fill,'Fill color')}</div>
+<div class="f"><label for="strokeOn">Stroke</label>${cks('strokeOn',s.strokeOn,'Turn stroke on')}${colr('stroke',s.stroke,'Stroke color')}</div>
+${on.some(q=>q.src||q.grp)?'':`<label class="ck"><input type="checkbox" id="closed"${s.open?'':' checked'}>Closed shape</label>`}
 ${rng('sw','Stroke width',s.sw,0,80)}${rng('soft','Soft edge',s.soft,0,60)}
-${t?`<div class="f"><label for="snm">Nom du style</label><input type="text" id="snm" value="${esc(t.name)}"></div>`:''}</fieldset>
-<div class="f"><label for="sty">Style</label><select id="sty">${mix?'<option value="-" selected disabled>Plusieurs</option>':''}<option value="">Aucun</option>${D.styles.map(o=>`<option value="${esc(o.id)}"${o===t?' selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
-<div class="bs"><button data-a="newS" title="Créer un style à partir de cet objet">Créer</button><button data-a="bake"${t||mix?'':' disabled'} title="Copier le style dans l'objet, puis couper le lien">Appliquer</button><button data-a="unlink"${t||mix?'':' disabled'} title="Retirer le style et retrouver les propriétés de l'objet">Annuler</button></div>`}
-return h+`<hr>${rng('op','Opacité',l.op*100,0,100,'%')}
-<div class="f"><label for="matte">Mask</label><select id="matte">${on.some(q=>q.matte!==l.matte)?'<option value="-" selected disabled>Plusieurs</option>':''}<option value="">Aucun</option>${D.layers.filter(m=>on.every(q=>!holds(q,m)&&!holds(m,q))).map(m=>{const no=on.some(q=>m.id!==q.matte&&!canMask(q,m));return`<option value="${esc(m.id)}"${on.every(q=>q.matte===m.id)?' selected':''}${no?' disabled':''}>${esc(m.name)}${no?' (boucle)':''}</option>`}).join('')}</select><button class="ic lasso" id="lasso" aria-label="Lasso : choisir le mask" title="Lasso : clique ici, puis sur l'objet ou le groupe">${I('<path d="M12 12a2 2 0 1 1 2-2c0 4-7 4-7-1s10-7 12 0-4 12-11 11"/>')}</button></div>
-${l.matte?`<label class="ck"><input type="checkbox" id="inv"${l.inv?' checked':''}>Inverser le mask</label><label class="ck${l.inv?' no':''}" title="L'objet passe derrière le stroke de son mask"><input type="checkbox" id="bs"${l.bs?' checked':''}${l.inv?' disabled':''}>Behind stroke</label>`:''}
-${src?rng('ox','Décalage X',l.x,-120,120)+rng('oy','Décalage Y',l.y,-120,120)+`<p class="note">Copie de ${esc(src.name)} : elle suit l'original.${md?` ${md} point${md>1?'s':''} modifié${md>1?'s':''} ici.`:''}</p><div class="bs">${md?'<button data-a="sync">Recaler sur l\'original</button>':''}<button data-a="det">Détacher</button></div>`:''}
-${ks?`<p class="note">Original de ${ks} copie${ks>1?'s':''}.</p>`:''}${us?`<p class="note">Sert de mask à ${us} élément${us>1?'s':''}.</p>`:''}
-${l.grp&&!mn?'<div class="bs"><button data-a="ungroup">Dégrouper</button></div>':''}`};
+${t?`<div class="f"><label for="snm">Style name</label><input type="text" id="snm" value="${esc(t.name)}"></div>`:''}</fieldset>
+<div class="f"><label for="sty">Style</label><select id="sty">${mix?'<option value="-" selected disabled>Several</option>':''}<option value="">None</option>${D.styles.map(o=>`<option value="${esc(o.id)}"${o===t?' selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
+<div class="bs"><button data-a="newS" title="Create a style from this object">Create</button><button data-a="bake"${t||mix?'':' disabled'} title="Copy the style into the object, then unlink it">Apply</button><button data-a="unlink"${t||mix?'':' disabled'} title="Remove the style and go back to the object's own properties">Unlink</button></div>`}
+return h+`<hr>${rng('op','Opacity',l.op*100,0,100,'%')}
+<div class="f"><label for="matte">Mask</label><select id="matte">${on.some(q=>q.matte!==l.matte)?'<option value="-" selected disabled>Several</option>':''}<option value="">None</option>${D.layers.filter(m=>on.every(q=>!holds(q,m)&&!holds(m,q))).map(m=>{const no=on.some(q=>m.id!==q.matte&&!canMask(q,m));return`<option value="${esc(m.id)}"${on.every(q=>q.matte===m.id)?' selected':''}${no?' disabled':''}>${esc(m.name)}${no?' (boucle)':''}</option>`}).join('')}</select><button class="ic lasso" id="lasso" aria-label="Lasso: pick the mask" title="Lasso: click here, then click the object or group">${I('<path d="M12 12a2 2 0 1 1 2-2c0 4-7 4-7-1s10-7 12 0-4 12-11 11"/>')}</button></div>
+${l.matte?`<label class="ck"><input type="checkbox" id="inv"${l.inv?' checked':''}>Invert mask</label><label class="ck${l.inv?' no':''}" title="The object goes behind the stroke of its mask"><input type="checkbox" id="bs"${l.bs?' checked':''}${l.inv?' disabled':''}>Behind stroke</label>`:''}
+${src?rng('ox','Offset X',l.x,-120,120)+rng('oy','Offset Y',l.y,-120,120)+`<p class="note">Instance of ${esc(src.name)}: it follows the original.${md?` ${md} point${md>1?'s':''} changed here.`:''}</p><div class="bs">${md?'<button data-a="sync">Reset to original</button>':''}<button data-a="det">Detach</button></div>`:''}
+${ks?`<p class="note">Original of ${ks} instance${ks>1?'s':''}.</p>`:''}${us?`<p class="note">Used as mask by ${us} item${us>1?'s':''}.</p>`:''}
+${l.grp&&!mn?'<div class="bs"><button data-a="ungroup">Ungroup</button></div>':''}`};
 let tapMany=false;
 const OPEN=new Set();let shown=null;
 const sw=s=>`<i style="background:${s&&s.fillOn?esc(s.fill):'transparent'}${s?.strokeOn?`;border:3px solid ${esc(s.stroke)}`:''}"></i>`;
-const ui=scroll=>{const Q=$('tree'),t=$('layers').scrollTop,l=by(sel),i=l?sibs(l).indexOf(l):0,n=l?sibs(l).length:0,no=!l,mn=many(),w=mn?'la sélection':l?.grp?'le groupe':'l\'objet';
+const ui=scroll=>{const Q=$('tree'),t=$('layers').scrollTop,l=by(sel),i=l?sibs(l).indexOf(l):0,n=l?sibs(l).length:0,no=!l,mn=many(),w=mn?'selection':l?.grp?'group':'object';
 if(l&&shown!==sel+'|'+ss){up2(l).forEach(g=>OPEN.add(g.id));shown=sel+'|'+ss}$('props').innerHTML=propsUI();
-$('bar').innerHTML=`${btn('new','Nouveau groupe','<path d="M12 4v16M4 12h16"/>')}${btn('dup','Dupliquer '+w,DUP,no)}<button data-a="inst"${l?'':' disabled'}>Instance</button>${btn('up','Monter '+w,UP,no||(!mn&&!i))}${btn('dn','Descendre '+w,DN,no||(!mn&&i===n-1))}${btn('del','Supprimer '+w,BIN,no)}<button class="ic tch" data-ms aria-pressed="${tapMany}" aria-label="Sélection multiple" title="Sélection multiple">${I('<rect x="3" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="m14 6 2 2 4-4M14 17l2 2 4-4"/>')}</button>`;
+$('bar').innerHTML=`${btn('new','New group','<path d="M12 4v16M4 12h16"/>')}${btn('dup','Duplicate '+w,DUP,no)}<button data-a="inst"${l?'':' disabled'}>Instance</button>${btn('up','Move '+w+' up',UP,no||(!mn&&!i))}${btn('dn','Move '+w+' down',DN,no||(!mn&&i===n-1))}${btn('del','Delete '+w,BIN,no)}<button class="ic tch" data-ms aria-pressed="${tapMany}" aria-label="Multiple selection" title="Multiple selection">${I('<rect x="3" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="m14 6 2 2 4-4M14 17l2 2 4-4"/>')}</button>`;
 // one icon per kind of row; new kinds of object (images...) only need a line here
-const KIND={group:['Groupe','<path d="M1.500 13V3h4.500l1.500 2h7v8Z"/>'],shape:['Forme','<path d="M3 13C3 6 6 3 13 3c0 7-3 10-10 10Z"/><rect x="1.500" y="11.500" width="3" height="3" fill="currentColor"/><rect x="11.500" y="1.500" width="3" height="3" fill="currentColor"/>']};
+const KIND={group:['Group','<path d="M1.500 13V3h4.500l1.500 2h7v8Z"/>'],shape:['Shape','<path d="M3 13C3 6 6 3 13 3c0 7-3 10-10 10Z"/><rect x="1.500" y="11.500" width="3" height="3" fill="currentColor"/><rect x="11.500" y="1.500" width="3" height="3" fill="currentColor"/>']};
 const kind=t=>`<span class="kd ${t}" title="${KIND[t][0]}"><svg width="16" height="16" aria-label="${KIND[t][0]}" role="img">${KIND[t][1]}</svg></span>`;
 const item=l=>{const m=l.matte&&by(l.matte),one=!l.grp,z=one?shapesOf(l):kids(l),o=!one&&OPEN.has(l.id)&&z.length,dim=seen(l)?'':' off';
-return`<li><div class="row${isOn(l.id)?' on':''}${l===home()?' live':''}${dim}" data-id="${esc(l.id)}"><button class="tg${one?' no':''}" data-tg aria-expanded="${!!o}" aria-label="${o?'Replier':'Déplier'} ${esc(l.name)}"${z.length?'':' disabled'}><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M4.5 8h7${o?'':'M8 4.5v7'}"/></svg></button><button class="ic" data-eye aria-label="Afficher ou masquer ${esc(l.name)}">${eye(l.vis)}</button><button class="nm" aria-pressed="${isOn(l.id)}">${one?kind(z[0]?.type||'shape')+sw(z[0]):kind('group')}<b>${esc(l.name)}</b>${l.src||m?`<em title="${[l.src?'Instance de '+esc(by(l.src).name):'',m?'Mask : '+esc(m.name):''].filter(Boolean).join(', ')}">${[l.src?'instance':'',m?'mask : '+esc(m.name):''].filter(Boolean).join(', ')}</em>`:''}</button></div>
+return`<li><div class="row${isOn(l.id)?' on':''}${l===home()?' live':''}${dim}" data-id="${esc(l.id)}"><button class="tg${one?' no':''}" data-tg aria-expanded="${!!o}" aria-label="${o?'Collapse':'Expand'} ${esc(l.name)}"${z.length?'':' disabled'}><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M4.5 8h7${o?'':'M8 4.5v7'}"/></svg></button><button class="ic" data-eye aria-label="Show or hide ${esc(l.name)}">${eye(l.vis)}</button><button class="nm" aria-pressed="${isOn(l.id)}">${one?kind(z[0]?.type||'shape')+sw(z[0]):kind('group')}<b>${esc(l.name)}</b>${l.src||m?`<em title="${[l.src?'Instance of '+esc(by(l.src).name):'',m?'Mask: '+esc(m.name):''].filter(Boolean).join(', ')}">${[l.src?'instance':'',m?'mask: '+esc(m.name):''].filter(Boolean).join(', ')}</em>`:''}</button></div>
 ${o?`<ul>${z.map(item).join('')}</ul>`:''}</li>`};
 Q.innerHTML=D.layers.filter(l=>!l.par).map(item).join('');
 $('layers').scrollTop=t;titleUp();$('undo').disabled=!U.length&&!pen;$('redo').disabled=!R.length;opt();if(scroll===true)Q.querySelector('.on')?.scrollIntoView({block:'nearest'})};
@@ -768,16 +774,16 @@ const scl=(s,z)=>{if(Math.abs(z-1)<.001)return{};const o=res(s);return{...o,styl
 const baked=l=>{const m=inM(l);return shapesOf(l).map(s=>({id:s.id,name:s.name,open:s.open,...only(s),soft:s.soft*mag(m),sw:s.sw*mag(m),style:null,pts:carry(s.pts,m,s.open)}))};
 const free=l=>{l.shapes=baked(l);l.src=null;l.look=null;l.ov={}};
 // nothing can be masked by the group it now sits in
-const unloop=()=>{for(const m of D.layers)if(m.matte&&loops(m)){say(by(m.matte).name+' ne peut plus être le mask de '+m.name);m.matte=null}};
+const unloop=()=>{for(const m of D.layers)if(m.matte&&loops(m)){say(by(m.matte).name+' can no longer mask '+m.name);m.matte=null}};
 // put a layer in a group (or at the root), before another one, without moving it on screen
 const move=(l,par,next)=>keep(()=>{const from=D.layers.filter(m=>m!==l);l.par=par;from.splice(next?from.indexOf(next):from.length,0,l);D.layers=from});
 // dropped on a group: goes inside. Dropped on a layer: both go in a new group that takes its place
 const nest=(l,t)=>{let g=t;if(!t.grp){g=blank(t.name+'_group',D.layers.indexOf(t),t.par);g.grp=true;g.px=g.py=0}keep(()=>{l.par=g.id;if(g!==t)t.par=g.id});OPEN.add(g.id);return g};
 const act={
 new(){const g=fresh1('Group '+D.n);g.grp=true;g.px=g.py=0;pickLayer(g.id)},
-inst(l){if(l.grp){const ids=new Map(),cp=(m,par)=>{const c=mk({name:m.name+' copie',par,grp:m.grp,op:m.op,vis:m.vis,matte:m.matte,inv:m.inv,bs:m.bs,src:m.grp?null:m.id});ids.set(m.id,c.id);D.layers.push(c);if(m.grp)c.px=c.py=0;kids(m).forEach(q=>cp(q,c.id));return c};
+inst(l){if(l.grp){const ids=new Map(),cp=(m,par)=>{const c=mk({name:m.name+' copy',par,grp:m.grp,op:m.op,vis:m.vis,matte:m.matte,inv:m.inv,bs:m.bs,src:m.grp?null:m.id});ids.set(m.id,c.id);D.layers.push(c);if(m.grp)c.px=c.py=0;kids(m).forEach(q=>cp(q,c.id));return c};
 const c=cp(l,l.par);D.layers.splice(D.layers.indexOf(c),1);D.layers.splice(D.layers.indexOf(l)+1,0,c);D.layers=tree(D.layers);for(const i of ids.values()){const m=by(i);if(ids.has(m.matte))m.matte=ids.get(m.matte);if(!m.grp)pivot(m)}c.x=14;c.y=18;return pickLayer(c.id)}
-const c=blank(l.name+' copie',D.layers.indexOf(l)+1,l.par);c.src=l.id;c.x=14;c.y=18;pivot(c);pickLayer(c.id)},
+const c=blank(l.name+' copy',D.layers.indexOf(l)+1,l.par);c.src=l.id;c.x=14;c.y=18;pivot(c);pickLayer(c.id)},
 dup(l,ls=[l]){const all=D.layers.filter(m=>ls.some(q=>holds(q,m))),ids=new Map(all.map(m=>[m.id,uid()])),to=i=>ids.get(i)||i,tops=[];
 for(const q of ls){const cs=all.filter(m=>holds(q,m)).map(m=>{const c=JSON.parse(JSON.stringify(m));c.id=to(m.id);c.matte=to(c.matte);c.src=to(c.src);if(m!==q)c.par=to(c.par);return c});cs[0].name=q.name+' 2';if(!ids.has(q.src)){cs[0].x+=14;cs[0].y+=14}tops.push(cs[0].id);D.layers.splice(D.layers.indexOf(q),0,...cs)}
 D.layers=tree(uniq(D.layers,()=>D.n++));tops.length>1?pickMany(tops,tops[0]):pickLayer(tops[0])},
@@ -822,9 +828,9 @@ const spot=(x,y)=>{const q=box1.getBoundingClientRect();if(x<q.left-40||x>q.righ
 if(!row){const z=$('tree').getBoundingClientRect();return y>z.bottom-2?{to:'end',txt:'tout en bas'}:null}
 const b=row.getBoundingClientRect(),f=(y-b.top)/b.height,t=by(row.dataset.id);
 if(dg.ids.some(i=>holds(by(i),t)))return null;const open=t.grp&&OPEN.has(t.id)&&kids(t).length;
-if(f<.27)return{row,cls:'dB',to:'before',t,txt:'au-dessus de '+t.name};
-if(f>.73)return open?{row,cls:'dA',to:'first',t,txt:'en haut de '+t.name}:{row,cls:'dA',to:'after',t,txt:'en dessous de '+t.name};
-return{row,cls:'dI',to:'in',t,txt:'dans '+(t.grp?t.name:t.name+'_group')}};
+if(f<.27)return{row,cls:'dB',to:'before',t,txt:'above '+t.name};
+if(f>.73)return open?{row,cls:'dA',to:'first',t,txt:'at the top of '+t.name}:{row,cls:'dA',to:'after',t,txt:'below '+t.name};
+return{row,cls:'dI',to:'in',t,txt:'inside '+(t.grp?t.name:t.name+'_group')}};
 const drop=p=>{const as=dg.ids.map(by),t=p.t;if(p.to==='in'){let g=t;for(const a of as)g=nest(a,g)}
 else{const par=p.to==='end'?null:p.to==='first'?t.id:t.par,z=D.layers.filter(m=>m.par===par);let i=p.to==='before'?z.indexOf(t):p.to==='after'?z.indexOf(t)+1:p.to==='first'?0:z.length;while(as.includes(z[i]))i++;const n=z[i]||null;for(const a of as)move(a,par,n)}
 unloop();as.length>1?pickMany(dg.ids,dg.id):pickLayer(as[0].id)};
@@ -834,33 +840,33 @@ const dgEnd=ok=>{if(!dg)return;const d=dg;clearTimeout(d.hold);clearInterval(d.t
 // double click on a name: edit it in the list
 let down=false;addEventListener('pointerdown',()=>down=true,true);for(const t of['pointerup','pointercancel'])addEventListener(t,()=>down=false,true);
 const rename=(n,l)=>{
-const d=document.createElement('div'),i=document.createElement('input');d.className='nm';n.querySelectorAll('.kd,i').forEach(q=>d.append(q.cloneNode(true)));Object.assign(i,{type:'text',value:l.name,className:'ren'});i.setAttribute('aria-label','Nom');d.append(i);n.replaceWith(d);i.focus();i.select();let on=true;
+const d=document.createElement('div'),i=document.createElement('input');d.className='nm';n.querySelectorAll('.kd,i').forEach(q=>d.append(q.cloneNode(true)));Object.assign(i,{type:'text',value:l.name,className:'ren'});i.setAttribute('aria-label','Name');d.append(i);n.replaceWith(d);i.focus();i.select();let on=true;
 const end=ok=>{if(!on)return;on=false;const v=i.value.trim();if(d.isConnected)d.replaceWith(n);if(!ok||!v||v===l.name||!by(l.id))return;n.querySelector('b').textContent=by(l.id).name=v;
 // the list is redrawn only once the click that ended the editing is over, or it would be lost
 if(down)addEventListener('pointerup',()=>setTimeout(()=>{commit();draw()}),{once:true});else{commit();draw()}};
 i.onblur=()=>end(true);i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();end(e.key==='Enter')}}};
 $('tree').addEventListener('pointerdown',e=>{const row=e.target.closest('.row');if(!row||e.target.closest('input')||pick||e.button||e.target.closest('[data-tg],[data-eye]')||dg)return;const l=by(row.dataset.id);
-const ids=many()&&isOn(l.id)?picked().map(q=>q.id):[l.id];dg={id:l.id,ids,row,name:ids.length>1?ids.length+' éléments':l.name,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,p:e.pointerId,touch:e.pointerType==='touch'};if(dg.touch)dg.hold=setTimeout(()=>{dgGo();dgMove()},320)});
+const ids=many()&&isOn(l.id)?picked().map(q=>q.id):[l.id];dg={id:l.id,ids,row,name:ids.length>1?ids.length+' items':l.name,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,p:e.pointerId,touch:e.pointerType==='touch'};if(dg.touch)dg.hold=setTimeout(()=>{dgGo();dgMove()},320)});
 addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.p)return;dg.x=e.clientX;dg.y=e.clientY;const d=Math.hypot(dg.x-dg.sx,dg.y-dg.sy);if(!dg.on){if(dg.touch){if(d>8)dgEnd(false);return}if(d<4)return;dgGo()}dgMove()});
 addEventListener('pointerup',e=>{if(dg&&e.pointerId===dg.p)dgEnd(true)});addEventListener('pointercancel',()=>dgEnd(false));
 $('tree').addEventListener('touchmove',e=>{if(dg?.on)e.preventDefault()},{passive:false});$('tree').addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&dg?.on){e.stopImmediatePropagation();dg.at=null;dgEnd(false)}},true);
 // click on the number beside a slider: type the value. Widths and soft edge may go past the end of the slider
 addEventListener('click',e=>{const o=e.target.closest?.('output'),g=o?.previousElementSibling;if(!g||g.type!=='range'||g.disabled||o.querySelector('input'))return;
-const i=document.createElement('input'),was=o.textContent,unit=was.replace(/[-\d.,]/g,'');Object.assign(i,{type:'text',inputMode:'decimal',className:'ren',value:parseFloat(was)});i.setAttribute('aria-label','Valeur');o.textContent='';o.append(i);i.focus();i.select();let on=true;
+const i=document.createElement('input'),was=o.textContent,unit=was.replace(/[-\d.,]/g,'');Object.assign(i,{type:'text',inputMode:'decimal',className:'ren',value:parseFloat(was)});i.setAttribute('aria-label','Value');o.textContent='';o.append(i);i.focus();i.select();let on=true;
 const end=ok=>{if(!on)return;on=false;const v=Math.round(parseFloat(i.value.replace(',','.')));o.textContent=was;if(!ok||!Number.isFinite(v)||v===parseFloat(was)||!g.isConnected)return;if(v>+g.max&&/^(curW|sw|soft)$/.test(g.id))g.max=Math.min(v,500);g.value=v;o.textContent=g.value+unit;g.dispatchEvent(new Event('input',{bubbles:true}));
 const done=()=>g.dispatchEvent(new Event('change',{bubbles:true}));if(down)addEventListener('pointerup',()=>setTimeout(done),{once:true});else done()};
 i.onblur=()=>end(true);i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();end(e.key==='Enter')}}});
 let w=null;
 const wire=(a,x,y)=>{$('wire').innerHTML=`<path d="M${a.x} ${a.y}L${x} ${y}" stroke="var(--acc)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="7" fill="var(--acc)"/>`};
 addEventListener('pointermove',e=>{if(!pick||w||e.pointerType==='touch')return;const r=$('lasso')?.getBoundingClientRect();if(!r)return;wire({x:r.left+r.width/2,y:r.top+r.height/2},e.clientX,e.clientY);if(drag)return;
-const t=e.target===cv?hit(...xy(e))?.l:by(e.target.closest?.('.row')?.dataset.id);$('hint').textContent=t&&!isOn(t.id)?'Mask : '+t.name:PICK});
+const t=e.target===cv?hit(...xy(e))?.l:by(e.target.closest?.('.row')?.dataset.id);$('hint').textContent=t&&!isOn(t.id)?'Mask: '+t.name:PICK});
 side.addEventListener('pointerdown',e=>{const t=e.target.closest('.lasso');if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();w={x:r.left+r.width/2,y:r.top+r.height/2,sx:e.clientX,sy:e.clientY,mv:false}});
 addEventListener('pointermove',e=>{if(!w)return;if(Math.hypot(e.clientX-w.sx,e.clientY-w.sy)>8)w.mv=true;if(w.mv)wire(w,e.clientX,e.clientY)});
 addEventListener('pointerup',e=>{if(!w)return;const m=w.mv;w=null;$('wire').innerHTML='';if(!m)return pick?pickOff():pickOn();const t=document.elementFromPoint(e.clientX,e.clientY);if(t===cv)setMatte(hit(...xy(e))?.l.id,true);else setMatte(t?.closest('[data-id]')?.dataset.id,true)});
 addEventListener('pointercancel',()=>{w=null;$('wire').innerHTML=''});
 $('undo').onclick=()=>go(U,R);$('redo').onclick=()=>go(R,U);
-const delSel=()=>{const l=by(sel);if(!l)return;if(P.size){const z=(many()||l.grp?magOn():[l]).filter(o=>shapesOf(o).some(s=>s.pts.some(p=>P.has(p[4]))));if(z.some(locked))return;if(z.some(o=>o.shapes.some(s=>s.pts.filter(p=>!P.has(p[4])).length<(s.open?2:3))))return say('Une forme garde au moins 3 points, une ligne 2');z.forEach(o=>o.shapes.forEach(s=>s.pts=without(s.pts,s.open,p=>P.has(p[4]))));P.clear()}else run('del');commit();return draw()};
+const delSel=()=>{const l=by(sel);if(!l)return;if(P.size){const z=(many()||l.grp?magOn():[l]).filter(o=>shapesOf(o).some(s=>s.pts.some(p=>P.has(p[4]))));if(z.some(locked))return;if(z.some(o=>o.shapes.some(s=>s.pts.filter(p=>!P.has(p[4])).length<(s.open?2:3))))return say('A shape needs at least 3 points, a line 2');z.forEach(o=>o.shapes.forEach(s=>s.pts=without(s.pts,s.open,p=>P.has(p[4]))));P.clear()}else run('del');commit();return draw()};
 // ---------- edit menu. With a point tool it speaks of points, otherwise of objects and groups
 const shpsOf=()=>{const l=by(sel);if(!l||pen)return null;if(tool==='mag'||tool==='width'){const z=magOn();return z.length?z.flatMap(shapesOf):null}return!l.grp&&!many()&&(['sel','add','curv','del'].includes(tool)||(tool==='trans'&&ptMode()))?vis(l):null},ptsOf=()=>shpsOf()?.flatMap(s=>s.pts)||null;
 // grow the point selection by one on each side, shrink it back, or take whole outlines
@@ -885,11 +891,11 @@ let doc=Math.random();
 let copied=new Set(),nth=0;
 const copyPart=()=>{const l=by(sel),z=[],w=[];copied=new Set();for(const o of tool==='mag'||tool==='width'?magOn():[l]){const m=M(o);for(const s of o===l&&ss?vis(o):shapesOf(o)){if(!s.pts.some(p=>P.has(p[4])))continue;const full=carry(s.pts,m,s.open),dir=full.map((q,i)=>dirOf(full,i,s.open)),{ring,runs}=runsOf(s.pts,s.open);
 for(const u of runs){if(u.length<2)continue;const pts=u.map(i=>full[i].slice());u.forEach(i=>copied.add(s.pts[i][4]));if(!ring)pts.forEach((q,i)=>setDir(pts,i,true,dir[u[i]]));if(!ring)pts[pts.length-1][6]=0;const g=mag(m),n=mk({name:ring||u.length===s.pts.length?o.name:o.name+' segment',op:o.op,shapes:[{id:uid(),name:s.name,open:!ring,...only(s),soft:s.soft*g,sw:(s.sw||4)*g,style:null,...(ring||s.open?{}:{fillOn:false,strokeOn:true}),pts}]});z.push(n);w.push([n.id,ID])}}}
-if(!z.length){say('Sélectionne au moins 2 points qui se suivent');return false}
-try{localStorage.setItem('kisarisary-copie',JSON.stringify({doc,layers:z,world:w,styles:[],points:true}))}catch(e){say('Trop gros à copier');return false}nth=0;say(copied.size+' points copiés'+(z.length>1?' en '+z.length+' segments':''));return true};
+if(!z.length){say('Select at least 2 points in a row');return false}
+try{localStorage.setItem('kisarisary-copie',JSON.stringify({doc,layers:z,world:w,styles:[],points:true}))}catch(e){say('Too big to copy');return false}nth=0;say(copied.size+' points copied'+(z.length>1?' in '+z.length+' segments':''));return true};
 const inPts=()=>P.size>0&&!!shpsOf();
 const copySel=()=>{if(inPts())return copyPart();const ls=picked();if(!ls.length)return false;const all=D.layers.filter(m=>ls.some(q=>holds(q,m))),on=new Set(all.map(m=>m.id)),used=new Set(all.flatMap(m=>[m.look?.style,...m.shapes.map(s=>s.style),...Object.values(m.ov).map(o=>o.look?.style)]));
-const c={doc,layers:all.map(m=>({...m,baked:m.src&&!on.has(m.src)?baked(m):null})),world:ls.map(l=>[l.id,M(l)]),styles:D.styles.filter(t=>used.has(t.id))};try{localStorage.setItem('kisarisary-copie',JSON.stringify(c))}catch(e){say('Trop gros à copier');return false}nth=0;say(ls.length>1?ls.length+' éléments copiés':ls[0].name+' copié');return true};
+const c={doc,layers:all.map(m=>({...m,baked:m.src&&!on.has(m.src)?baked(m):null})),world:ls.map(l=>[l.id,M(l)]),styles:D.styles.filter(t=>used.has(t.id))};try{localStorage.setItem('kisarisary-copie',JSON.stringify(c))}catch(e){say('Too big to copy');return false}nth=0;say(ls.length>1?ls.length+' items copied':ls[0].name+' copied');return true};
 const clip=()=>{try{return JSON.parse(localStorage.getItem('kisarisary-copie'))}catch(e){return null}};
 const paste=place=>{const c=clip();if(!c?.layers?.length)return;const step=place?0:20*dpr/k*++nth;const same=c.doc===doc,ids=new Map(c.layers.map(m=>[m.id,uid()])),h=home(),par=h?h.grp?h.id:h.par:null,at=h?D.layers.indexOf(h)+(h.grp?1:0):0,W0=new Map(c.world);for(const t of c.styles)if(!D.styles.some(q=>q.id===t.id))D.styles.push(t);
 const z=c.layers.map(({baked:bk,...m})=>{const top=W0.has(m.id),n={...m,id:ids.get(m.id),par:top?par:ids.get(m.par)};if(m.src){if(ids.has(m.src))n.src=ids.get(m.src);else if(!same||!by(m.src)){n.src=null;n.look=null;n.ov={};n.shapes=bk}}n.matte=ids.get(m.matte)||(same&&by(m.matte)?m.matte:null);return n});
@@ -907,8 +913,8 @@ const edit=a=>{if(drag)return;EDIT[a]();ui();draw()};
 const db=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open('kisarisary',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>no(o.error);o.onsuccess=()=>{try{const t=o.result.transaction('kv',mode),q=f(t.objectStore('kv'));t.oncomplete=()=>{ok(q.result);o.result.close()};t.onerror=()=>no(t.error)}catch(e){o.result.close();no(e)}}});
 const dbGet=k=>db('readonly',s=>s.get(k)).catch(()=>null),dbSet=(k,v)=>db('readwrite',s=>s.put(v,k)).catch(()=>{});
 let file={name:null,handle:null,saved:first?last:null},recent=[];
-const dirty=()=>last!==file.saved,pname=()=>file.name||'Sans titre';
-const titleUp=()=>{const d=dirty();$('pname').textContent=pname()+(d?' •':'');$('pname').title=d?'Modifications non enregistrées':'';document.title=pname()+(d?' •':'')+' - Kisarisary'};
+const dirty=()=>last!==file.saved,pname=()=>file.name||'Untitled';
+const titleUp=()=>{const d=dirty();$('pname').textContent=pname()+(d?' •':'');$('pname').title=d?'Unsaved changes':'';document.title=pname()+(d?' •':'')+' - Kisarisary'};
 const setFile=(name,handle,saved)=>{file={name,handle,saved};dbSet('cur',file);if(handle){recent=[{name,handle},...recent.filter(q=>q.name!==name)].slice(0,6);dbSet('recent',recent)}titleUp()};
 // put a project on stage; its undo history starts there
 const load=d=>{const was=D;try{start(d)}catch(e){D=was;throw e}U=[];R=[];last=JSON.stringify(D);store();SP.clear();OPEN.clear();doc=Math.random();pen=null;pickLayer(null);live=D.layers[0]?.id;if(!by('arm'))wig=false;/*fit*/fitView();ui();view()};
@@ -921,36 +927,36 @@ const EXT=/\.json$/i,stop=e=>e?.name==='AbortError';
 const download=async(blob,name)=>{const c=window.claude&&await window.claude.use('downloads');if(c){await c.save({filename:name,data:blob});return}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9000)};
 const write=async(h,blob)=>{const w=await h.createWritable();await w.write(blob);await w.close()};
 const pickSave=async(blob,name,type,ext)=>{if(window.showSaveFilePicker)try{const h=await window.showSaveFilePicker({suggestedName:name+ext,types:[{accept:{[type]:[ext]}}]});await write(h,blob);return{name:h.name.slice(0,h.name.toLowerCase().endsWith(ext)?-ext.length:undefined),handle:h}}catch(e){if(stop(e))return null;if(e?.name!=='SecurityError')throw e}
-const a=await ask(`<h2>Nom du fichier</h2><input type="text" name="n" required value="${esc(name)}">`,[['no','Annuler'],['ok','Enregistrer']],f=>f.elements.n.select());if(a.b!=='ok')return null;const n=(a.v.n.trim()||name).replace(/[\\/:*?"<>|]/g,'-');await download(blob,n+ext);return{name:n,handle:null}};
+const a=await ask(`<h2>File name</h2><input type="text" name="n" required value="${esc(name)}">`,[['no','Cancel'],['ok','Save']],f=>f.elements.n.select());if(a.b!=='ok')return null;const n=(a.v.n.trim()||name).replace(/[\\/:*?"<>|]/g,'-');await download(blob,n+ext);return{name:n,handle:null}};
 const asBlob=()=>new Blob([last],{type:'application/json'});
-const saveAs=async()=>{try{const q=await pickSave(asBlob(),pname(),'application/json','.json');if(!q)return false;setFile(q.name,q.handle,last);say('Enregistré : '+q.name);return true}catch(e){say('Enregistrement impossible');return false}};
-const save=async()=>{if(!file.name||(!file.handle&&window.showSaveFilePicker))return saveAs();try{if(file.handle){if(await file.handle.requestPermission({mode:'readwrite'})!=='granted')return false;await write(file.handle,asBlob())}else await download(asBlob(),file.name+'.json');setFile(file.name,file.handle,last);say('Enregistré : '+file.name);return true}catch(e){if(stop(e))return false;say('Fichier introuvable : choisis où enregistrer');return saveAs()}};
-const settle=async()=>{if(!dirty())return true;const a=await ask(`<h2>Enregistrer ${esc(pname())} ?</h2><p>Sinon, les modifications faites depuis le dernier enregistrement seront perdues.</p>`,[['no','Annuler'],['drop','Ne pas enregistrer'],['save','Enregistrer']]);return a.b==='save'?save():a.b==='drop'};
-const openText=(t,name,handle)=>{try{load(JSON.parse(t))}catch(e){say('Ce fichier n\'est pas un projet Kisarisary');return}setFile(name.replace(EXT,''),handle,last);say('Projet ouvert : '+pname())};
-const openH=async h=>{try{if(await h.requestPermission({mode:'read'})!=='granted')return;const f=await h.getFile();openText(await f.text(),f.name,h)}catch(e){recent=recent.filter(q=>q.handle!==h);dbSet('recent',recent);say('Ce fichier a été déplacé ou supprimé')}};
-const open1=async()=>{if(!await settle())return;if(window.showOpenFilePicker)try{const[h]=await window.showOpenFilePicker({types:[{description:'Projet Kisarisary',accept:{'application/json':['.json']}}]});return openH(h)}catch(e){if(stop(e))return}$('file').click()};
+const saveAs=async()=>{try{const q=await pickSave(asBlob(),pname(),'application/json','.json');if(!q)return false;setFile(q.name,q.handle,last);say('Saved: '+q.name);return true}catch(e){say('Could not save');return false}};
+const save=async()=>{if(!file.name||(!file.handle&&window.showSaveFilePicker))return saveAs();try{if(file.handle){if(await file.handle.requestPermission({mode:'readwrite'})!=='granted')return false;await write(file.handle,asBlob())}else await download(asBlob(),file.name+'.json');setFile(file.name,file.handle,last);say('Saved: '+file.name);return true}catch(e){if(stop(e))return false;say('File not found: choose where to save');return saveAs()}};
+const settle=async()=>{if(!dirty())return true;const a=await ask(`<h2>Save ${esc(pname())}?</h2><p>Otherwise, changes made since the last save will be lost.</p>`,[['no','Cancel'],['drop','Don\'t save'],['save','Save']]);return a.b==='save'?save():a.b==='drop'};
+const openText=(t,name,handle)=>{try{load(JSON.parse(t))}catch(e){say('This file is not a Kisarisary project');return}setFile(name.replace(EXT,''),handle,last);say('Project opened: '+pname())};
+const openH=async h=>{try{if(await h.requestPermission({mode:'read'})!=='granted')return;const f=await h.getFile();openText(await f.text(),f.name,h)}catch(e){recent=recent.filter(q=>q.handle!==h);dbSet('recent',recent);say('This file was moved or deleted')}};
+const open1=async()=>{if(!await settle())return;if(window.showOpenFilePicker)try{const[h]=await window.showOpenFilePicker({types:[{description:'Kisarisary project',accept:{'application/json':['.json']}}]});return openH(h)}catch(e){if(stop(e))return}$('file').click()};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)openText(await f.text(),f.name,null)};
 // ---------- project settings
-const SIZES=[['720p HD',1280,720],['1080p Full HD',1920,1080],['1440p QHD',2560,1440],['4K UHD',3840,2160],['4K DCI (cinéma)',4096,2160],['2K DCI (cinéma)',2048,1080],['Vertical 9:16',1080,1920],['Carré 1:1',1080,1080],['Portrait 4:5',1080,1350]];
+const SIZES=[['720p HD',1280,720],['1080p Full HD',1920,1080],['1440p QHD',2560,1440],['4K UHD',3840,2160],['4K DCI (cinema)',4096,2160],['2K DCI (cinema)',2048,1080],['Vertical 9:16',1080,1920],['Square 1:1',1080,1080],['Portrait 4:5',1080,1350]];
 const settings=async(fresh)=>{const{w,h}=fresh?{w:1920,h:1080}:D.size;
-const a=await ask(`<h2>${fresh?'Nouveau projet':'Project settings'}</h2>${fresh?'<div class="f"><label for="sN">Nom</label><input type="text" id="sN" name="n" value="Sans titre"></div>':''}
-<div class="f"><label for="sP">Preset</label><select id="sP">${SIZES.map(([n,a,b],i)=>`<option value="${i}">${n}, ${a} x ${b}</option>`).join('')}<option value="">Personnalisé</option></select></div>
-<div class="f"><label for="sW">Taille</label><div class="wh"><input type="number" id="sW" name="w" min="16" max="8192" step="1" required value="${w}" aria-label="Largeur en pixels"><span>x</span><input type="number" id="sH" name="h" min="16" max="8192" step="1" required value="${h}" aria-label="Hauteur en pixels"><button type="button" class="ic" id="sX" aria-label="Inverser largeur et hauteur" title="Inverser largeur et hauteur">${I('<path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>')}</button></div></div>
-${fresh?'':'<label class="ck"><input type="checkbox" name="fit">Agrandir ou réduire le dessin avec le cadre</label>'}`,[['no','Annuler'],['ok',fresh?'Créer':'OK']],f=>{const P=$('sP'),x=$('sW'),y=$('sH'),sync=()=>{const i=SIZES.findIndex(q=>q[1]===+x.value&&q[2]===+y.value);P.value=i<0?'':i};sync();
+const a=await ask(`<h2>${fresh?'New project':'Project settings'}</h2>${fresh?'<div class="f"><label for="sN">Name</label><input type="text" id="sN" name="n" value="Untitled"></div>':''}
+<div class="f"><label for="sP">Preset</label><select id="sP">${SIZES.map(([n,a,b],i)=>`<option value="${i}">${n}, ${a} x ${b}</option>`).join('')}<option value="">Custom</option></select></div>
+<div class="f"><label for="sW">Size</label><div class="wh"><input type="number" id="sW" name="w" min="16" max="8192" step="1" required value="${w}" aria-label="Width in pixels"><span>x</span><input type="number" id="sH" name="h" min="16" max="8192" step="1" required value="${h}" aria-label="Height in pixels"><button type="button" class="ic" id="sX" aria-label="Swap width and height" title="Swap width and height">${I('<path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>')}</button></div></div>
+${fresh?'':'<label class="ck"><input type="checkbox" name="fit">Scale the drawing with the frame</label>'}`,[['no','Cancel'],['ok',fresh?'Create':'OK']],f=>{const P=$('sP'),x=$('sW'),y=$('sH'),sync=()=>{const i=SIZES.findIndex(q=>q[1]===+x.value&&q[2]===+y.value);P.value=i<0?'':i};sync();
 P.onchange=()=>{if(P.value!==''){x.value=SIZES[P.value][1];y.value=SIZES[P.value][2]}};x.oninput=y.oninput=sync;$('sX').onclick=()=>{[x.value,y.value]=[y.value,x.value];sync()};if(fresh)$('sN').select()});
 return a.b==='ok'?a.v:null};
 const setSize=(w,h,fit)=>{const o=D.size;if(w===o.w&&h===o.h)return;if(fit){const z=Math.min(w/o.w,h/o.h),lv=l=>l.src?1+lv(by(l.src)):0;shift([...D.layers.filter(l=>l.grp),...D.layers.filter(l=>!l.grp).sort((a,b)=>lv(a)-lv(b))].map(l=>[l,M(l)]),[z,0,0,z,CX-CX*z,CY-CY*z])}D.size={w,h};fitView();commit();view()};
 // the picture inside the frame, at its real size, without handles
 const picture=()=>{const o=[W,H,k,ox,oy],{w,h}=D.size,c=document.createElement('canvas');c.width=W=w;c.height=H=h;k=1;ox=w/2-CX;oy=h/2-CY;try{level(c.getContext('2d'),null,0)}finally{[W,H,k,ox,oy]=o;draw()}return c};
 const FILE={new:async()=>{if(!await settle())return;const v=await settings(true);if(!v)return;load({n:1,size:v,styles:[],layers:[]});setFile(v.n.trim()||null,null,last)},open:open1,save,saveAs,
-revert:async()=>{const a=await ask(`<h2>Revenir à la version enregistrée ?</h2><p>Les modifications faites depuis sur ${esc(pname())} seront perdues.</p>`,[['no','Annuler'],['ok','Revenir']]);if(a.b==='ok'){const t=file.saved;load(JSON.parse(t));setFile(file.name,file.handle,last)}},
-png:async()=>{const b=await new Promise(ok=>picture().toBlob(ok,'image/png'));if(!b)return say('Export impossible à cette taille');try{const q=await pickSave(b,pname(),'image/png','.png');if(q)say('Image exportée : '+q.name)}catch(e){say('Export impossible')}},
+revert:async()=>{const a=await ask(`<h2>Revert to the saved version?</h2><p>Changes made to ${esc(pname())} since then will be lost.</p>`,[['no','Cancel'],['ok','Revert']]);if(a.b==='ok'){const t=file.saved;load(JSON.parse(t));setFile(file.name,file.handle,last)}},
+png:async()=>{const b=await new Promise(ok=>picture().toBlob(ok,'image/png'));if(!b)return say('Cannot export at this size');try{const q=await pickSave(b,pname(),'image/png','.png');if(q)say('Image exported: '+q.name)}catch(e){say('Could not export')}},
 settings:async()=>{const v=await settings();if(v)setSize(Math.round(+v.w),Math.round(+v.h),!!v.fit)},
-demo:async()=>{if(!await settle())return;load(demo());setFile('Démo',null,last)}};
-const mac=/Mac|iP/.test(navigator.platform),key=(k,sh)=>mac?(sh?'⇧':'')+'⌘'+k:'Ctrl+'+(sh?'Maj+':'')+k;
+demo:async()=>{if(!await settle())return;load(demo());setFile('Demo',null,last)}};
+const mac=/Mac|iP/.test(navigator.platform),key=(k,sh)=>mac?(sh?'⇧':'')+'⌘'+k:'Ctrl+'+(sh?'Shift+':'')+k;
 const it=(a,t,k='',off)=>`<button role="menuitem" data-f="${a}"${off?' disabled':''}><span>${t}</span><kbd>${k}</kbd></button>`;
-const MENUS={fileB:()=>it('new','Nouveau projet…')+it('open','Ouvrir…',key('O'))+(recent.length&&window.showOpenFilePicker?'<hr><p>Récents</p>'+recent.map((q,i)=>it('r'+i,esc(q.name))).join(''):'')+'<hr>'+it('save','Save',key('S'))+it('saveAs','Save as…',key('S',1))+it('revert','Revenir à la version enregistrée','',!file.name||!file.saved||!dirty())+'<hr>'+it('png','Exporter en PNG…')+'<hr>'+it('settings','Project settings…')+it('demo','Charger la démo'),
-editB:()=>{const l=by(sel),p=ptsOf(),w=p?' (points)':'';return it('undo','Undo',key('Z'),!U.length&&!pen)+it('redo','Redo',key('Z',1),!R.length)+'<hr>'+it('cut','Cut'+(p&&P.size?' (points)':''),key('X'),!l)+it('copy','Copy'+(p&&P.size?' (points)':''),key('C'),!l)+it('paste','Paste',key('V'),!clip())+it('place','Paste in place',key('V',1),!clip())+it('dup','Duplicate',key('D'),!l)+it('del','Delete'+(P.size?' (points)':''),mac?'⌫':'Suppr',!l)+'<hr>'+it('all','Select all'+w,key('A'),!p&&!D.layers.length)+it('none','Deselect all'+(P.size?' (points)':''),key('A',1),!l)+it('inv','Invert selection'+w,key('I',1),!p&&!D.layers.length)+'<hr>'+it('grow','Expand selection','&gt;',!p||!P.size)+it('shrink','Shrink selection','&lt;',!p||!P.size)+it('conn','Select connected',key('L'),!p||!P.size)+'<hr>'+it('group','Group',key('G'),!l)+it('ungroup','Ungroup',key('G',1),!picked().some(q=>q.grp))}};
+const MENUS={fileB:()=>it('new','New project…')+it('open','Open…',key('O'))+(recent.length&&window.showOpenFilePicker?'<hr><p>Recent</p>'+recent.map((q,i)=>it('r'+i,esc(q.name))).join(''):'')+'<hr>'+it('save','Save',key('S'))+it('saveAs','Save as…',key('S',1))+it('revert','Revert to saved','',!file.name||!file.saved||!dirty())+'<hr>'+it('png','Export PNG…')+'<hr>'+it('settings','Project settings…')+it('demo','Load demo'),
+editB:()=>{const l=by(sel),p=ptsOf(),w=p?' (points)':'';return it('undo','Undo',key('Z'),!U.length&&!pen)+it('redo','Redo',key('Z',1),!R.length)+'<hr>'+it('cut','Cut'+(p&&P.size?' (points)':''),key('X'),!l)+it('copy','Copy'+(p&&P.size?' (points)':''),key('C'),!l)+it('paste','Paste',key('V'),!clip())+it('place','Paste in place',key('V',1),!clip())+it('dup','Duplicate',key('D'),!l)+it('del','Delete'+(P.size?' (points)':''),mac?'⌫':'Del',!l)+'<hr>'+it('all','Select all'+w,key('A'),!p&&!D.layers.length)+it('none','Deselect all'+(P.size?' (points)':''),key('A',1),!l)+it('inv','Invert selection'+w,key('I',1),!p&&!D.layers.length)+'<hr>'+it('grow','Expand selection','&gt;',!p||!P.size)+it('shrink','Shrink selection','&lt;',!p||!P.size)+it('conn','Select connected',key('L'),!p||!P.size)+'<hr>'+it('group','Group',key('G'),!l)+it('ungroup','Ungroup',key('G',1),!picked().some(q=>q.grp))}};
 let menuB=null;
 const menuOff=()=>{$('menu').hidden=true;if(menuB)$(menuB).setAttribute('aria-expanded',false);menuB=null};
 const menuOn=b=>{menuOff();menuB=b;const m=$('menu'),r=$(b).getBoundingClientRect();m.setAttribute('aria-label',$(b).textContent);m.innerHTML=MENUS[b]();m.hidden=false;m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=r.bottom+3+'px';$(b).setAttribute('aria-expanded',true);m.querySelector('button:enabled')?.focus()};
