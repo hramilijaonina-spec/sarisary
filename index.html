@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.41, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.42, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -27,6 +27,7 @@ h1{font-size:14px;font-weight:600;margin:0 6px 0 0;flex:none;white-space:nowrap}
 #menu button{display:flex;width:100%;justify-content:space-between;gap:24px;align-items:center;border:0;background:none;text-align:left;border-radius:4px}#menu button:hover:enabled,#menu button:focus{background:var(--sel);outline:0}#menu kbd{font:inherit;color:var(--dim)}@media(pointer:coarse){#menu kbd{display:none}}#menu p{margin:4px 8px 2px;color:var(--dim)}#menu hr{margin:4px 0}#menu button span{overflow:hidden;text-overflow:ellipsis}
 dialog{background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(380px,calc(100vw - 32px));box-shadow:0 12px 40px #000a}dialog::backdrop{background:#0009}
 dialog h2{font-size:15px;font-weight:600;margin:0 0 12px}dialog p{margin:0 0 12px}dialog .bs{justify-content:flex-end;margin:14px 0 0}dialog .go{background:var(--acc);color:var(--on);border-color:var(--acc)}
+input[type=color]{width:var(--b);height:var(--b);padding:2px;border:1px solid var(--line);border-radius:5px;background:var(--field);flex:none;cursor:pointer}
 input[type=number]{height:var(--b);font-size:var(--in);border:1px solid var(--line);border-radius:5px;background:var(--field);padding:0 8px;width:100%}.wh{display:flex;gap:6px;align-items:center}
 h1 small{font-size:12px;font-weight:400;color:var(--dim)}
 #opt{display:flex;align-items:center;gap:6px;min-height:calc(var(--b) + 9px);padding:4px max(12px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px));border-block:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -94,7 +95,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.41</small></h1>
+<h1>Kisarisary <small>V0.2.42</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -166,7 +167,7 @@ shapes:(l.shapes||[]).filter(s=>Array.isArray(s.pts)&&s.pts.length>(s.open?1:2))
 const m=new Map(layers.map(l=>[l.id,l]));for(const l of layers){if(!m.has(l.matte)||l.matte===l.id)l.matte=null;let s=l,c=0;while(s&&s.src&&c++<=layers.length)s=m.get(s.src);if(l.src&&(!m.has(l.src)||c>layers.length)){l.src=null}if(l.src||l.grp)l.shapes=[];if(l.grp)l.src=l.look=null}
 for(const l of layers){let p=l,c=0;while(p&&p.par&&c++<=layers.length)p=m.get(p.par);if(l.par&&(c>layers.length||!m.get(l.par)?.grp))l.par=null;if(m.get(l.src)?.grp)l.src=null}
 const px=(v,z)=>Math.round(Math.max(16,Math.min(8192,num(v,z))));
-const all=tree(uniq(split(layers),()=>n++));return{n,size:{w:px(d.size?.w,1920),h:px(d.size?.h,1080)},styles,layers:all}};
+const all=tree(uniq(split(layers),()=>n++));return{n,size:{w:px(d.size?.w,1920),h:px(d.size?.h,1080)},bg:/^#[0-9a-f]{6}$/i.test(d.bg)?d.bg:null,styles,layers:all}};
 // up to V0.2.10 a layer could hold several shapes: it becomes a group of objects, and so do its copies
 const split=ls=>{const m=new Map(ls.map(l=>[l.id,l])),root=l=>l.src?root(m.get(l.src)):l,o=[];
 for(const l of ls){o.push(l);const r=root(l);if(l.grp||r.shapes.slice(1).every(s=>s.sub))continue;const src=l.src,own=l.shapes;l.shapes=[];l.src=null;l.was=[own,src]}
@@ -349,7 +350,7 @@ if(layer){if(l.grp){t=POOL[n]??=document.createElement('canvas').getContext('2d'
 if(mask){const k0=tmp(0);stencil(k0,m,1,l.bs&&!l.inv);for(const g of around(m,l))cutBy(k0,by(g.matte),g.inv,1,g.bs);t.globalCompositeOperation=l.inv?'destination-out':'destination-in';t.drawImage(k0.canvas,0,0);t.globalCompositeOperation='source-over'}}
 c.save();if(clips)for(const[g,no]of clips){const p=union(g);if(no){p.rect(-9,-9,W+18,H+18);c.clip(p,'evenodd')}else c.clip(p)}
 if(layer||!l.grp)c.globalAlpha=l.op;if(layer)c.drawImage(t.canvas,0,0);else if(l.grp){if(l.op<1)c.globalAlpha=1;level(c,l.id,n+1)}else paint(c,l);c.restore()}};
-const render=()=>{if(!W)return;if(snap)snap.old=true;cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.clearRect(0,0,W,H);
+const render=()=>{if(!W)return;if(snap)snap.old=true;cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.clearRect(0,0,W,H);backdrop(cx);
 level(cx,null,0);
 {const{w,h}=D.size,x=(CX-w/2)*k+ox,y=(CY-h/2)*k+oy;cx.beginPath();cx.rect(0,0,W,H);cx.rect(x,y,w*k,h*k);cx.fillStyle='#17171999';cx.fill('evenodd');cx.lineWidth=dpr;cx.strokeStyle='#d8d8de';cx.strokeRect(x,y,w*k,h*k)}
 if(wig)return;
@@ -774,7 +775,7 @@ $('pal').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape')
 // while the picker is open the canvas is a sampler: ring with the new colour on top, the starting colour below
 let snap=null;
 const colorAt=(x,y)=>{if(!snap){snap=document.createElement('canvas').getContext('2d',{willReadFrequently:true});snap.old=true}const c=snap;if(c.canvas.width!==W||c.canvas.height!==H){c.canvas.width=W;c.canvas.height=H;c.old=true}
-if(c.old){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);level(c,null,0);c.old=false}
+if(c.old){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);backdrop(c);level(c,null,0);c.old=false}
 const[r,g,b,a]=c.getImageData(Math.round(x),Math.round(y),1,1).data;return a<128?null:'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('')};
 const loupe=(e,take)=>{const up=e.pointerType==='touch'?64:0,q=cv.getBoundingClientRect(),X=e.clientX,Y=e.clientY-up,c=colorAt((X-q.left)*dpr,(Y-q.top)*dpr),L=$('loupe');
 if(take&&c&&c!==pc.c){const z=toHsv(c);pc.hsv=[z[0]??pc.hsv[0],z[1],z[2]];palSet(c)}
@@ -1005,20 +1006,25 @@ const open1=async()=>{if(!await settle())return;if(window.showOpenFilePicker)try
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)openText(await f.text(),f.name,null)};
 // ---------- project settings
 const SIZES=[['720p HD',1280,720],['1080p Full HD',1920,1080],['1440p QHD',2560,1440],['4K UHD',3840,2160],['4K DCI (cinema)',4096,2160],['2K DCI (cinema)',2048,1080],['Vertical 9:16',1080,1920],['Square 1:1',1080,1080],['Portrait 4:5',1080,1350]];
-const settings=async(fresh)=>{const{w,h}=fresh?{w:1920,h:1080}:D.size;
+const settings=async(fresh)=>{const was=fresh?null:D.bg,b0=was||'#ffffff';const{w,h}=fresh?{w:1920,h:1080}:D.size;
 const a=await ask(`<h2>${fresh?'New project':'Project settings'}</h2>${fresh?'<div class="f"><label for="sN">Name</label><input type="text" id="sN" name="n" value="Untitled"></div>':''}
 <div class="f"><label for="sP">Preset</label><select id="sP">${SIZES.map(([n,a,b],i)=>`<option value="${i}">${n}, ${a} x ${b}</option>`).join('')}<option value="">Custom</option></select></div>
 <div class="f"><label for="sW">Size</label><div class="wh"><input type="number" id="sW" name="w" min="16" max="8192" step="1" required value="${w}" aria-label="Width in pixels"><span>x</span><input type="number" id="sH" name="h" min="16" max="8192" step="1" required value="${h}" aria-label="Height in pixels"><button type="button" class="ic" id="sX" aria-label="Swap width and height" title="Swap width and height">${I('<path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>')}</button></div></div>
+<div class="f"><label for="sB">Background</label><div class="wh"><input type="checkbox" id="sBo" aria-label="Turn background on"${was?' checked':''}><input type="color" id="sB" value="${b0}"><input type="text" id="sBh" value="${b0}" maxlength="7" spellcheck="false" aria-label="Background hex value"></div></div>
 ${fresh?'':'<label class="ck"><input type="checkbox" name="fit">Scale the drawing with the frame</label>'}`,[['no','Cancel'],['ok',fresh?'Create':'OK']],f=>{const P=$('sP'),x=$('sW'),y=$('sH'),sync=()=>{const i=SIZES.findIndex(q=>q[1]===+x.value&&q[2]===+y.value);P.value=i<0?'':i};sync();
-P.onchange=()=>{if(P.value!==''){x.value=SIZES[P.value][1];y.value=SIZES[P.value][2]}};x.oninput=y.oninput=sync;$('sX').onclick=()=>{[x.value,y.value]=[y.value,x.value];sync()};if(fresh)$('sN').select()});
-return a.b==='ok'?a.v:null};
+P.onchange=()=>{if(P.value!==''){x.value=SIZES[P.value][1];y.value=SIZES[P.value][2]}};x.oninput=y.oninput=sync;$('sX').onclick=()=>{[x.value,y.value]=[y.value,x.value];sync()};
+const on=$('sBo'),b=$('sB'),t=$('sBh'),show=()=>{if(!fresh){D.bg=on.checked?b.value:null;draw()}};on.onchange=show;b.oninput=()=>{t.value=b.value;on.checked=true;show()};t.onfocus=()=>t.select();
+t.oninput=()=>{const m=/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(t.value.trim());if(m){b.value='#'+(m[1].length===3?[...m[1]].map(c=>c+c).join(''):m[1]).toLowerCase();on.checked=true;show()}};t.onblur=()=>t.value=b.value;f.bgOf=()=>on.checked?b.value:null;if(fresh)$('sN').select()});
+const f=$('dlg').firstElementChild,bg=f.bgOf();if(a.b!=='ok'){if(!fresh){D.bg=was;draw()}return null}return{...a.v,bg}};
 const setSize=(w,h,fit)=>{const o=D.size;if(w===o.w&&h===o.h)return;if(fit){const z=Math.min(w/o.w,h/o.h),lv=l=>l.src?1+lv(by(l.src)):0;shift([...D.layers.filter(l=>l.grp),...D.layers.filter(l=>!l.grp).sort((a,b)=>lv(a)-lv(b))].map(l=>[l,M(l)]),[z,0,0,z,CX-CX*z,CY-CY*z])}D.size={w,h};fitView();commit();view()};
 // the picture inside the frame, at its real size, without handles
-const picture=()=>{const o=[W,H,k,ox,oy],{w,h}=D.size,c=document.createElement('canvas');c.width=W=w;c.height=H=h;k=1;ox=w/2-CX;oy=h/2-CY;try{level(c.getContext('2d'),null,0)}finally{[W,H,k,ox,oy]=o;draw()}return c};
-const FILE={new:async()=>{if(!await settle())return;const v=await settings(true);if(!v)return;load({n:1,size:v,styles:[],layers:[]});setFile(v.n.trim()||null,null,last)},open:open1,save,saveAs,import:()=>$('imp').click(),
+// null: no background, the exported picture stays transparent
+const backdrop=c=>{if(!D.bg)return;const{w,h}=D.size;c.fillStyle=D.bg;c.fillRect((CX-w/2)*k+ox,(CY-h/2)*k+oy,w*k,h*k)};
+const picture=()=>{const o=[W,H,k,ox,oy],{w,h}=D.size,c=document.createElement('canvas');c.width=W=w;c.height=H=h;k=1;ox=w/2-CX;oy=h/2-CY;try{const t=c.getContext('2d');backdrop(t);level(t,null,0)}finally{[W,H,k,ox,oy]=o;draw()}return c};
+const FILE={new:async()=>{if(!await settle())return;const v=await settings(true);if(!v)return;load({n:1,size:v,bg:v.bg,styles:[],layers:[]});setFile(v.n.trim()||null,null,last)},open:open1,save,saveAs,import:()=>$('imp').click(),
 revert:async()=>{const a=await ask(`<h2>Revert to the saved version?</h2><p>Changes made to ${esc(pname())} since then will be lost.</p>`,[['no','Cancel'],['ok','Revert']]);if(a.b==='ok'){const t=file.saved;load(JSON.parse(t));setFile(file.name,file.handle,last)}},
 png:async()=>{const b=await new Promise(ok=>picture().toBlob(ok,'image/png'));if(!b)return say('Cannot export at this size');try{const q=await pickSave(b,pname(),'image/png','.png');if(q)say('Image exported: '+q.name)}catch(e){say('Could not export')}},
-settings:async()=>{const v=await settings();if(v)setSize(Math.round(+v.w),Math.round(+v.h),!!v.fit)},
+settings:async()=>{const v=await settings();if(!v)return;D.bg=v.bg;setSize(Math.round(+v.w),Math.round(+v.h),!!v.fit);commit();draw()},
 demo:async()=>{if(!await settle())return;load(demo());setFile('Demo',null,last)}};
 // ---------- import: pictures, and SVG drawings turned into editable objects
 const PICT=/^data:image\/(png|jpeg|webp|gif|avif|bmp|svg\+xml)[;,]/i;
