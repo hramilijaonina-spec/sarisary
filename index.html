@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.43, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.44, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -95,7 +95,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.43</small></h1>
+<h1>Kisarisary <small>V0.2.44</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -576,7 +576,7 @@ if(l){const n=near(l,x,y,touch?14:9);if(n){P=new Set([n.p[4]]);drag=grab(l,x,y,[
 }
 const f=onLine(x,y);if(f){if(locked(f.o))return;const id=D.n++;addOn(f.o.shapes.find(s=>s.id===f.s.id).pts,f.j,f.p,id,f.s.open);if(f.o===l)P=new Set([id]);const q=f.o.shapes[0].pts.find(q=>q[4]===id);drag=grab(f.o,x,y,[[f.s.id,id,q[0],q[1]]]);return}
 const q=[...w,0,1];pen=[q];drag={x,y,pen:q};opt()},
-curv(l,x,y){if(l){const n=near(l,x,y),t=onTan(l,x,y);if(t&&(!n||t.d<n.d)){drag={x,y,l,tan:t.t,split:mod==='sub'};return}if(n&&mod==='sub'){const p=n.p,pk=p[2]||p[3]<.05;P=new Set([p[4]]);if(pk)smooth(l,P);else setPt(l,n.s.id,p[4],{2:1});commit();return}if(n){if(!P.has(n.p[4]))P=new Set([n.p[4]]);drag={x,y,l,cv:vis(l).flatMap(s=>s.pts.filter(p=>P.has(p[4])).map(p=>[s.id,p[4],p[2]?0:p[3],broken(p)?p[9]:-1]))};return}}tap(x,y)},
+curv(l,x,y){if(l){const n=near(l,x,y),t=onTan(l,x,y);if(t&&(!n||t.d<n.d)){drag={x,y,l,tan:t.t,split:mod==='sub'};return}if(n&&mod==='sub'){const p=n.p,pk=p[2]||p[3]<.05;if(!P.has(p[4]))P=new Set([p[4]]);if(pk)smooth(l,P);else for(const s of vis(l))for(const q of s.pts)if(P.has(q[4]))setPt(l,s.id,q[4],{2:1});commit();return}if(n){if(!P.has(n.p[4]))P=new Set([n.p[4]]);drag={x,y,l,cv:vis(l).flatMap(s=>s.pts.filter(p=>P.has(p[4])).map(p=>[s.id,p[4],p[2]?0:p[3],broken(p)?p[9]:-1]))};return}}tap(x,y)},
 del(l,x,y){const n=l&&near(l,x,y);if(!n)return tap(x,y);if(locked(l))return;const s=l.shapes.find(s=>s.id===n.s.id);if(s.pts.length<(s.open?3:4))return say(s.open?'A line needs at least 2 points':'A shape needs at least 3 points');s.pts=without(s.pts,s.open,p=>p[4]===n.p[4]);P.clear();commit()},
 free(l,x,y){drag={x,y,free:[[(x-ox)/k,(y-oy)/k,press]]}},
 shape(l,x,y){const p=[(x-ox)/k,(y-oy)/k];drag={x,y,prev:shapePts(...p,...p)}},
