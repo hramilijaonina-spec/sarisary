@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.31, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.32, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -79,6 +79,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}@me
 .nm{flex:1;display:flex;align-items:center;gap:8px;text-align:left;padding:0 8px 0 2px}ul ul .nm{padding-left:6px}
 .nm i{width:16px;height:16px;border-radius:4px;flex:none;border:1px solid #0003}
 .ren{flex:1;min-width:0;height:24px;padding:0 6px;font:inherit;user-select:text;-webkit-user-select:text}
+input[type=range]+output{cursor:text;border-radius:4px}input[type=range]+output:hover{background:var(--field);box-shadow:0 0 0 1px var(--line)}output input.ren{width:44px;height:22px;padding:0 4px;text-align:right}.f output input.ren{width:42px;margin-left:-8px}
 .nm span{flex:1;overflow:hidden;text-overflow:ellipsis}.nm b{flex:0 0 auto;max-width:100%;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .nm em{flex:1 1 0;text-align:right;font-style:normal;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .row .nm[aria-pressed]{background:none;color:inherit}
@@ -91,7 +92,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.31</small></h1>
+<h1>Kisarisary <small>V0.2.32</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -627,7 +628,7 @@ const TL=[['Draw',[
 const info=Object.fromEntries(TL.flatMap(g=>g[1]).map(t=>[t[0],t]));
 $('tools').innerHTML=TL.map(([g,t])=>`<h2>${g}</h2><div>${t.map(([i,n,s,,c])=>`<button class="ic" data-t="${i}" aria-label="${n}" title="${n} (${s})">${c}</button>`).join('')}</div>`).join('');
 const modes=()=>`<div class="g">${[['new','Nouvelle sélection','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/>'],['add','Ajouter à la sélection (Shift)','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/><path d="M12 8v8M8 12h8"/>'],['sub','Soustraire de la sélection (Option / Alt)','<path d="M4 4h16v16H4Z" stroke-dasharray="3 3"/><path d="M8 12h8"/>']].map(([m,n,d])=>`<button class="ic" data-m="${m}" aria-pressed="${cur.mode===m}" aria-label="${n}" title="${n}">${I(d)}</button>`).join('')}</div>`;
-const wbar=()=>colr('curS',cur.stroke,'Couleur du stroke')+`<label for="curW">Width</label><input type="range" id="curW" min="1" max="80" value="${cur.sw}"><output>${cur.sw}</output>`;
+const wbar=()=>colr('curS',cur.stroke,'Couleur du stroke')+`<label for="curW">Width</label><input type="range" id="curW" min="1" max="${Math.max(80,cur.sw)}" value="${cur.sw}"><output>${cur.sw}</output>`;
 const saveCur=()=>{try{localStorage.setItem('kisarisary-outils',JSON.stringify({fh:cur.fh,tol:cur.tol,fill:cur.fill,stroke:cur.stroke,sw:cur.sw}))}catch(e){}};
 try{const z=JSON.parse(localStorage.getItem('kisarisary-outils'));if(z){Object.assign(cur.fh,z.fh);cur.tol=num(z.tol,5);cur.sw=num(z.sw,8);if(/^#[0-9a-f]{6}$/i.test(z.stroke))cur.stroke=z.stroke;if(/^#[0-9a-f]{6}$/i.test(z.fill))cur.fill=z.fill}}catch(e){}
 // the "..." settings of the freehand tool
@@ -716,7 +717,7 @@ const no=m=>{if(!pick)return say(m);clearTimeout(st);$('hint').textContent=m+'. 
 if(!ls.length||(!t&&!pick))return;if(!t)return no('Rien ici');if(ls.some(l=>l.id===t))return no('Un objet ne peut pas être son propre mask');for(const l of ls)if(!canMask(l,by(t)))return no(holds(l,by(t))||holds(by(t),l)?'Un groupe ne peut pas être le mask de ce qu\'il contient':by(t).name+' dépend déjà de '+l.name+' : le mask tournerait en boucle');pickOff();for(const l of ls)l.matte=t;commit();draw()};
 
 const eye=v=>I(`<path d="M3 12q9-12 18 0-9 12-18 0Z"/>${v?'<circle cx="12" cy="12" r="3" fill="currentColor"/>':'<path d="m5 19 14-14"/>'}`);
-const rng=(id,t,v,mn,mx,u='')=>`<div class="f"><label for="${id}">${t}</label><input type="range" id="${id}" min="${mn}" max="${mx}" value="${Math.round(v)}"><output>${Math.round(v)}${u}</output></div>`;
+const rng=(id,t,v,mn,mx,u='')=>`<div class="f"><label for="${id}">${t}</label><input type="range" id="${id}" min="${mn}" max="${id==='op'?mx:Math.max(mx,Math.round(v))}" value="${Math.round(v)}"><output>${Math.round(v)}${u}</output></div>`;
 const btn=(x,n,d,off)=>`<button class="ic" data-a="${x}" aria-label="${n}" title="${n}"${off?' disabled':''}>${I(d)}</button>`;
 const UP='<path d="M12 20V4M6 10l6-6 6 6"/>',DN='<path d="M12 4v16M6 14l6 6 6-6"/>',BIN='<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15"/>',DUP='<rect x="3" y="3" width="13" height="13"/><path d="M20 8v13H8"/>';
 const cks=(id,on,n)=>`<input type="checkbox" id="${id}" aria-label="${n}"${on?' checked':''}>`,colr=(id,v,n)=>`<button type="button" class="sw" id="${id}" aria-label="${n}" title="${n}" value="${esc(v)}" style="--c:${esc(v)}"></button>`;
@@ -836,6 +837,12 @@ addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.p)return;dg.x=e.clie
 addEventListener('pointerup',e=>{if(dg&&e.pointerId===dg.p)dgEnd(true)});addEventListener('pointercancel',()=>dgEnd(false));
 $('tree').addEventListener('touchmove',e=>{if(dg?.on)e.preventDefault()},{passive:false});$('tree').addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&dg?.on){e.stopImmediatePropagation();dg.at=null;dgEnd(false)}},true);
+// click on the number beside a slider: type the value. Widths and soft edge may go past the end of the slider
+addEventListener('click',e=>{const o=e.target.closest?.('output'),g=o?.previousElementSibling;if(!g||g.type!=='range'||g.disabled||o.querySelector('input'))return;
+const i=document.createElement('input'),was=o.textContent,unit=was.replace(/[-\d.,]/g,'');Object.assign(i,{type:'text',inputMode:'decimal',className:'ren',value:parseFloat(was)});i.setAttribute('aria-label','Valeur');o.textContent='';o.append(i);i.focus();i.select();let on=true;
+const end=ok=>{if(!on)return;on=false;const v=Math.round(parseFloat(i.value.replace(',','.')));o.textContent=was;if(!ok||!Number.isFinite(v)||v===parseFloat(was)||!g.isConnected)return;if(v>+g.max&&/^(curW|sw|soft)$/.test(g.id))g.max=Math.min(v,500);g.value=v;o.textContent=g.value+unit;g.dispatchEvent(new Event('input',{bubbles:true}));
+const done=()=>g.dispatchEvent(new Event('change',{bubbles:true}));if(down)addEventListener('pointerup',()=>setTimeout(done),{once:true});else done()};
+i.onblur=()=>end(true);i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();end(e.key==='Enter')}}});
 let w=null;
 const wire=(a,x,y)=>{$('wire').innerHTML=`<path d="M${a.x} ${a.y}L${x} ${y}" stroke="var(--acc)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="7" fill="var(--acc)"/>`};
 addEventListener('pointermove',e=>{if(!pick||w||e.pointerType==='touch')return;const r=$('lasso')?.getBoundingClientRect();if(!r)return;wire({x:r.left+r.width/2,y:r.top+r.height/2},e.clientX,e.clientY);if(drag)return;
