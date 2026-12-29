@@ -4,7 +4,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.40, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.40.1, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:36px;--fs:13px;--in:16px;--z:.85}
@@ -93,7 +93,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.40</small></h1>
+<h1>Kisarisary <small>V0.2.40.1</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -841,6 +841,7 @@ const side=$('side');
 const links=()=>{const box=$('layers'),q=box.getBoundingClientRect(),g=new Map(),row=l=>{for(const m of[l,...up2(l)]){const e=$('tree').querySelector(`.row[data-id="${CSS.escape(m.id)}"]`);if(e)return e}return null};$('links').innerHTML='';if(!q.width)return;
 const at=e=>{const r=e.getBoundingClientRect();return{y:r.top-q.top+box.scrollTop+r.height/2,x:e.querySelector('[data-eye]').getBoundingClientRect().left-q.left+1}};
 for(const l of D.layers){const o=l.src&&by(l.src);if(!o)continue;const a=row(l),b=row(o);if(!a||!b||a===b)continue;if(!g.has(b))g.set(b,{to:at(b),from:new Map(),hot:false});const z=g.get(b);z.from.set(a,at(a));if(isOn(l.id)||isOn(o.id))z.hot=true}
+if(!g.size)return;
 const z=[...g.values()].map(v=>{const y=[v.to.y,...[...v.from.values()].map(f=>f.y)];return{...v,a:Math.min(...y),b:Math.max(...y)}}).sort((u,v)=>(u.b-u.a)-(v.b-v.a)),used=[],x0=at($('tree').querySelector('.row')).x-9;
 for(const v of z){let n=0;while(used.some(u=>u.n===n&&u.a<v.b+3&&u.b>v.a-3))n++;v.n=n;used.push(v)}
 const gap=Math.min(5,(x0-3)/Math.max(1,...z.map(v=>v.n)));
