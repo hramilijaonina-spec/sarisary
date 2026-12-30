@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.7.1, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.7.2, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -130,7 +130,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.7.1</small></h1>
+<h1>Kisarisary <small>V0.7.2</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -1731,7 +1731,7 @@ addEventListener('keydown',e=>{const y=e.key.toLowerCase();if(!(e.ctrlKey||e.met
 addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&!$('dlg').open)e.target.blur()});
 addEventListener('keydown',e=>{if($('dlg').open)return;const field=/^(text|file|number)$/.test(e.target.type),list=e.target.tagName==='SELECT';if((field||list)&&!((e.ctrlKey||e.metaKey)&&!e.altKey&&(list||/^[dgl]$/i.test(e.key))))return;if(field||list)e.target.blur();const c=e.ctrlKey||e.metaKey,y=e.key.toLowerCase();if(pc&&(y==='escape'||y==='enter')){e.preventDefault();return palClose(y==='escape')}
 if(c&&!e.altKey){const a=(e.shiftKey?{z:'redo',v:'place',a:'none',i:'inv',g:'ungroup'}:{z:'undo',y:'redo',a:'all',l:'conn',c:'copy',x:'cut',v:'paste',d:'dup',g:'group'})[y];if(a==='paste'){clearTimeout(pasteT);pasteT=setTimeout(()=>{if(clip())edit('paste')},400);return}if(a){e.preventDefault();return edit(a)}}if(c||e.altKey)return;if((e.key==='>'||e.key==='<')&&shpsOf()){e.preventDefault();return edit(e.key==='>'?'grow':'shrink')}
-if(y==='escape'){if(!$('pop').hidden)return popOff();if(!$('lset').hidden){$('lset').hidden=true;return}if(!$('efw').hidden){$('efw').hidden=true;return}if(pick)pickOff();else if(pen)pen=null;else if(linked())link=null;else if(P.size)P.clear();else pickLayer(ss?sel:many()?null:by(sel)?.par||null);ui();return draw()}if(y==='enter'&&pen)return closePen();if(y==='enter'&&linked()){link=null;ui();return draw()}
+if(y==='escape'){if(!$('pop').hidden)return popOff();if(!$('lset').hidden){$('lset').hidden=true;return}if(!$('efw').hidden){$('efw').hidden=true;return}if(pick)pickOff();else if(pen)pen=null;else if(linked())link=null;else if(P.size)P.clear();else pickLayer(ss?sel:many()?null:by(sel)?.par||null);ui();return draw()}if(y==='enter'&&pen){e.preventDefault();return closePen(true)}if(y==='enter'&&linked()){e.preventDefault();link=null;ui();return draw()}
 if(y==='delete'||y==='backspace')return delSel();
 if(tool==='width'&&cur.wSoft&&(e.key==='['||e.key===']')){setWR(cur.wR*(e.key===']'?1.12:1/1.12));return draw()}
 if(tool==='mag'&&(e.key==='['||e.key===']'))return setMag(cur.mag*(e.key===']'?1.12:1/1.12));
