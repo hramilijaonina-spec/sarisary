@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.3.3, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.3.4, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -38,7 +38,7 @@ input[type=number]{height:var(--b);font-size:var(--in);border:1px solid var(--li
 h1 small{font-size:var(--fs);font-weight:400;color:var(--dim)}
 #opt{display:flex;align-items:center;gap:6px;min-height:calc(var(--b) + 8px);padding:3px max(12px,var(--nr)) 4px max(12px,var(--nl));border-block:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 #opt>*{flex:none}#opt b{font-weight:600}#opt span{color:var(--dim)}#opt .g{display:flex;gap:2px}
-main{flex:1;min-height:0;display:grid;grid-template:minmax(0,1.3fr) minmax(0,1fr)/calc(var(--t) + 9px + var(--nl)) minmax(0,1fr);grid-template-areas:"t s" "p p"}
+main{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr) min(var(--ph,43.5%),80%)/calc(var(--t) + 9px + var(--nl)) minmax(0,1fr);grid-template-areas:"t s" "p p"}
 #tools{grid-area:t;overflow-y:auto;background:var(--bar);border-right:1px solid var(--line);padding:0 4px 8px;padding-left:max(4px,var(--nl));scrollbar-width:none}
 #tools .ic{width:var(--t);height:var(--t)}#tools .ic svg{scale:calc(var(--z) + .1)}
 #tools h2{font-size:var(--h);font-weight:500;color:var(--dim);margin:6px 0 2px;text-align:center}
@@ -48,7 +48,10 @@ main{flex:1;min-height:0;display:grid;grid-template:minmax(0,1.3fr) minmax(0,1fr
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #hint{position:absolute;top:8px;left:8px;right:8px;margin:auto;width:fit-content;background:#19181b;color:#fff;padding:6px 10px;border-radius:5px;pointer-events:none}
 #tip{position:fixed;z-index:20;top:0;left:0;background:#0f0f11;color:#fff;border:1px solid var(--line);padding:4px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
-#side{grid-area:p;display:flex;flex-direction:column;border-top:1px solid var(--line);min-height:0}
+/* borders to drag: the whole panel, and between Properties and Layers. The handle is wider than the line that shows */
+.grip{position:relative;flex:none;height:0;z-index:5}.grip::before{content:"";position:absolute;inset:-4px 0;cursor:row-resize;touch-action:none}.grip::after{content:"";position:absolute;inset:-1px 0;background:var(--acc);opacity:0;pointer-events:none}.grip:hover::after,.grip.on::after{opacity:1}#gripH{display:none}@media(pointer:coarse){.grip::before{inset:-10px 0}}
+#gripW{position:absolute;left:0;right:0;top:0}
+#side{grid-area:p;position:relative;display:flex;flex-direction:column;border-top:1px solid var(--line);min-height:0}
 #tabs{display:flex;background:var(--bar)}#tabs button{flex:1;border:0;border-radius:0}#tabs button:not([aria-selected=true]){background:none}
 .win{overflow-y:auto;flex:1;min-height:0;padding:8px max(10px,var(--nr)) calc(16px + env(safe-area-inset-bottom,0px)) max(10px,var(--nl))}
 #side>h2{display:none}
@@ -105,18 +108,19 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 #wire{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 .note{color:var(--dim);margin:0 0 6px}
 /* wide screen, or phone held sideways: the panels stand on the right */
-@media(min-width:820px),(min-width:560px) and (orientation:landscape){main{grid-template:minmax(0,1fr)/calc(var(--t) + 9px + var(--nl)) minmax(0,1fr) calc(232px + var(--nr));grid-template-areas:"t s p"}#side{border-top:0;border-left:1px solid var(--line)}.win{padding-left:10px}}
+@media(min-width:820px),(min-width:560px) and (orientation:landscape){main{grid-template:minmax(0,1fr)/calc(var(--t) + 9px + var(--nl)) minmax(0,1fr) calc(min(var(--sw,232px),60vw) + var(--nr));grid-template-areas:"t s p"}#side{border-top:0;border-left:1px solid var(--line)}.win{padding-left:10px}#gripW{inset:0 auto 0 0;width:0;height:auto}#gripW::before{inset:0 -4px;cursor:col-resize}#gripW::after{inset:0 -1px}}
+@media(pointer:coarse) and (min-width:560px){#gripW::before{inset:0 -4px 0 -12px}}
 /* tall enough: both panels at once, tools in two columns */
-@media(min-width:820px) and (min-height:501px),(min-width:560px) and (orientation:landscape) and (min-height:501px){main{grid-template-columns:calc(var(--t)*2 + 11px + var(--nl)) minmax(0,1fr) calc(240px + var(--nr))}#tools div{grid-template-columns:var(--t) var(--t)}#tabs{display:none}#side #style.win,#side #layers.win{display:block}#style{flex:none;height:min(50%,350px)}#side>h2{display:block;flex:none;margin:0;font-size:var(--fs);font-weight:600;background:var(--bar);padding:4px 10px;border-block:1px solid var(--line)}#side>h2:first-of-type{border-top:0}#side #bar{display:flex}}
+@media(min-width:820px) and (min-height:501px),(min-width:560px) and (orientation:landscape) and (min-height:501px){main{grid-template-columns:calc(var(--t)*2 + 11px + var(--nl)) minmax(0,1fr) calc(min(var(--sw,240px),60vw) + var(--nr))}#tools div{grid-template-columns:var(--t) var(--t)}#tabs{display:none}#side #style.win,#side #layers.win{display:block}#style{flex:none;height:var(--sh,min(50%,350px));max-height:calc(100% - 130px)}#gripH{display:block}#side>h2{display:block;flex:none;margin:0;font-size:var(--fs);font-weight:600;background:var(--bar);padding:4px 10px;border-block:1px solid var(--line)}#side>h2:first-of-type{border-top:0}#side #bar{display:flex}}
 /* phone held sideways: menus and tool options share one line */
-@media(min-width:560px) and (max-height:500px){:root{--b:30px;--t:30px}body{flex-flow:row wrap;align-content:flex-start}header{flex:none;height:37px;padding-right:4px}#pname,h1 small{display:none}#opt{flex:1;height:37px;min-height:0;border-block:0;background:var(--bar);padding-left:4px}main{flex:0 0 100%;height:calc(100% - 37px);border-top:1px solid var(--line);grid-template-columns:calc(var(--t)*2 + 6px + var(--nl)) minmax(0,1fr) calc(246px + var(--nr))}#tools{padding:4px 2px 4px max(2px,var(--nl))}#tools div{gap:1px}#tools h2{display:none}#tools div{grid-template-columns:var(--t) var(--t);margin-bottom:5px}#bar{flex-wrap:nowrap;gap:2px}#bar .ic{width:26px}#bar button:not(.ic){padding:0 4px;flex:none}}
+@media(min-width:560px) and (max-height:500px){:root{--b:30px;--t:30px}body{flex-flow:row wrap;align-content:flex-start}header{flex:none;height:37px;padding-right:4px}#pname,h1 small{display:none}#opt{flex:1;height:37px;min-height:0;border-block:0;background:var(--bar);padding-left:4px}main{flex:0 0 100%;height:calc(100% - 37px);border-top:1px solid var(--line);grid-template-columns:calc(var(--t)*2 + 6px + var(--nl)) minmax(0,1fr) calc(min(var(--sw,246px),60vw) + var(--nr))}#tools{padding:4px 2px 4px max(2px,var(--nl))}#tools div{gap:1px}#tools h2{display:none}#tools div{grid-template-columns:var(--t) var(--t);margin-bottom:5px}#bar{flex-wrap:nowrap;gap:2px}#bar .ic{width:26px}#bar button:not(.ic){padding:0 4px;flex:none}}
 /* Shift and Option under the thumb */
 #mods{display:none;position:absolute;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:8px}@media(pointer:coarse){#mods{display:flex}}
 #mods button{width:54px;height:44px;padding:0;border-radius:10px;background:#1b1b1dcc;touch-action:none;-webkit-touch-callout:none}#mods button[aria-pressed=true]{background:var(--acc);color:var(--on)}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.3.3</small></h1>
+<h1>Kisarisary <small>V0.3.4</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -130,8 +134,8 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 <main>
 <nav id="tools" aria-label="Tools"></nav>
 <section id="stage"><canvas id="cv" aria-label="Stage"></canvas><div id="hint" role="status" hidden></div><div id="mods" role="group" aria-label="Modifier keys"><button data-k="shiftKey" aria-pressed="false">Shift</button><button data-k="altKey" aria-pressed="false">Option</button></div></section>
-<section id="side"><div id="tabs" role="tablist"><button role="tab" id="tabS" aria-selected="false">Properties</button><button role="tab" id="tabL" aria-selected="true">Layers</button></div>
-<h2>Properties</h2><div class="win" id="style"><div id="props"></div></div><h2>Layers</h2><div class="bs" id="bar"></div><div class="win" id="layers"><ul id="tree"></ul><svg id="links" aria-hidden="true"></svg></div></section>
+<section id="side"><div id="gripW" class="grip"></div><div id="tabs" role="tablist"><button role="tab" id="tabS" aria-selected="false">Properties</button><button role="tab" id="tabL" aria-selected="true">Layers</button></div>
+<h2>Properties</h2><div class="win" id="style"><div id="props"></div></div><div id="gripH" class="grip"></div><h2>Layers</h2><div class="bs" id="bar"></div><div class="win" id="layers"><ul id="tree"></ul><svg id="links" aria-hidden="true"></svg></div></section>
 </main>
 <svg id="wire"></svg>
 <div id="pal" role="dialog" aria-label="Color" hidden><div id="sv"><i></i></div><input type="range" id="hue" min="0" max="360" aria-label="Hue"><div><b></b><input type="text" id="hex" aria-label="Hex value" maxlength="24" spellcheck="false" autocomplete="off" autocapitalize="off"></div></div>
@@ -1385,7 +1389,16 @@ needImg();
 // phone held sideways: on which side is the camera? 90 = the top of the phone is on the left
 const side1=()=>{const a=(((window.orientation??screen.orientation?.angle??0)%360)+360)%360,w=matchMedia('(pointer:coarse) and (max-height:500px)').matches,c=document.documentElement.classList;c.toggle('camL',w&&a===90);c.toggle('camR',w&&a===270)};
 side1();addEventListener('resize',side1);addEventListener('orientationchange',side1);screen.orientation?.addEventListener?.('change',side1);
-const ro=new ResizeObserver(size);ro.observe($('stage'));opt();ui();
+// sizes of the panels: dragged by their border, kept in the browser. Twice on a border: back to the default
+{const root=document.documentElement.style,KEY1='kisarisary-panneaux';let z={};try{z=JSON.parse(localStorage.getItem(KEY1))||{}}catch(e){}
+const put=()=>{for(const k of['sw','sh','ph'])Number.isFinite(z[k])?root.setProperty('--'+k,z[k]+'px'):root.removeProperty('--'+k)},keep1=()=>{try{localStorage.setItem(KEY1,JSON.stringify(z))}catch(e){}};put();
+const lim=(v,a,b)=>Math.round(Math.max(a,Math.min(Math.max(a,b),v))),tall=()=>side.getBoundingClientRect().left<8;
+for(const g of[$('gripW'),$('gripH')]){let from=null,last1=0;const key1=()=>g.id==='gripH'?'sh':tall()?'ph':'sw';
+g.onpointerdown=e=>{if(e.button)return;e.preventDefault();const k=key1(),r=(k==='sh'?$('style'):side).getBoundingClientRect(),t=performance.now();if(t-last1<350){delete z[k];put();keep1();last1=0;return}last1=t;const pad=k==='sw'?parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nr'))||0:0;from={k,x:e.clientX,y:e.clientY,v:k==='sw'?r.width-pad:r.height};g.setPointerCapture(e.pointerId);g.classList.add('on');tipOff()};
+g.onpointermove=e=>{if(!from)return;const{k,x,y,v}=from,m=side.parentNode.getBoundingClientRect();if(!from.mv&&Math.hypot(e.clientX-x,e.clientY-y)<3)return;from.mv=true;z[k]=k==='sw'?lim(v+x-e.clientX,190,Math.min(m.width*.6,m.width-260)):k==='ph'?lim(v+y-e.clientY,90,m.height-140):lim(v+e.clientY-y,60,side.getBoundingClientRect().height-130);put();links()};
+g.onpointerup=g.onpointercancel=()=>{if(!from)return;if(from.mv)last1=0;from=null;g.classList.remove('on');keep1()}}}
+// the picture is redrawn at once, or the stage would flash while a panel is resized
+const ro=new ResizeObserver(()=>{size();if(W)render()});ro.observe($('stage'));opt();ui();
 }
 </script>
 
