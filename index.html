@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.3.15, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.3.16, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -47,7 +47,7 @@ main{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr) min(var(--ph,4
 #tools button{border-color:transparent}#tools button:not([aria-pressed=true]){background:none}
 #stage{grid-area:s;position:relative;background:var(--stage)}
 canvas{position:absolute;inset:0;width:100%;height:calc(100% - 27px);touch-action:none}
-#foot{position:absolute;inset:auto 0 0;height:27px;display:flex;align-items:center;padding:0 4px;background:var(--bar);border-top:1px solid var(--line)}#dispB{background:none;border-color:transparent;padding:0 7px;height:22px;min-height:0}#dispB[aria-expanded=true]{background:var(--sel)}#dispB[aria-pressed=true]{color:var(--acc)}
+#foot{position:absolute;inset:auto 0 0;height:27px;display:flex;align-items:center;padding:0 4px;background:var(--bar);border-top:1px solid var(--line)}#foot>span{color:var(--dim);padding:0 6px}#foot .ck{margin:0;height:26px}#foot kbd{font:inherit;color:var(--dim)}
 #hint{position:absolute;top:8px;left:8px;right:8px;margin:auto;width:fit-content;background:#19181b;color:#fff;padding:6px 10px;border-radius:5px;pointer-events:none}
 #tip{position:fixed;z-index:20;top:0;left:0;background:#0f0f11;color:#fff;border:1px solid var(--line);padding:4px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
 /* borders to drag: the whole panel, and between Properties and Layers. The handle is wider than the line that shows */
@@ -122,7 +122,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.3.15</small></h1>
+<h1>Kisarisary <small>V0.3.16</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -136,7 +136,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 <div id="opt" aria-label="Tool options"></div>
 <main>
 <nav id="tools" aria-label="Tools"></nav>
-<section id="stage"><canvas id="cv" aria-label="Stage"></canvas><div id="hint" role="status" hidden></div><div id="mods" role="group" aria-label="Modifier keys"><button data-k="shiftKey" aria-pressed="false">Shift</button><button data-k="altKey" aria-pressed="false">Option</button></div><div id="foot"><button id="dispB" aria-haspopup="menu" aria-expanded="false" aria-pressed="false">Display</button></div></section>
+<section id="stage"><canvas id="cv" aria-label="Stage"></canvas><div id="hint" role="status" hidden></div><div id="mods" role="group" aria-label="Modifier keys"><button data-k="shiftKey" aria-pressed="false">Shift</button><button data-k="altKey" aria-pressed="false">Option</button></div><div id="foot"><span>Display</span><label class="ck" title="Show only the drawing (N)"><input type="checkbox" id="bareC">Hide points <kbd>N</kbd></label></div></section>
 <section id="side"><div id="gripW" class="grip"></div><div id="tabs" role="tablist"><button role="tab" id="tabS" aria-selected="false">Properties</button><button role="tab" id="tabL" aria-selected="true">Layers</button></div>
 <h2>Properties</h2><div class="win" id="style"><div id="props"></div></div><div id="gripH" class="grip"></div><h2>Layers</h2><div class="bs" id="bar"></div><div class="win" id="layers"><ul id="tree"></ul><svg id="links" aria-hidden="true"></svg></div></section>
 </main>
@@ -778,8 +778,8 @@ box.onpointerdown=e=>{const b=e.target.closest('button');if(!b)return;e.preventD
 box.onpointerup=box.onpointercancel=e=>{const b=e.target.closest('button'),k=b?.dataset.k,a=at[k];if(!a)return;delete at[k];vk[k]=!a.was&&e.type==='pointerup'&&performance.now()-a.t<300&&used===a.n;show(b)};
 box.onclick=e=>{const b=e.target.closest('button');if(!b||e.detail)return;vk[b.dataset.k]=!vk[b.dataset.k];show(b)};box.oncontextmenu=e=>e.preventDefault();
 let used=0;for(const t of['pointerdown','pointermove','pointerup','click'])addEventListener(t,e=>{if(box.contains(e.target))return;if(t==='pointerdown')used++;for(const k in vk)if(vk[k])Object.defineProperty(e,k,{value:true})},true)}
-// N: hide or show the outlines, points and handles; the tools still work. Same as Display > Hide points
-const setBare=v=>{bareN=v;$('dispB').setAttribute('aria-pressed',v);$('dispB').firstChild.textContent=v?'Display: points hidden':'Display';draw(true)};
+// N: hide or show the outlines, points and handles; the tools still work. Same as the box under the stage
+const setBare=v=>{bareN=v;$('bareC').checked=v;draw(true)};$('bareC').checked=false;$('bareC').onchange=e=>{setBare(e.target.checked);e.target.blur()};
 addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='n'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||$('dlg').open||ren||/^(text|file|number)$/.test(e.target.type)||e.target.tagName==='SELECT')return;e.preventDefault();setBare(!bareN)},true);
 // Space held: the hand takes over from any tool, until the button is released
 let space=false;const spaceUp=()=>{if(!space)return;space=false;if(!drag)cv.style.cursor='';hover()};
@@ -1476,15 +1476,14 @@ const mac=/Mac|iP/.test(navigator.platform),key=(k,sh)=>mac?(sh?'⇧':'')+'⌘'+
 const it=(a,t,k='',off)=>`<button role="menuitem" data-f="${a}"${off?' disabled':''}><span>${t}</span><kbd>${k}</kbd></button>`;
 const mnOff=()=>many()||!multi(by(sel))||frozen(by(sel));
 const MENUS={fileB:()=>it('new','New project…')+it('open','Open…',key('O'))+(recent.length&&window.showOpenFilePicker?'<hr><p>Recent</p>'+recent.map((q,i)=>it('r'+i,esc(q.name))).join(''):'')+'<hr>'+it('save','Save',key('S'))+it('saveAs','Save as…',key('S',1))+it('auto',(auto?'✓ ':'')+'Auto-save',auto?'On':'Off')+it('revert','Revert to last save','',!file.name||!file.base||file.base===last)+'<hr>'+it('import','Import image or SVG…')+it('png','Export PNG…')+'<hr>'+it('settings','Project settings…')+it('demo','Load demo')+(window.claude?'':'<hr>'+(alone()?it('reload','Reload app'):it('full',fsOn()?'Exit full screen':'Full screen'))),
-dispB:()=>it('bareN',(bareN?'✓ ':'')+'Hide points','N'),
 editB:()=>{const l=by(sel),p=ptsOf(),w=p?' (points)':'';return it('undo','Undo',key('Z'),!U.length&&!pen)+it('redo','Redo',key('Z',1),!R.length)+'<hr>'+it('cut','Cut'+(p&&P.size?' (points)':''),key('X'),!l)+it('copy','Copy'+(p&&P.size?' (points)':''),key('C'),!l)+it('paste','Paste',key('V'))+it('place','Paste in place',key('V',1),!clip())+it('dup','Duplicate',key('D'),!l)+it('del','Delete'+(P.size?' (points)':''),mac?'⌫':'Del',!l)+'<hr>'+it('all','Select all'+w,key('A'),!p&&!D.layers.length)+it('none','Deselect all'+(P.size?' (points)':''),key('A',1),!l)+it('inv','Invert selection'+w,key('I',1),!p&&!D.layers.length)+'<hr>'+it('grow','Expand selection','&gt;',!p||!P.size)+it('shrink','Shrink selection','&lt;',!p||!P.size)+it('conn','Select connected',key('L'),!p||!P.size)+'<hr>'+it('group','Group',key('G'),!l)+it('ungroup','Ungroup',key('G',1),!picked().some(q=>q.grp))+'<hr>'+it('merge','Merge layers','',!canMerge(picked()))+it('split','Split into layers','',mnOff())+'<hr><p>Boolean</p>'+BOOL.map(([o,n])=>it('bool-'+o,n,'',boolSel().length<2)).join('')}};
 let menuB=null;
 const menuOff=()=>{$('menu').hidden=true;if(menuB)$(menuB).setAttribute('aria-expanded',false);menuB=null};
 const menuOn=b=>{menuOff();menuB=b;const m=$('menu'),r=$(b).getBoundingClientRect();m.setAttribute('aria-label',$(b).textContent);m.innerHTML=MENUS[b]();m.hidden=false;m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=(r.bottom+3+m.offsetHeight>innerHeight-8?Math.max(8,r.top-3-m.offsetHeight):r.bottom+3)+'px';$(b).setAttribute('aria-expanded',true);m.querySelector('button:enabled')?.focus()};
 for(const b of Object.keys(MENUS)){$(b).onclick=()=>menuB===b?menuOff():menuOn(b);$(b).onpointerenter=e=>{if(menuB&&menuB!==b&&e.pointerType!=='touch')menuOn(b)}}
-$('menu').onclick=async e=>{const a=e.target.closest('[data-f]')?.dataset.f,b=menuB;if(!a)return;menuOff();if(b==='dispB')return setBare(!bareN);if(b==='editB')return a.startsWith('bool-')?boolRun(a.slice(5),e):a==='paste'?pasteMenu():edit(a);if(/^r\d/.test(a)){const q=recent[a.slice(1)];if(await settle())openH(q.handle)}else FILE[a]()};
+$('menu').onclick=async e=>{const a=e.target.closest('[data-f]')?.dataset.f,b=menuB;if(!a)return;menuOff();if(b==='editB')return a.startsWith('bool-')?boolRun(a.slice(5),e):a==='paste'?pasteMenu():edit(a);if(/^r\d/.test(a)){const q=recent[a.slice(1)];if(await settle())openH(q.handle)}else FILE[a]()};
 $('menu').onkeydown=e=>{e.stopPropagation();const z=[...$('menu').querySelectorAll('button:enabled')],i=z.indexOf(document.activeElement),b=menuB;if(e.key==='Escape'){menuOff();$(b).focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();z[(i+(e.key==='ArrowDown'?1:-1)+z.length)%z.length].focus()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft')menuOn(b==='fileB'?'editB':'fileB')};
-addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#fileB,#editB,#dispB'))menuOff()},true);
+addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#fileB,#editB'))menuOff()},true);
 addEventListener('keydown',e=>{const y=e.key.toLowerCase();if(!(e.ctrlKey||e.metaKey)||e.altKey||(y!=='s'&&y!=='o'))return;e.preventDefault();e.stopImmediatePropagation();if($('dlg').open)return;menuOff();palClose();document.activeElement?.blur?.();setTimeout(()=>y==='o'?open1():e.shiftKey?saveAs():save(),20)},true);
 // a list or a field of the panels must not swallow the shortcuts: Cmd+D there would reach the browser
 addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&!$('dlg').open)e.target.blur()});
