@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#353538">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Kisarisary">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.48, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.49, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -23,7 +24,7 @@ button:disabled{opacity:.35;cursor:default}
 [aria-pressed=true],[aria-selected=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ic{width:var(--b);height:var(--b);padding:0;display:grid;place-items:center;place-content:center;flex:none}.ic svg{scale:var(--z)}
-header{display:flex;align-items:center;gap:4px;padding:3px max(8px,var(--nr)) 4px max(12px,var(--nl));background:var(--bar)}
+header{display:flex;align-items:center;gap:4px;padding:max(3px,env(safe-area-inset-top,0px)) max(8px,var(--nr)) 4px max(12px,var(--nl));background:var(--bar)}
 h1{font-size:calc(var(--fs) + 1px);font-weight:600;margin:0 6px 0 0;flex:none;white-space:nowrap}
 #fileB,#editB{background:none;border-color:transparent;padding:0 7px}header [aria-expanded=true]{background:var(--sel)}
 #pname{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
@@ -108,10 +109,11 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.48</small></h1>
+<h1>Kisarisary <small>V0.2.49</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
+<button class="ic" id="fsB" aria-label="Full screen" title="Full screen" hidden></button>
 <button class="ic" id="undo" aria-label="Undo" title="Undo"><svg width="20" height="20"><path d="M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H8"/></svg></button>
 <button class="ic" id="redo" aria-label="Redo" title="Redo"><svg width="20" height="20"><path d="m13 3 4 4-4 4M17 7H8a5 5 0 0 0 0 10h4"/></svg></button>
 <input type="file" id="file" accept=".json,application/json" hidden>
@@ -1071,7 +1073,7 @@ Promise.all([dbGet('cur'),dbGet('recent')]).then(([c,q])=>{recent=q||[];if(c&&!f
 const ask=(html,btns,ready)=>new Promise(ok=>{const d=$('dlg'),f=d.firstElementChild;f.innerHTML=html+`<div class="bs">${btns.map(([v,t],i)=>`<button value="${v}"${i===btns.length-1?' class="go"':''}${v==='no'?' formnovalidate':''}>${t}</button>`).join('')}</div>`;
 f.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();f.requestSubmit(f.querySelector('.go'))}};d.returnValue='';d.onclose=()=>ok({b:d.returnValue||'no',v:Object.fromEntries(new FormData(f))});d.showModal();ready?.(f)});
 const EXT=/\.json$/i,stop=e=>e?.name==='AbortError';
-const download=async(blob,name)=>{const c=window.claude&&await window.claude.use('downloads');if(c){await c.save({filename:name,data:blob});return}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9000)};
+const download=async(blob,name)=>{const c=window.claude&&await window.claude.use('downloads');if(c){await c.save({filename:name,data:blob});return}if(navigator.standalone){const f=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9000)};
 const write=async(h,blob)=>{const w=await h.createWritable();await w.write(blob);await w.close()};
 const pickSave=async(blob,name,type,ext)=>{if(window.showSaveFilePicker)try{const h=await window.showSaveFilePicker({suggestedName:name+ext,types:[{accept:{[type]:[ext]}}]});await write(h,blob);return{name:h.name.slice(0,h.name.toLowerCase().endsWith(ext)?-ext.length:undefined),handle:h}}catch(e){if(stop(e))return null;if(e?.name!=='SecurityError')throw e}
 const a=await ask(`<h2>File name</h2><input type="text" name="n" required value="${esc(name)}">`,[['no','Cancel'],['ok','Save']],f=>f.elements.n.select());if(a.b!=='ok')return null;const n=(a.v.n.trim()||name).replace(/[\\/:*?"<>|]/g,'-');await download(blob,n+ext);return{name:n,handle:null}};
@@ -1102,9 +1104,9 @@ const backdrop=c=>{if(!D.bg)return;const{w,h}=D.size;c.fillStyle=D.bg;c.fillRect
 const picture=()=>{const o=[W,H,k,ox,oy],{w,h}=D.size,c=document.createElement('canvas');c.width=W=w;c.height=H=h;k=1;ox=w/2-CX;oy=h/2-CY;try{const t=c.getContext('2d');backdrop(t);level(t,null,0)}finally{[W,H,k,ox,oy]=o;draw()}return c};
 const FILE={new:async()=>{if(!await settle())return;const v=await settings(true);if(!v)return;load({n:1,size:v,bg:v.bg,styles:[],layers:[]});setFile(v.n.trim()||null,null,last)},open:open1,save,saveAs,import:()=>$('imp').click(),
 revert:async()=>{const a=await ask(`<h2>Revert to the saved version?</h2><p>Changes made to ${esc(pname())} since then will be lost.</p>`,[['no','Cancel'],['ok','Revert']]);if(a.b==='ok'){const t=file.saved;load(JSON.parse(t));setFile(file.name,file.handle,last)}},
-png:async()=>{const b=await new Promise(ok=>picture().toBlob(ok,'image/png'));if(!b)return say('Cannot export at this size');try{const q=await pickSave(b,pname(),'image/png','.png');if(q)say('Image exported: '+q.name)}catch(e){say('Could not export')}},
+png:async()=>{const b=await new Promise(ok=>picture().toBlob(ok,'image/png'));if(!b)return say('Cannot export at this size');try{const q=await pickSave(b,pname(),'image/png','.png');if(q)say('Image exported: '+q.name)}catch(e){if(!stop(e))say('Could not export')}},
 settings:async()=>{const v=await settings();if(!v)return;D.bg=v.bg;setSize(Math.round(+v.w),Math.round(+v.h),!!v.fit);commit();draw()},
-demo:async()=>{if(!await settle())return;load(demo());setFile('Demo',null,last)}};
+demo:async()=>{if(!await settle())return;load(demo());setFile('Demo',null,last)},full:()=>full(),reload:()=>location.reload()};
 // ---------- import: pictures, and SVG drawings turned into editable objects
 const PICT=/^data:image\/(png|jpeg|webp|gif|avif|bmp|svg\+xml)[;,]/i;
 const hash=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return(a>>>0).toString(36)+(b>>>0).toString(36)+t.length.toString(36)};
@@ -1185,9 +1187,15 @@ const h=/<svg[\s\S]*<\/svg>/i.exec(html||'');if(h){const v=await vecSet(h[0],'Ve
 document.addEventListener('paste',e=>{clearTimeout(pasteT);if($('dlg').open||/^(text|number)$/.test(e.target.type)||drag)return;e.preventDefault();const c=e.clipboardData;pasteData(c.getData('text/plain')||'',c.getData('text/html')||'',[...c.files])});
 // from the menu there is no paste event: the browser asks for permission the first time
 const pasteMenu=async()=>{if(!away&&clip())return edit('paste');try{let text='',html='';const files=[];for(const i of await navigator.clipboard.read())for(const t of i.types){const b=await i.getType(t);if(/^image\//.test(t))files.push(new File([b],'Image',{type:t}));else if(t==='text/plain')text=await b.text();else if(t==='text/html')html=await b.text()}await pasteData(text,html,files)}catch(e){if(clip())edit('paste');else say(`Press ${key('V')} to paste from another app`)}};
+// ---------- full screen. An iPhone refuses it to web pages: there the app goes on the home screen, and opens without the browser bars
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),alone=()=>navigator.standalone===true||(!fsOn()&&matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches);
+const full=async()=>{const r=document.documentElement,go=r.requestFullscreen||r.webkitRequestFullscreen,no=()=>ask('<h2>Full screen on iPhone</h2><p>Safari does not let a web page fill the screen. Put Kisarisary on your home screen instead, it then opens without the browser bars:</p><p>1. In Safari, tap Share.<br>2. Tap Add to Home Screen.<br>3. Open Kisarisary from its icon.</p><p>That app keeps its own copy of your work. To bring this project along, save it first (File, Save), then open it there.</p>',[['ok','OK']]);
+if(fsOn())return(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(!go||!(document.fullscreenEnabled??document.webkitFullscreenEnabled??true))return/iPhone|iPod/.test(navigator.userAgent)?no():say('Full screen is not available in this browser');try{await go.call(r,{navigationUI:'hide'})}catch(e){say('Full screen was refused by the browser')}};
+const fsUI=()=>{const b=$('fsB'),o=fsOn();b.hidden=!!window.claude||alone()||!matchMedia('(pointer:coarse)').matches;b.innerHTML=I(o?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>');const t=o?'Exit full screen':'Full screen';b.setAttribute('aria-label',t);b.title=t};
+$('fsB').onclick=full;for(const t of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(t,fsUI);fsUI();
 const mac=/Mac|iP/.test(navigator.platform),key=(k,sh)=>mac?(sh?'⇧':'')+'⌘'+k:'Ctrl+'+(sh?'Shift+':'')+k;
 const it=(a,t,k='',off)=>`<button role="menuitem" data-f="${a}"${off?' disabled':''}><span>${t}</span><kbd>${k}</kbd></button>`;
-const MENUS={fileB:()=>it('new','New project…')+it('open','Open…',key('O'))+(recent.length&&window.showOpenFilePicker?'<hr><p>Recent</p>'+recent.map((q,i)=>it('r'+i,esc(q.name))).join(''):'')+'<hr>'+it('save','Save',key('S'))+it('saveAs','Save as…',key('S',1))+it('revert','Revert to saved','',!file.name||!file.saved||!dirty())+'<hr>'+it('import','Import image or SVG…')+it('png','Export PNG…')+'<hr>'+it('settings','Project settings…')+it('demo','Load demo'),
+const MENUS={fileB:()=>it('new','New project…')+it('open','Open…',key('O'))+(recent.length&&window.showOpenFilePicker?'<hr><p>Recent</p>'+recent.map((q,i)=>it('r'+i,esc(q.name))).join(''):'')+'<hr>'+it('save','Save',key('S'))+it('saveAs','Save as…',key('S',1))+it('revert','Revert to saved','',!file.name||!file.saved||!dirty())+'<hr>'+it('import','Import image or SVG…')+it('png','Export PNG…')+'<hr>'+it('settings','Project settings…')+it('demo','Load demo')+(window.claude?'':'<hr>'+(alone()?it('reload','Reload app'):it('full',fsOn()?'Exit full screen':'Full screen'))),
 editB:()=>{const l=by(sel),p=ptsOf(),w=p?' (points)':'';return it('undo','Undo',key('Z'),!U.length&&!pen)+it('redo','Redo',key('Z',1),!R.length)+'<hr>'+it('cut','Cut'+(p&&P.size?' (points)':''),key('X'),!l)+it('copy','Copy'+(p&&P.size?' (points)':''),key('C'),!l)+it('paste','Paste',key('V'))+it('place','Paste in place',key('V',1),!clip())+it('dup','Duplicate',key('D'),!l)+it('del','Delete'+(P.size?' (points)':''),mac?'⌫':'Del',!l)+'<hr>'+it('all','Select all'+w,key('A'),!p&&!D.layers.length)+it('none','Deselect all'+(P.size?' (points)':''),key('A',1),!l)+it('inv','Invert selection'+w,key('I',1),!p&&!D.layers.length)+'<hr>'+it('grow','Expand selection','&gt;',!p||!P.size)+it('shrink','Shrink selection','&lt;',!p||!P.size)+it('conn','Select connected',key('L'),!p||!P.size)+'<hr>'+it('group','Group',key('G'),!l)+it('ungroup','Ungroup',key('G',1),!picked().some(q=>q.grp))}};
 let menuB=null;
 const menuOff=()=>{$('menu').hidden=true;if(menuB)$(menuB).setAttribute('aria-expanded',false);menuB=null};
