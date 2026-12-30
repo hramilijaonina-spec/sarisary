@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.3.1, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.3.2, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -113,7 +113,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.3.1</small></h1>
+<h1>Kisarisary <small>V0.3.2</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -205,7 +205,7 @@ const uniq=(ls,next)=>{const m=new Map(ls.map(l=>[l.id,l])),root=l=>l.src&&m.get
 if(ch.size)for(const l of ls)if(l.src){const c=ch.get(root(l));if(c)for(const o of Object.values(l.ov))o.d=Object.fromEntries(Object.entries(o.d).map(([i,v])=>[c[i]??i,v]))}return ls};
 // layers stay in one list, a group followed by what it holds: the list order is the drawing order
 const tree=ls=>{const o=[],go=p=>{for(const l of ls)if(l.par===p){o.push(l);if(l.grp)go(l.id)}};go(null);return o};
-let ver=0,memo={v:-1},link=null,autoPlan=()=>{};
+let bare=false,ver=0,memo={v:-1},link=null,autoPlan=()=>{};
 let D,sel='arm',live='arm',ss=null,tool='trans',wig=false,pick=false,U=[],R=[],last,P=new Set(),pen=null,drag=null,pinch=null,press=.5,edge=null,cur={stroke:'#2b1a16',sw:8,fh:{close:true,sim:false,ts:30,te:30,min:0,px:2,peak:true,pen:true},fill:'#4a63c9',kind:'oval',shF:true,shS:false,wSoft:false,wR:200,tol:5,mode:'new',mag:70,relax:false,magS:false},soft1=false,snapAt=null,touch=false,hov=null,how='new',mod=null;
 // where each layer was last seen in the list: checked before use, so a stale place is only a slower search
 const AT=new Map(),by=id=>{const z=D.layers,i=AT.get(id);if(i!==undefined&&z[i]?.id===id)return z[i];const j=z.findIndex(l=>l.id===id);if(j<0)return;AT.set(id,j);return z[j]},res=o=>{const s=o.style&&D.styles.find(s=>s.id===o.style);return s?{...only(s),style:s.id}:{...only(o),style:null}};
@@ -403,7 +403,7 @@ level(cx,null,0);
 {const{w,h}=D.size,x=(CX-w/2)*k+ox,y=(CY-h/2)*k+oy;cx.beginPath();cx.rect(0,0,W,H);cx.rect(x,y,w*k,h*k);cx.fillStyle='#17171999';cx.fill('evenodd');cx.lineWidth=dpr;cx.strokeStyle='#d8d8de';cx.strokeRect(x,y,w*k,h*k)}};
 const render=keep1=>{if(!W)return;// while things move they are drawn straight on screen; the scene is only put aside once it stays the same
 if(keep1!==true){stale=false;kept=false;if(snap)snap.old=true;scene(cx)}else{if(!kept||SC.canvas.width!==W||SC.canvas.height!==H){if(SC.canvas.width!==W||SC.canvas.height!==H){SC.canvas.width=W;SC.canvas.height=H}scene(SC);kept=true}cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.drawImage(SC.canvas,0,0);cx.globalCompositeOperation='source-over'}
-if(wig)return;if(crop)return cropDraw();
+if(wig||bare)return;if(crop)return cropDraw();
 // outlines and points as in Moho: one thin plain line, small full dots
 const line=p=>{cx.lineWidth=dpr;cx.strokeStyle=TE;cx.stroke(p)};
 if(tool==='curv'&&by(sel)&&!pen)for(const t of tangents(by(sel))){cx.lineWidth=dpr;cx.strokeStyle='#ffb443';cx.beginPath();cx.moveTo(...t.a);cx.lineTo(...t.b);cx.stroke();cx.beginPath();cx.arc(...t.b,(touch?3.6:2.6)*dpr,0,7);cx.fillStyle='#ffb443';cx.fill()}
@@ -1058,6 +1058,9 @@ if(pick)return setMatte(id);
 // twice on the name: rename. Twice anywhere else on the row: its settings
 {const n=e.target.closest('button.nm'),t=performance.now(),two2=lastTap.id===id&&t-lastTap.t<400;lastTap={id:two2?null:id,t};if((e.detail===2||two2)&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(n&&e.target.closest('b'))return rename(n,by(id));if(!many()||!isOn(id))pickLayer(id);ui();draw();return lsetOn(r)}}
 if(e.shiftKey){range(id,e.metaKey||e.ctrlKey);ui();draw();return}if(e.metaKey||e.ctrlKey||tapMany){toggle1(id);pivotRow=id;ui();draw();return}pickLayer(id);ui();draw()};
+// while the Soft edge slider is held, only the drawing shows: no outline, points or handles
+addEventListener('pointerdown',e=>{if(e.target.id==='soft'&&!e.button){bare=true;draw(true)}},true);
+for(const t of['pointerup','pointercancel','blur'])addEventListener(t,e=>{if(bare&&(t!=='blur'||e.target===window)){bare=false;draw(true)}},true);
 side.oninput=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;
 if(i==='soft')look({soft:+v});else if(i==='sw')look({sw:+v,...(aimed(l)[0]?.[0].strokeOn?{}:{strokeOn:true})});else if(i==='fill')look({fill:v,fillOn:true});else if(i==='stroke')look({stroke:v,strokeOn:true});else if(i==='op')picked().forEach(l=>l.op=v/100);else if(i==='ox'){if(!frozen(l))l.x=+v}else if(i==='oy'){if(!frozen(l))l.y=+v}else return;
 if(e.target.type==='range')e.target.nextElementSibling.textContent=v+(i==='op'?'%':'');draw()};
