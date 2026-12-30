@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.3.13, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.3.14, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -121,7 +121,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.3.13</small></h1>
+<h1>Kisarisary <small>V0.3.14</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -195,7 +195,7 @@ const clean=d=>{if(d.shapes)d=migrate(d);const col=c=>/^#[0-9a-f]{6}$/i.test(c)?
 const lk0=o=>({fill:col(o.fill),fillOn:o.fillOn!==false,stroke:o.stroke?col(o.stroke):LOOK.stroke,strokeOn:!!o.strokeOn,sw:Math.max(0,num(o.sw,4)),soft:Math.max(0,num(o.soft))});
 const styles=(d.styles||[]).map(s=>({id:String(s.id),name:String(s.name),...lk0(s)}));
 const lk=o=>({...lk0(o),style:styles.some(s=>s.id===o.style)?o.style:null});
-const layers=d.layers.map(l=>({id:String(l.id),name:String(l.name),x:num(l.x),y:num(l.y),r:num(l.r),sx:num(l.sx,1)||1,sy:num(l.sy,1)||1,k:num(l.k),grp:!!l.grp,par:l.par||null,px:num(l.px,null),py:num(l.py,null),pv:Array.isArray(l.pv)?[num(l.pv[0]),num(l.pv[1])]:null,op:num(l.op,1),vis:!!l.vis,matte:l.matte||null,inv:!!l.inv,bs:!!l.bs,bm:BM.has(l.bm)?l.bm:null,lock:!!l.lock,src:l.src||null,look:l.look?lk(l.look):null,
+const layers=d.layers.map(l=>({id:String(l.id),name:String(l.name),x:num(l.x),y:num(l.y),r:num(l.r),sx:num(l.sx,1)||1,sy:num(l.sy,1)||1,k:num(l.k),grp:!!l.grp,par:l.par||null,px:num(l.px,null),py:num(l.py,null),pv:Array.isArray(l.pv)?[num(l.pv[0]),num(l.pv[1])]:null,op:num(l.op,1),vis:!!l.vis,matte:l.matte||null,inv:!!l.inv,bs:!!l.bs,bm:BM.has(l.bm)?l.bm:null,co:!!l.co,cc:/^#[0-9a-f]{6}$/i.test(l.cc)?l.cc:'#000000',ca:Math.max(0,Math.min(1,num(l.ca,1))),bl:Math.max(0,Math.min(1000,num(l.bl))),lock:!!l.lock,src:l.src||null,look:l.look?lk(l.look):null,
 ov:Object.fromEntries(Object.entries(l.ov||{}).map(([i,o])=>[i,{look:o.look?lk(o.look):null,d:Object.fromEntries(Object.entries(o.d||{}).map(([p,q])=>[p,[num(q[0]),num(q[1]),num(q[2],null),num(q[3],null),num(q[4],null),num(q[5],null),num(q[6],null),num(q[7],null),num(q[8],null)]]))}])),
 shapes:(l.shapes||[]).filter(s=>Array.isArray(s.pts)&&s.pts.length>(s.open?1:2)).map((s,i)=>({id:String(s.id),name:String(s.name),open:!!s.open,...lk(s),...(i&&s.sub?{sub:true}:{}),...(i&&s.part?{part:true}:{}),...(s.nm?{nm:true}:{}),...(s.img?{type:'image',img:{id:String(s.img.id),w:num(s.img.w,1)||1,h:num(s.img.h,1)||1},im:Array.isArray(s.im)&&s.im.length===6?s.im.map(v=>num(v)):ID}:{}),pts:s.pts.map(q=>{const p=num(q[4],0)||n++;n=Math.max(n,p+1);return[num(q[0]),num(q[1]),q[2]?1:0,num(q[3],1),p,Math.max(0,num(q[5],1)),q[6]?1:0,num(q[7]),num(q[8]),num(q[9],-1)]})}))}));
 const m=new Map(layers.map(l=>[l.id,l]));for(const l of layers){if(!m.has(l.matte)||l.matte===l.id)l.matte=null;let s=l,c=0;while(s&&s.src&&c++<=layers.length)s=m.get(s.src);if(l.src&&(!m.has(l.src)||c>layers.length)){l.src=null}if(l.src||l.grp)l.shapes=[];if(l.grp)l.src=l.look=null}
@@ -303,11 +303,11 @@ const pickLayer=(id,s=null)=>{if(s&&frozen(by(id)))s=null;also.clear();pivotRow=
 const home=()=>by(sel)||by(live)||D.layers[0];
 const uid=()=>'n'+Date.now().toString(36)+D.n++;
 
-const cv=$('cv'),cx=cv.getContext('2d'),A=document.createElement('canvas'),a=A.getContext('2d');
+const cv=$('cv'),cx=cv.getContext('2d'),A=document.createElement('canvas');let a=A.getContext('2d'),VMX=null;
 let W,H,k,ox,oy,dpr=1,V={z:1,x:CX,y:CY},framed=false;
 // show the whole project frame
 const fitView=()=>{V={z:Math.min(W/D.size.w,H/D.size.h)*.94/Math.min(W/480,H/500),x:CX,y:CY}};
-const view=()=>{k=Math.min(W/480,H/500)*V.z;ox=W/2-V.x*k;oy=H/2-V.y*k;draw()},VM=()=>[k,0,0,k,ox,oy],SM=l=>mul(VM(),M(l));
+const view=()=>{k=Math.min(W/480,H/500)*V.z;ox=W/2-V.x*k;oy=H/2-V.y*k;draw()},VM=()=>VMX||[k,0,0,k,ox,oy],SM=l=>mul(VM(),M(l));
 const size=()=>{const r=cv.getBoundingClientRect();if(!r.width)return;dpr=Math.min(devicePixelRatio||1,2);W=Math.round(r.width*dpr);H=Math.round(r.height*dpr);cv.width=W;cv.height=H;A.width=1;if(!framed){framed=true;/*fit*/fitView()}view()};
 const zoom=(f,x=W/2,y=H/2)=>{const wx=(x-ox)/k,wy=(y-oy)/k,z=Math.max(.02,Math.min(20,V.z*f)),n=k*z/V.z;V={z,x:wx-(x-W/2)/n,y:wy-(y-H/2)/n};view()};
 const trace=(p,m,open,o=new Path2D())=>{o.moveTo(...ap(m,p[0][0],p[0][1]));for(const s of segs(p,open))o.bezierCurveTo(...ap(m,s[2],s[3]),...ap(m,s[4],s[5]),...ap(m,s[6],s[7]));if(!open)o.closePath();return o};
@@ -342,8 +342,8 @@ if(!c){c=document.createElement('canvas');c.width=Math.max(1,Math.round(q.w/2**n
 const whole=s=>!s.cuts&&s.pts.length===4&&!s.open&&s.pts.every((p,i)=>{const q=ap(s.im,i===1||i===2?s.img.w:0,i>1?s.img.h:0);return p[2]&&Math.abs(p[0]-q[0])<.01&&Math.abs(p[1]-q[1])<.01});
 const thumb=id=>{const e=IMG.get(id);if(!e?.ok)return'';if(!e.th){const c=document.createElement('canvas'),w=e.el.naturalWidth||1,h=e.el.naturalHeight||1,z=Math.max(32/w,32/h);c.width=c.height=32;c.getContext('2d').drawImage(e.el,(32-w*z)/2,(32-h*z)/2,w*z,h*z);e.th=c.toDataURL()}return e.th};
 const pic=(c,s,m,p)=>{const e=IMG.get(s.img.id);if(!e?.ok){c.fillStyle='#8885';c.fill(p);return}const t=mul(m,s.im),lv=levelOf(e,s.img,Math.max(Math.hypot(t[0],t[1]),Math.hypot(t[2],t[3])));c.save();if(!whole(s))c.clip(p);c.transform(...t);c.imageSmoothingQuality='medium';c.drawImage(lv,0,0,s.img.w,s.img.h);c.restore()};
-const sprite=(l,s,m)=>{const id=l.id+'|'+s.id+(s.part||''),geo=KEYS.map(k=>s[k])+s.open+JSON.stringify(s.pts)+(s.cuts?JSON.stringify(s.cuts.map(q=>q.pts)):'')+(s.img?s.img.id+s.im+!!IMG.get(s.img.id)?.ok:'');let c=SP.get(id);
-const r0=Math.min(k*mag(M(l)),8/s.soft);if(c&&c.geo===geo&&(c.r0===r0||pinch||drag?.z))return c;
+const sprite=(l,s,m)=>{const id=l.id+'|'+s.id+(s.part||'')+(VMX?'|fx':''),geo=KEYS.map(k=>s[k])+s.open+JSON.stringify(s.pts)+(s.cuts?JSON.stringify(s.cuts.map(q=>q.pts)):'')+(s.img?s.img.id+s.im+!!IMG.get(s.img.id)?.ok:'');let c=SP.get(id);
+const r0=Math.min(mag(SM(l)),8/s.soft);if(c&&c.geo===geo&&(c.r0===r0||pinch||drag?.z))return c;
 const g=[s,...s.cuts||[]].flatMap(q=>segs(q.pts,q.open)),wm=s.strokeOn?s.sw*Math.max(...s.pts.map(p=>p[5]??1)):0;let[x0,y0,x1,y1]=bounds(g.flatMap(g=>[[g[0],g[1]],[g[2],g[3]],[g[4],g[5]]]));const e=s.soft*1.6+2/r0+wm/2,right=x1+wm;x0-=e;y0-=e;x1+=e;y1+=e;
 const q=Math.min(r0,2048/Math.max(x1-x0,y1-y0)),w=Math.max(1,Math.ceil((x1-x0)*q)),h=Math.max(1,Math.ceil((y1-y0)*q));
 if(!c){c={cv:document.createElement('canvas')};c.cx=c.cv.getContext('2d');SP.set(id,c)}Object.assign(c,{geo,r0,x:x0,y:y0,w:w/q,h:h/q});
@@ -353,7 +353,26 @@ else ink(t,s,[q,0,0,q,-x0*q-f,-y0*q]);t.restore();return c};
 // objects from the last to the first, so the first is in front. The closed parts of an object lie under it, its lines on top
 const paint=(c,l,msk)=>{const m=SM(l),z=fams(msk?maskOf(l):shapesOf(l)).flatMap(f=>f.some(s=>s.part&&s.open)?[...f.filter(s=>s.part&&s.open),...f.filter(s=>!s.part||!s.open)]:f);for(let i=z.length-1;i>=0;i--){const s=z[i];if(s.sub)continue;if(s.soft>0){const p=sprite(l,s);c.setTransform(...m);c.drawImage(p.cv,p.x,p.y,p.w,p.h);c.setTransform(1,0,0,1,0,0)}else ink(c,s,m)}};
 const off=(c,l)=>{if(c.canvas.width!==W||c.canvas.height!==H){c.canvas.width=W;c.canvas.height=H}c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);for(const m of leaves(l).reverse())paint(c,m)};
-const POOL=[];
+let POOL=[];
+// ---------- layer effects: a color laid over all that a layer or group shows, then a blur of the whole
+const wipe=c=>{if(c.canvas.width!==W||c.canvas.height!==H){c.canvas.width=W;c.canvas.height=H}c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);return c};
+const tint=(c,l)=>{c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.globalAlpha=l.ca;c.fillStyle=l.cc;c.fillRect(0,0,c.canvas.width,c.canvas.height);c.restore()};
+// all that has a say in what a layer looks like: its content, their masks, the originals of its instances
+const fxDeps=l=>{const o=new Set(),go=m=>{if(!m||o.has(m))return;o.add(m);if(m.grp)kids(m).forEach(go);if(m.src)go(by(m.src));if(m!==l&&m.matte){go(by(m.matte));for(const g of up2(by(m.matte)))if(g.matte)go(by(g.matte))}};go(l);return[...o]};
+const FXC=[];let fxN=0;const hasF='filter'in CanvasRenderingContext2D.prototype;
+// the blurred picture of a layer, in its own space: redone only when something in it changes, and small, since a blur hides the lower resolution
+const fxPic=(l,msk)=>{const id=l.id+'|fx'+(msk?'m':'')+(fxN?fxN:''),w0=inv(M(l)),geo=JSON.stringify([l.bl,l.co,l.cc,l.ca,fxDeps(l).map(m=>[m.id,m===l?0:[m.vis,m.op,m.matte,m.inv,m.bs,m.bm,m.co,m.cc,m.ca,m.bl,mul(w0,M(m)).map(v=>Math.round(v*1e4))],shapesOf(m).map(s=>[KEYS.map(k=>s[k]),s.open,s.sub,s.part,s.nm,s.pts,s.img&&[s.img.id,s.im,!!IMG.get(s.img.id)?.ok]])])]);
+const r0=Math.min(mag(SM(l)),8/l.bl);let c=SP.get(id);if(c&&c.geo===geo&&(c.r0===r0||pinch||drag?.z))return c;
+const b=[];for(const m of leaves(l)){const t=mul(w0,M(m));let e=0;for(let q=m;q&&q!==l;q=q.par&&by(q.par))e+=q.bl*1.6*mag(mul(w0,M(q)));for(const s of shapesOf(m)){const v=e+(s.soft*1.6+(s.strokeOn?s.sw*Math.max(...s.pts.map(p=>p[5]??1))/2:0))*Math.max(Math.hypot(t[0],t[1]),Math.hypot(t[2],t[3]));for(const g of segs(s.pts,s.open))for(const i of[0,2,4]){const[x,y]=ap(t,g[i],g[i+1]);b.push([x-v,y-v],[x+v,y+v])}}}
+if(!b.length)return null;let[x0,y0,x1,y1]=bounds(b);const e=l.bl*1.6+2/r0;x0-=e;y0-=e;x1+=e;y1+=e;const q=Math.min(r0,2048/Math.max(x1-x0,y1-y0)),w=Math.max(1,Math.ceil((x1-x0)*q)),h=Math.max(1,Math.ceil((y1-y0)*q));
+if(!c){c={cv:document.createElement('canvas')};c.cx=c.cv.getContext('2d');SP.set(id,c)}Object.assign(c,{geo,r0,x:x0,y:y0,w:w/q,h:h/q});
+// drawn aside with its own set of canvases, as if the view were this small picture
+const was=[W,H,a,POOL,TMP,VMX],n=()=>document.createElement('canvas').getContext('2d'),F=FXC[fxN]??={t:n(),a:n(),p:[],m:[]};fxN++;try{W=w;H=h;a=F.a;POOL=F.p;TMP=F.m;VMX=mul([q,0,0,q,-x0*q,-y0*q],w0);const t=wipe(F.t);if(msk)stencil(t,{...l,matte:null,bl:0},0);else if(l.grp)level(t,l.id,0);else paint(t,l);if(l.co)tint(t,l);wipe(c.cx);blurTo(c.cx,t.canvas,l.bl*q/2,l.co&&l.ca===1?l.cc:null)}finally{[W,H,a,POOL,TMP,VMX]=was;fxN--}return c};
+// r: the spread of the blur, in pixels. Browsers without filters (Safari) get the same from a shadow when there is one color, else from many faint copies
+const blurTo=(c,src,r,one)=>{if(hasF){c.filter=`blur(${r}px)`;c.drawImage(src,0,0);c.filter='none';return}const w=src.width,h=src.height;
+if(one){c.shadowColor=one;c.shadowBlur=r*2;c.shadowOffsetX=w+50;c.drawImage(src,-w-50,0);c.shadowColor='transparent';c.shadowBlur=c.shadowOffsetX=0;return}
+const g=[];let z=0;const n=Math.min(12,Math.ceil(r*2.5)),st=r*2.5/n;for(let i=-n;i<=n;i++){const v=Math.exp(-((i*st)**2)/(2*r*r));g.push([i*st,v]);z+=v}const m=document.createElement('canvas');m.width=w;m.height=h;const t=m.getContext('2d');for(const[d,v,o,x,y]of[...g.map(q=>[...q,t,1,0]),...g.map(q=>[...q,c,0,1])]){o.globalCompositeOperation='lighter';o.globalAlpha=v/z;o.drawImage(o===t?src:m,d*x,d*y)}c.globalAlpha=1;c.globalCompositeOperation='source-over'};
+const fxPut=(c,l,msk)=>{const p=fxPic(l,msk);if(!p)return;c.setTransform(...SM(l));c.imageSmoothingQuality='medium';c.drawImage(p.cv,p.x,p.y,p.w,p.h);c.setTransform(1,0,0,1,0,0)};
 let due=false,stale=true,kept=false;const SC=document.createElement('canvas').getContext('2d');
 // draw(true): only the handles, points and boxes changed, not the drawing itself
 const draw=top=>{if(top!==true){stale=true;ver++}if(!due){due=true;requestAnimationFrame(()=>{due=false;render(!stale)})}};
@@ -390,24 +409,24 @@ const pvDrag=(g,x,y,free)=>{const o=g.o,l=g.l,z=[o.mid];for(const i of[o.x0+o.e,
 if(!free){z.forEach(p=>see(p,ap(o.v,...p)));const i=inv(o.v);for(const c of many()?picked().flatMap(leaves):leaves(l)){const m=SM(c);for(const s of shapesOf(c))for(const p of s.pts){const w=ap(m,p[0],p[1]);see(ap(i,...w),w)}}}
 setPv(l,o,q===o.mid?null:q)};
 // a mask is the visible form of a layer: cut by its own mask, by those of its content and of the groups around it
-const TMP=[],tmp=d=>{const t=TMP[d]??=document.createElement('canvas').getContext('2d');if(t.canvas.width!==W||t.canvas.height!==H){t.canvas.width=W;t.canvas.height=H}t.globalCompositeOperation='source-over';t.globalAlpha=1;t.clearRect(0,0,W,H);return t};
+let TMP=[];const tmp=d=>{const t=TMP[d]??=document.createElement('canvas').getContext('2d');if(t.canvas.width!==W||t.canvas.height!==H){t.canvas.width=W;t.canvas.height=H}t.globalCompositeOperation='source-over';t.globalAlpha=1;t.clearRect(0,0,W,H);return t};
 // "behind stroke": the strokes of the mask are taken out of it, so they stay in front. An outline without fill then counts for its inside
 const core=(c,l)=>{const m=SM(l),z=maskOf(l),put=s=>{if(s.soft>0){const p=sprite(l,s);c.setTransform(...m);c.drawImage(p.cv,p.x,p.y,p.w,p.h);c.setTransform(1,0,0,1,0,0)}else ink(c,s,m)};
 for(let i=z.length-1;i>=0;i--){const s=z[i],st=s.strokeOn&&s.sw>0;if(s.sub)continue;if(s.fillOn||(st&&!s.open))put({...s,fillOn:true,strokeOn:false,part:'|f'});if(st){c.globalCompositeOperation='destination-out';put({...s,fillOn:false,part:'|s'});c.globalCompositeOperation='source-over'}}};
 const cutBy=(c,m,no,d,bs)=>{const t=tmp(d);stencil(t,m,d+1,bs&&!no);c.globalCompositeOperation=no?'destination-out':'destination-in';c.drawImage(t.canvas,0,0);c.globalCompositeOperation='source-over'};
-const stencil=(c,m,d,bs)=>{const paint1=bs?core:paint;if(m.grp){const z=kids(m);for(let i=z.length-1;i>=0;i--){const q=z[i];if(!q.vis)continue;if(q.grp||q.matte){let t=tmp(d);stencil(t,q,d+1);if(bs){c.globalCompositeOperation='destination-out';c.drawImage(t.canvas,0,0);c.globalCompositeOperation='source-over';t=tmp(d);stencil(t,q,d+1,true)}c.drawImage(t.canvas,0,0)}else paint1(c,q,1)}}else paint1(c,m,1);if(m.matte)cutBy(c,by(m.matte),m.inv,d,m.bs)};
+const stencil=(c,m,d,bs)=>{const paint1=bs?core:paint;if(m.bl>0&&!bs)fxPut(c,m,true);else if(m.grp){const z=kids(m);for(let i=z.length-1;i>=0;i--){const q=z[i];if(!q.vis)continue;if(q.grp||q.matte||q.bl>0){let t=tmp(d);stencil(t,q,d+1);if(bs){c.globalCompositeOperation='destination-out';c.drawImage(t.canvas,0,0);c.globalCompositeOperation='source-over';t=tmp(d);stencil(t,q,d+1,true)}c.drawImage(t.canvas,0,0)}else paint1(c,q,1)}}else paint1(c,m,1);if(m.matte)cutBy(c,by(m.matte),m.inv,d,m.bs)};
 const around=(m,l)=>up2(m).filter(g=>g.matte&&!holds(g,l));
 // when every form of the chain has a hard edge, plain clipping does the same much faster: list of [layer, inverted], or null
-const chain=(m,no,l,o=[])=>{const z=leaves(m).flatMap(maskOf),u=around(m,l);if(z.some(s=>s.soft>0||s.strokeOn||!s.fillOn||s.cuts||s.img)||(no&&(z.length>1||m.matte||u.length))||(m.grp&&D.layers.some(q=>q!==m&&q.matte&&holds(m,q))))return null;o.push([m,no]);
+const chain=(m,no,l,o=[])=>{const z=leaves(m).flatMap(maskOf),u=around(m,l);if(D.layers.some(q=>q.bl>0&&holds(m,q))||z.some(s=>s.soft>0||s.strokeOn||!s.fillOn||s.cuts||s.img)||(no&&(z.length>1||m.matte||u.length))||(m.grp&&D.layers.some(q=>q!==m&&q.matte&&holds(m,q))))return null;o.push([m,no]);
 for(const g of[m,...u])if(g.matte&&!chain(by(g.matte),g.inv,l,o))return null;return o};
 const level=(c,par,n)=>{const z=D.layers.filter(l=>l.par===par);for(let i=z.length-1;i>=0;i--){const l=z[i];if(!l.vis)continue;const m=l.matte&&by(l.matte),cnt=l.grp?leaves(l).length:shapesOf(l).length;if(!cnt)continue;
-const clips=m&&chain(m,l.inv,l),mask=m&&!clips,mode=l.bm&&l.bm!=='normal'?l.bm:null,layer=mask||(l.grp?l.op<1||l.bm:(l.op<1||mode)&&cnt>1)||(mode&&!l.grp&&shapesOf(l).some(s=>s.strokeOn&&s.fillOn&&!s.soft)),
+const fx=l.bl>0,clips=m&&chain(m,l.inv,l),mask=m&&!clips,mode=l.bm&&l.bm!=='normal'?l.bm:null,layer=mask||!fx&&(l.co||(l.grp?l.op<1||l.bm:(l.op<1||mode)&&cnt>1)||(mode&&!l.grp&&shapesOf(l).some(s=>s.strokeOn&&s.fillOn&&!s.soft))),
 // a group that lets its blend modes through, but is faded or masked: what lies under it is drawn in first, then the two states are mixed
-thru=layer&&l.grp&&!l.bm&&D.layers.some(q=>q!==l&&q.bm&&q.bm!=='normal'&&holds(l,q));let t=a,k0=null;
-if(layer){if(l.grp){t=POOL[n]??=document.createElement('canvas').getContext('2d');if(t.canvas.width!==W||t.canvas.height!==H){t.canvas.width=W;t.canvas.height=H}t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);if(thru)t.drawImage(c.canvas,0,0);level(t,l.id,n+1)}else off(a,l);
+thru=layer&&!fx&&!l.co&&l.grp&&!l.bm&&D.layers.some(q=>q!==l&&q.bm&&q.bm!=='normal'&&holds(l,q));let t=a,k0=null;
+if(layer){if(fx)fxPut(wipe(a),l);else if(l.grp){t=POOL[n]??=document.createElement('canvas').getContext('2d');if(t.canvas.width!==W||t.canvas.height!==H){t.canvas.width=W;t.canvas.height=H}t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);if(thru)t.drawImage(c.canvas,0,0);level(t,l.id,n+1)}else off(a,l);if(l.co&&!fx)tint(t,l);
 if(mask){k0=tmp(0);stencil(k0,m,1,l.bs&&!l.inv);for(const g of around(m,l))cutBy(k0,by(g.matte),g.inv,1,g.bs);if(thru&&l.inv){k0.globalCompositeOperation='source-out';k0.fillStyle='#000';k0.fillRect(0,0,W,H);k0.globalCompositeOperation='source-over'}t.globalCompositeOperation=l.inv&&!thru?'destination-out':'destination-in';t.drawImage(k0.canvas,0,0);t.globalCompositeOperation='source-over'}}
 c.save();if(mode)c.globalCompositeOperation=mode;if(clips)for(const[g,no]of clips){const p=union(g);if(no){p.rect(-9,-9,W+18,H+18);c.clip(p,'evenodd')}else c.clip(p)}
-if(layer||!l.grp)c.globalAlpha=l.op;if(thru){c.globalCompositeOperation='destination-out';if(k0)c.drawImage(k0.canvas,0,0);else{c.fillStyle='#000';c.fillRect(0,0,W,H)}c.globalCompositeOperation='lighter';c.drawImage(t.canvas,0,0)}else if(layer)c.drawImage(t.canvas,0,0);else if(l.grp){if(l.op<1)c.globalAlpha=1;level(c,l.id,n+1)}else paint(c,l);c.restore()}};
+if(layer||fx||!l.grp)c.globalAlpha=l.op;if(thru){c.globalCompositeOperation='destination-out';if(k0)c.drawImage(k0.canvas,0,0);else{c.fillStyle='#000';c.fillRect(0,0,W,H)}c.globalCompositeOperation='lighter';c.drawImage(t.canvas,0,0)}else if(layer)c.drawImage(t.canvas,0,0);else if(fx)fxPut(c,l);else if(l.grp){if(l.op<1)c.globalAlpha=1;level(c,l.id,n+1)}else paint(c,l);c.restore()}};
 const scene=cx=>{cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.clearRect(0,0,W,H);backdrop(cx);
 level(cx,null,0);
 {const{w,h}=D.size,x=(CX-w/2)*k+ox,y=(CY-h/2)*k+oy;cx.beginPath();cx.rect(0,0,W,H);cx.rect(x,y,w*k,h*k);cx.fillStyle='#17171999';cx.fill('evenodd');cx.lineWidth=dpr;cx.strokeStyle='#d8d8de';cx.strokeRect(x,y,w*k,h*k)}};
@@ -481,7 +500,7 @@ const newLayer=()=>{const l=fresh1(layerName());pickLayer(l.id);return l};
 const create=(p,name,look={},open=false)=>{const t=drawIn(),l=t.h&&!t.why?t.h:fresh1(layerName()),m=inv(M(l)),g=mag(m);if(look.sw)look={...look,sw:look.sw*g};
 const q={id:uid(),name:nextName(name,l.shapes.map(s=>s.name)),...LOOK,fill:cur.fill,stroke:cur.stroke,...look,open,style:null,pts:carry(p,m,open).map(q=>[q[0],q[1],q[2]?1:0,q[3]??1,D.n++,q[5]??1,q[6]||0,q[7]||0,q[8]||0,q[9]??-1])};
 const had=l.shapes.length;l.shapes.unshift(q);if(!had)pivot(l);ver++;pickLayer(l.id);if(had)pickObj(l,q.id);if(t.h&&t.why&&t.why!=='group')say(t.h.name+' '+t.why+': drawn in '+l.name);else if(had&&D.layers.some(m=>m.matte===l.id))say(l.name+' is a mask: this object enlarges it, unless you uncheck Use in mask')};
-const mk=o=>({id:uid(),x:0,y:0,r:0,sx:1,sy:1,k:0,px:null,py:null,op:1,vis:true,matte:null,inv:false,bs:false,bm:null,lock:false,src:null,look:null,ov:{},shapes:[],grp:false,par:null,...o});
+const mk=o=>({id:uid(),x:0,y:0,r:0,sx:1,sy:1,k:0,px:null,py:null,op:1,vis:true,matte:null,inv:false,bs:false,bm:null,co:false,cc:'#000000',ca:1,bl:0,lock:false,src:null,look:null,ov:{},shapes:[],grp:false,par:null,...o});
 const blank=(name,at,par=null)=>{const o=mk({name,par});D.layers.splice(Math.max(0,at),0,o);return o};
 // a new layer just above the active one, or at the top of the active group
 const spotH=()=>{let h=home();if(!h)return[0,null];const g=[h,...up2(h)].reverse().find(q=>q.lock&&q.grp);const into=!g&&h.grp;if(g)h=g;return[D.layers.indexOf(h)+(into?1:0),into?h.id:h.par]};
@@ -1005,7 +1024,7 @@ const readHex=t=>{let c=t.trim().replace(/^(#|0x)/i,'');if(/^[0-9a-f]{3}$/i.test
 const palShow=typing=>{const p=$('pal'),[h,s,v]=pc.hsv,k=p.querySelector('i');p.style.setProperty('--h',toHex(h,1,1));p.style.setProperty('--c',pc.c);k.style.left=s*100+'%';k.style.top=(1-v)*100+'%';$('hue').value=h;if(!typing)$('hex').value=pc.c.toUpperCase();$('hex').setAttribute('aria-invalid','false')};
 const palSet=(c,typing)=>{pc.c=c;const b=$(pc.id);if(b){b.value=c;b.style.setProperty('--c',c);b.dispatchEvent(new Event('input',{bubbles:true}))}palShow(typing)};
 const nextCol=(k,c)=>{cur[k]=c;const b=$(k==='fill'?'curF':'curS');if(b){b.value=c;b.style.setProperty('--c',c)}saveCur()};
-const palClose=undo=>{if(!pc)return;if(undo&&pc.c!==pc.from)palSet(pc.from);const b=$(pc.id),ch=pc.c!==pc.from||undo;if(!undo&&(ch||pc.took))nextCol(/^(fill|curF)$/.test(pc.id)?'fill':'stroke',pc.c);pc=null;$('pal').hidden=true;loupeOff();if(b&&ch)b.dispatchEvent(new Event('change',{bubbles:true}))};
+const palClose=undo=>{if(!pc)return;if(undo&&pc.c!==pc.from)palSet(pc.from);const b=$(pc.id),ch=pc.c!==pc.from||undo;if(!undo&&(ch||pc.took)&&pc.id!=='cc')nextCol(/^(fill|curF)$/.test(pc.id)?'fill':'stroke',pc.c);pc=null;$('pal').hidden=true;loupeOff();if(b&&ch)b.dispatchEvent(new Event('change',{bubbles:true}))};
 addEventListener('pointerdown',e=>{pal=e.pointerType;if(pc&&e.target!==cv&&!e.target.closest('#pal')){pc.again=e.target.closest('.sw')?.id===pc.id;const g=pc.again&&pc.id;palClose();skip=g}else skip=null},true);
 let pal='mouse',skip=null;
 addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||b.disabled)return;if(skip===b.id){skip=null;return}const z=toHsv(b.value);pc={id:b.id,c:b.value,from:b.value,hsv:[z[0]??0,z[1],z[2]]};
@@ -1033,7 +1052,7 @@ if(!ls.length||(!t&&!pick))return;if(!t)return no('Nothing here');if(ls.some(l=>
 
 const padlock=v=>I(`<rect x="5" y="11" width="14" height="9" rx="1.500"${v?' fill="currentColor"':''}/><path d="${v?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V7a4 4 0 0 1 7.700-1.500'}"/>`);
 const eye=v=>I(`<path d="M3 12q9-12 18 0-9 12-18 0Z"/>${v?'<circle cx="12" cy="12" r="3" fill="currentColor"/>':'<path d="m5 19 14-14"/>'}`);
-const rng=(id,t,v,mn,mx,u='')=>`<div class="f"><label for="${id}">${t}</label><input type="range" id="${id}" min="${mn}" max="${id==='op'?mx:Math.max(mx,Math.round(v))}" value="${Math.round(v)}"><output>${Math.round(v)}${u}</output></div>`;
+const rng=(id,t,v,mn,mx,u='')=>`<div class="f"><label for="${id}">${t}</label><input type="range" id="${id}" min="${mn}" max="${id==='op'||id==='ca'?mx:Math.max(mx,Math.round(v))}" value="${Math.round(v)}"><output>${Math.round(v)}${u}</output></div>`;
 const btn=(x,n,d,off)=>`<button class="ic" data-a="${x}" aria-label="${n}" title="${n}"${off?' disabled':''}>${I(d)}</button>`;
 const UP='<path d="M12 20V4M6 10l6-6 6 6"/>',DN='<path d="M12 4v16M6 14l6 6 6-6"/>',BIN='<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15"/>',DUP='<rect x="3" y="3" width="13" height="13"/><path d="M20 8v13H8"/>';
 const cks=(id,on,n)=>`<input type="checkbox" id="${id}" aria-label="${n}"${on?' checked':''}>`,colr=(id,v,n)=>`<button type="button" class="sw" id="${id}" aria-label="${n}" title="${n}" value="${esc(v)}" style="--c:${esc(v)}"></button>`;
@@ -1055,6 +1074,7 @@ ${t?`<div class="f"><label for="snm">Style name</label><input type="text" id="sn
 <div class="f"><label for="sty">Style</label><select id="sty">${mix?'<option value="-" selected disabled>Several</option>':''}<option value="">None</option>${D.styles.map(o=>`<option value="${esc(o.id)}"${o===t?' selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
 <div class="bs"><button data-a="newS" title="Create a style from this object">Create</button><button data-a="bake"${t||mix?'':' disabled'} title="Copy the style into the object, then unlink it">Apply</button><button data-a="unlink"${t||mix?'':' disabled'} title="Remove the style and go back to the object's own properties">Unlink</button></div>`}
 return h+`<hr>${rng('op','Opacity',l.op*100,0,100,'%')}
+<div class="f"><label for="co">Color overlay</label>${cks('co',l.co,'Turn color overlay on')}${colr('cc',l.cc,'Overlay color')}</div>${l.co?rng('ca','Strength',l.ca*100,0,100,'%'):''}${rng('bl','Blur',l.bl,0,100)}
 <div class="bs"><button data-a="set">Layer settings…</button></div>
 <div class="f"><label for="matte">Mask</label><select id="matte">${on.some(q=>q.matte!==l.matte)?'<option value="-" selected disabled>Several</option>':''}<option value="">None</option>${D.layers.filter(m=>on.every(q=>!holds(q,m)&&!holds(m,q))).map(m=>{const no=on.some(q=>m.id!==q.matte&&!canMask(q,m));return`<option value="${esc(m.id)}"${on.every(q=>q.matte===m.id)?' selected':''}${no?' disabled':''}>${esc(m.name)}${no?' (loop)':''}</option>`}).join('')}</select><button class="ic lasso" id="lasso" aria-label="Lasso: pick the mask" title="Lasso: click here, then click the object or group">${I('<path d="M12 12a2 2 0 1 1 2-2c0 4-7 4-7-1s10-7 12 0-4 12-11 11"/>')}</button></div>
 ${l.matte?`<label class="ck"><input type="checkbox" id="inv"${l.inv?' checked':''}>Invert mask</label><label class="ck${l.inv?' no':''}" title="The object goes behind the stroke of its mask"><input type="checkbox" id="bs"${l.bs?' checked':''}${l.inv?' disabled':''}>Behind stroke</label>`:''}
@@ -1088,8 +1108,8 @@ const move=(l,par,next)=>keep(()=>{const from=D.layers.filter(m=>m!==l);l.par=pa
 const nest=(l,t)=>{let g=t;if(!t.grp){g=blank(t.name+'_group',D.layers.indexOf(t),t.par);g.grp=true;g.px=g.py=0}keep(()=>{l.par=g.id;if(g!==t)t.par=g.id});OPEN.add(g.id);return g};
 const step1=(l,d)=>{const z=fams(l.shapes),on=z.filter(f=>f.some(s=>s.pts.some(p=>P.has(p[4])))),q=d<0?on:[...on].reverse();for(const f of q){const i=z.indexOf(f),j=i+d;if(j<0||j>=z.length||on.includes(z[j]))continue;[z[i],z[j]]=[z[j],z[i]]}l.shapes=z.flat()};
 const canMerge=ls=>ls.length>1&&ls.every(l=>!l.grp&&!picOf(l)&&!frozen(l));
-const mergeAsk=async()=>{const ls=picked();if(!canMerge(ls))return say(ls.length<2?'Select several layers first':ls.some(l=>l.grp)?'Ungroup first: only layers can be merged':ls.some(l=>picOf(l))?'An image stays in its own layer':'Unlock the layers first');const b=ls[ls.length-1],bad=ls.slice(0,-1).filter(l=>l.matte!==b.matte&&l.matte!==b.id||l.inv!==b.inv||l.op!==b.op||l.bm!==b.bm||l.matte===b.id);
-if(bad.length){const a=await ask(`<h2>Merge into ${esc(b.name)}?</h2><p>A layer has a single mask, opacity and blend mode. ${bad.map(l=>esc(l.name)).join(', ')} will lose ${bad.length>1?'theirs':'its own'} and take those of ${esc(b.name)}.</p>`,[['no','Cancel'],['ok','Merge']]);if(a.b!=='ok')return}
+const mergeAsk=async()=>{const ls=picked();if(!canMerge(ls))return say(ls.length<2?'Select several layers first':ls.some(l=>l.grp)?'Ungroup first: only layers can be merged':ls.some(l=>picOf(l))?'An image stays in its own layer':'Unlock the layers first');const b=ls[ls.length-1],bad=ls.slice(0,-1).filter(l=>l.matte!==b.matte&&l.matte!==b.id||l.inv!==b.inv||l.op!==b.op||l.bm!==b.bm||l.bl!==b.bl||l.co!==b.co||(l.co&&(l.cc!==b.cc||l.ca!==b.ca))||l.matte===b.id);
+if(bad.length){const a=await ask(`<h2>Merge into ${esc(b.name)}?</h2><p>A layer has a single mask, opacity, blend mode, color overlay and blur. ${bad.map(l=>esc(l.name)).join(', ')} will lose ${bad.length>1?'theirs':'its own'} and take those of ${esc(b.name)}.</p>`,[['no','Cancel'],['ok','Merge']]);if(a.b!=='ok')return}
 act.merge(ls);commit();ui(true);draw()};
 const act={
 new(){newMenu()},newL(){newLayer()},newG(){const g=fresh1(layerName('Group'));g.grp=true;g.px=g.py=0;pickLayer(g.id)},
@@ -1101,7 +1121,7 @@ merge(ls){const b=ls[ls.length-1];keep(()=>{});if(b.src)free(b);const w=inv(M(b)
 const gone=new Set(ls.slice(0,-1).map(l=>l.id)),had=b.shapes.length;b.shapes.unshift(...z);{const on=[];for(const f of fams(b.shapes)){if(on.includes(f[0].name))f[0].name=nextName(f[0].name.replace(/ \d+$/,''),b.shapes.map(s=>s.name));on.push(f[0].name)}}if(!had||b.px===null)pivot(b);D.layers=D.layers.filter(l=>!gone.has(l.id));for(const l of D.layers)if(gone.has(l.matte))l.matte=l.id===b.id?null:b.id;D.layers=uniq(D.layers,()=>D.n++);unloop();pickLayer(b.id)},
 // the layer becomes a group of layers, one per object: masks and settings hold
 split(l){D.layers.filter(m=>m.src===l.id).forEach(free);if(l.src)free(l);const z=fams(l.shapes);l.shapes=[];l.grp=true;l.look=null;l.ov={};const at=D.layers.indexOf(l)+1;const o=z.map(f=>{const n=mk({name:f[0].name,par:l.id,shapes:f});return n});D.layers.splice(at,0,...o);o.forEach(n=>pivot(n));D.layers=tree(D.layers);OPEN.add(l.id);pickLayer(l.id)},
-inst(l){if(l.grp){const ids=new Map(),cp=(m,par)=>{const c=mk({name:m.name+' copy',par,grp:m.grp,op:m.op,vis:m.vis,matte:m.matte,inv:m.inv,bs:m.bs,bm:m.bm,src:m.grp?null:m.id});ids.set(m.id,c.id);D.layers.push(c);if(m.grp)c.px=c.py=0;kids(m).forEach(q=>cp(q,c.id));return c};
+inst(l){if(l.grp){const ids=new Map(),cp=(m,par)=>{const c=mk({name:m.name+' copy',par,grp:m.grp,op:m.op,vis:m.vis,matte:m.matte,inv:m.inv,bs:m.bs,bm:m.bm,co:m.co,cc:m.cc,ca:m.ca,bl:m.bl,src:m.grp?null:m.id});ids.set(m.id,c.id);D.layers.push(c);if(m.grp)c.px=c.py=0;kids(m).forEach(q=>cp(q,c.id));return c};
 const c=cp(l,l.par);D.layers.splice(D.layers.indexOf(c),1);D.layers.splice(D.layers.indexOf(l)+1,0,c);D.layers=tree(D.layers);for(const i of ids.values()){const m=by(i);if(ids.has(m.matte))m.matte=ids.get(m.matte);if(!m.grp)pivot(m)}c.x=14;c.y=18;return pickLayer(c.id)}
 const c=blank(l.name+' copy',D.layers.indexOf(l)+1,l.par);c.src=l.id;c.x=14;c.y=18;pivot(c);pickLayer(c.id)},
 dup(l,ls=[l]){const all=D.layers.filter(m=>ls.some(q=>holds(q,m))),ids=new Map(all.map(m=>[m.id,uid()])),to=i=>ids.get(i)||i,tops=[];
@@ -1111,7 +1131,7 @@ group(){const ls=picked();if(!ls.length)return;const g=blank(layerName('Group'),
 det(l){free(l)},sync(l){for(const o of Object.values(l.ov))o.d={}},
 up(l){const z=sibs(l),i=z.indexOf(l);if(i>0)move(l,l.par,z[i-1])},
 dn(l){const z=sibs(l),i=z.indexOf(l);if(i<z.length-1)move(l,l.par,z[i+2]||null)},
-ungroup(l){const z=kids(l);keep(()=>{for(const m of z){m.par=l.par;m.op*=l.op;if(!m.bm&&l.bm&&l.bm!=='normal')m.bm=l.bm;if(!m.matte&&l.matte){m.matte=l.matte;m.inv=l.inv;m.bs=l.bs}}const at=D.layers.indexOf(l);D.layers=D.layers.filter(m=>m!==l&&!z.includes(m));D.layers.splice(at,0,...z)});D.layers.forEach(m=>{if(m.matte===l.id)m.matte=null});pickLayer(z[0]?.id||null)},
+ungroup(l){const z=kids(l),fxz=m=>mag(M(m));keep(()=>{for(const m of z){m.par=l.par;m.op*=l.op;if(!m.bm&&l.bm&&l.bm!=='normal')m.bm=l.bm;if(!m.matte&&l.matte){m.matte=l.matte;m.inv=l.inv;m.bs=l.bs}if(l.co&&!m.co)Object.assign(m,{co:true,cc:l.cc,ca:l.ca});if(l.bl&&!m.bl)m.bl=l.bl*fxz(l)/fxz(m)}const at=D.layers.indexOf(l);D.layers=D.layers.filter(m=>m!==l&&!z.includes(m));D.layers.splice(at,0,...z)});D.layers.forEach(m=>{if(m.matte===l.id)m.matte=null});pickLayer(z[0]?.id||null)},
 del(l){const z=sibs(l),i=z.indexOf(l),gone=new Set(D.layers.filter(m=>holds(l,m)).map(m=>m.id));live=(z[i+1]||z[i-1]||by(l.par))?.id;D.layers.filter(m=>gone.has(m.src)&&!gone.has(m.id)).forEach(free);D.layers=D.layers.filter(m=>!gone.has(m.id));D.layers.forEach(m=>{if(gone.has(m.matte))m.matte=null});pickLayer(null);if(!by('arm'))wig=false},
 newS(l){const s=aimed(l)[0]?.[0];if(!s)return;const n={id:uid(),name:'Style '+(D.styles.length+1),...only(s)};D.styles.push(n);look({style:n.id})},
 set(){lsetOn()},
@@ -1151,12 +1171,12 @@ if(pick)return setMatte(id);
 {const n=e.target.closest('button.nm'),t=performance.now(),two2=lastTap.id===id&&t-lastTap.t<400;lastTap={id:two2?null:id,t};if((e.detail===2||two2)&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(n&&e.target.closest('b')){if(!isOn(id)||many())pickLayer(id);ui();return rename([...$('tree').querySelectorAll('.row')].find(q=>q.dataset.id===id)?.querySelector('button.nm'),by(id))}if(!many()||!isOn(id))pickLayer(id);ui();draw();return lsetOn(r)}}
 if(e.shiftKey){range(id,e.metaKey||e.ctrlKey);ui();draw();return}if(e.metaKey||e.ctrlKey||tapMany){toggle1(id);pivotRow=id;ui();draw();return}pickLayer(id);ui();draw()};
 // while the Soft edge slider is held, only the drawing shows: no outline, points or handles
-addEventListener('pointerdown',e=>{if(e.target.id==='soft'&&!e.button){bare=true;draw(true)}},true);
+addEventListener('pointerdown',e=>{if(['soft','bl'].includes(e.target.id)&&!e.button){bare=true;draw(true)}},true);
 for(const t of['pointerup','pointercancel','blur'])addEventListener(t,e=>{if(bare&&(t!=='blur'||e.target===window)){bare=false;draw(true)}},true);
 side.oninput=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;
-if(i==='soft')look({soft:+v});else if(i==='sw')look({sw:+v,...(aimed(l)[0]?.[0].strokeOn?{}:{strokeOn:true})});else if(i==='fill')look({fill:v,fillOn:true});else if(i==='stroke')look({stroke:v,strokeOn:true});else if(i==='op')picked().forEach(l=>l.op=v/100);else if(i==='ox'){if(!frozen(l))l.x=+v}else if(i==='oy'){if(!frozen(l))l.y=+v}else return;
-if(e.target.type==='range')e.target.nextElementSibling.textContent=v+(i==='op'?'%':'');draw()};
-side.onchange=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;if(i==='nm'){l.name=v.trim()||l.name}if(i==='onm'){const f=aimed(l)[0],o=f&&l.shapes.find(s=>s.id===f[0].id);if(o&&v.trim())o.name=v.trim()}if(i==='inm'){const on=new Set(aimed(l).flat().map(s=>s.id));for(const o of l.shapes)if(on.has(o.id)){if(e.target.checked)delete o.nm;else o.nm=true}}if(i==='closed')for(const o of picked()){const on=new Set(aimed(o).flat().map(s=>s.id));for(const s of o.shapes)if(on.has(s.id)&&!s.part&&(e.target.checked?s.pts.length>2:true))s.open=!e.target.checked}if(i==='fillOn'||i==='strokeOn')look({[i]:e.target.checked});if(i==='snm'){const t=D.styles.find(t=>t.id===linkOf(l,aimed(l)[0]?.[0]||{}));if(t)t.name=v.trim()||t.name}if(i==='matte')for(const l of picked())if(!v||canMask(l,by(v)))l.matte=v||null;if(i==='inv')picked().forEach(l=>l.inv=e.target.checked);if(i==='bs')picked().forEach(l=>l.bs=e.target.checked);
+if(i==='soft')look({soft:+v});else if(i==='sw')look({sw:+v,...(aimed(l)[0]?.[0].strokeOn?{}:{strokeOn:true})});else if(i==='fill')look({fill:v,fillOn:true});else if(i==='stroke')look({stroke:v,strokeOn:true});else if(i==='op')picked().forEach(l=>l.op=v/100);else if(i==='ca')picked().forEach(l=>l.ca=v/100);else if(i==='bl')picked().forEach(l=>l.bl=+v);else if(i==='cc')picked().forEach(l=>{l.cc=v;l.co=true});else if(i==='ox'){if(!frozen(l))l.x=+v}else if(i==='oy'){if(!frozen(l))l.y=+v}else return;
+if(e.target.type==='range')e.target.nextElementSibling.textContent=v+(i==='op'||i==='ca'?'%':'');draw()};
+side.onchange=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;if(i==='nm'){l.name=v.trim()||l.name}if(i==='onm'){const f=aimed(l)[0],o=f&&l.shapes.find(s=>s.id===f[0].id);if(o&&v.trim())o.name=v.trim()}if(i==='inm'){const on=new Set(aimed(l).flat().map(s=>s.id));for(const o of l.shapes)if(on.has(o.id)){if(e.target.checked)delete o.nm;else o.nm=true}}if(i==='closed')for(const o of picked()){const on=new Set(aimed(o).flat().map(s=>s.id));for(const s of o.shapes)if(on.has(s.id)&&!s.part&&(e.target.checked?s.pts.length>2:true))s.open=!e.target.checked}if(i==='fillOn'||i==='strokeOn')look({[i]:e.target.checked});if(i==='snm'){const t=D.styles.find(t=>t.id===linkOf(l,aimed(l)[0]?.[0]||{}));if(t)t.name=v.trim()||t.name}if(i==='matte')for(const l of picked())if(!v||canMask(l,by(v)))l.matte=v||null;if(i==='co')picked().forEach(l=>l.co=e.target.checked);if(i==='inv')picked().forEach(l=>l.inv=e.target.checked);if(i==='bs')picked().forEach(l=>l.bs=e.target.checked);
 if(i==='sty')look({style:v||null});setTimeout(()=>{commit();draw()})};
 // drag rows: on the edge of a row to change the order, on its middle to go inside. With a finger, hold first so the list can still scroll
 let lastTap={id:null,t:0};
