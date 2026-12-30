@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.3.10, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.3.11, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -121,7 +121,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.3.10</small></h1>
+<h1>Kisarisary <small>V0.3.11</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -232,9 +232,9 @@ const shapesOf=l=>join1(shapes0(l));
 const shapes0=l=>{if(l.grp)return[];if(!l.src){const z=l.shapes.map(s=>({id:s.id,name:s.name,open:s.open,pts:s.pts,...more(s),...res(s)}));return wig&&l.id==='arm'?z.map(s=>({...s,pts:swing(s.pts)})):z}
 const s=by(l.src);return s?shapesOf(s).map(s=>{const o=l.ov[s.id],k=o?.look||l.look,d=o?.d;return{...s,...(k?res(k):{}),pts:d?s.pts.map(p=>{const q=d[p[4]];return q?[p[0]+q[0],p[1]+q[1],q[2]??p[2],q[3]??p[3],p[4],q[4]??p[5],q[5]??p[6],q[6]??p[7]??0,q[7]??p[8]??0,q[8]??p[9]??-1]:p}):s.pts}}):[]};
 const swing=p=>{const t=Math.sin(performance.now()/500)*.16;return p.map(q=>{const dx=q[0]-430,dy=q[1]-300,g=t*Math.min(1,Math.hypot(dx,dy)/220),c=Math.cos(g),s=Math.sin(g);return[430+dx*c-dy*s,300+dx*s+dy*c,q[2],q[3],q[4],q[5],q[6],q[7],q[8],q[9]]})};
-// locked: the layer itself, a group around it, or something inside it. It can be selected, but neither it nor its points move
-const frozen=l=>!!l&&(l.lock||up2(l).some(g=>g.lock)||(l.grp&&D.layers.some(m=>m.lock&&holds(l,m))));
-const lockSay=l=>{const q=l.lock?l:up2(l).find(g=>g.lock)||D.layers.find(m=>m.lock&&holds(l,m))||l;say(q.name+' is locked')};
+// locked: the layer itself or a group around it. Neither it nor its points can be moved by hand. A group that holds a locked layer moves, and the layer follows
+const frozen=l=>!!l&&(l.lock||up2(l).some(g=>g.lock));
+const lockSay=l=>{const q=l.lock?l:up2(l).find(g=>g.lock)||l;say(q.name+' is locked')};
 const setPt=(l,sid,pid,v)=>{if(frozen(l))return;if(!l.src){const p=l.shapes.find(s=>s.id===sid)?.pts.find(p=>p[4]===pid);if(p)for(const i in v)p[i]=v[i];if((0 in v||1 in v)&&welds(l).has(pid))for(const t of l.shapes)for(const q of t.pts)if(q[4]===pid){if(0 in v)q[0]=v[0];if(1 in v)q[1]=v[1]}return}
 const b=shapesOf(by(l.src)).find(s=>s.id===sid)?.pts.find(p=>p[4]===pid);if(!b)return;const o=l.ov[sid]??={look:null,d:{}},q=o.d[pid]??=[0,0,null,null];
 if(0 in v)q[0]=v[0]-b[0];if(1 in v)q[1]=v[1]-b[1];if(2 in v)q[2]=v[2];if(3 in v)q[3]=v[3];if(5 in v)q[4]=v[5];if(6 in v)q[5]=v[6];if(7 in v)q[6]=v[7];if(8 in v)q[7]=v[8];if(9 in v)q[8]=v[9]};
@@ -1040,7 +1040,7 @@ const linkOf=(l,s)=>(l.src?l.ov[s.id]?.look||l.look:l.shapes.find(x=>x.id===s.id
 const uses=id=>D.layers.reduce((n,l)=>n+l.shapes.filter(s=>s.style===id).length+(l.src?shapesOf(l).filter(s=>linkOf(l,s)===id).length:0),0);
 const propsUI=()=>{const on=picked(),mn=on.length>1,objs=on.filter(q=>!q.grp),l=mn?objs[0]||on[0]:on[0];if(!l)return`<p class="note">Nothing selected.</p>${home()?`<p class="note">${home().grp?'Active group':'Active layer'}: ${esc(home().name)}. ${home().grp?'Drawing adds a new layer in it.':'Drawing goes into it.'}</p>`:''}`;const ob=mn?[]:aimed(l),mu=!mn&&multi(l),z=mn?shapesOf(l):mu?ob.flat():vis(l),s=z[0],lk=[...new Set(mu?ob.map(f=>linkOf(l,f[0])):objs.map(o=>linkOf(o,shapesOf(o)[0])))],mix=lk.length>1,t=s&&!mix&&D.styles.find(t=>t.id===lk[0]),src=!mn&&l.src&&by(l.src),md=Object.values(l.ov).reduce((n,o)=>n+Object.keys(o.d).length,0);
 const us=mn?0:D.layers.filter(m=>m.matte===l.id).length,ks=mn?0:D.layers.filter(m=>m.src===l.id).length;
-const fz=!mn&&frozen(l)?`<p class="note">${l.lock?'Locked':'Locked by '+esc((up2(l).find(g=>g.lock)||D.layers.find(m=>m.lock&&holds(l,m))).name)}: cannot be moved or reshaped.</p>`:'';
+const fz=!mn&&frozen(l)?`<p class="note">${l.lock?'Locked':'Locked by '+esc(up2(l).find(g=>g.lock).name)}: cannot be moved or reshaped by hand. It follows its group.</p>`:'';
 let h=mn?`<p class="note">${on.length} items selected${objs.length&&objs.length<on.length?`. Fill and stroke: only the ${objs.length} objects that are not groups`:''}</p><div class="bs"><button data-a="group" title="Put the selection in a group (Cmd+G)">Group</button></div>`:`<div class="f"><label for="nm">${l.grp?'Group':'Layer'}</label><input type="text" id="nm" value="${esc(l.name)}"></div>${fz}`;
 if(mu)h+=ob.length===1?`<div class="f"><label for="onm">Object</label><input type="text" id="onm" value="${esc(s.name)}"></div>`:`<p class="note">${ob.length?ob.length+' of its '+fams(shapesOf(l)).length+' objects selected.':fams(shapesOf(l)).length+' objects. Click one on the stage to edit its fill and stroke.'}</p>`;
 if(mu&&ob.length&&!l.src)h+=`<div class="bs"><button data-a="fwd" title="Bring the object in front of the next one">Forward</button><button data-a="bwd" title="Send the object behind the next one">Backward</button></div>`+(D.layers.some(m=>m.matte===l.id)?`<label class="ck" title="Off: this object does not enlarge the mask"><input type="checkbox" id="inm"${ob.every(f=>!f[0].nm)?' checked':''}>Use in mask</label>`:'');
