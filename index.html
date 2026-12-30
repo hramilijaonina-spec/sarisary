@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.3.7, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.3.8, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -120,7 +120,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.3.7</small></h1>
+<h1>Kisarisary <small>V0.3.8</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -422,8 +422,9 @@ if(pen){const end=mouse&&!drag&&Math.hypot(pen[0][0]*k+ox-mouse[0],pen[0][1]*k+o
 if(drag?.free){cx.beginPath();drag.free.forEach(q=>cx.lineTo(q[0]*k+ox,q[1]*k+oy));cx.lineJoin=cx.lineCap='round';if(cur.fh.close){cx.strokeStyle=TE;cx.lineWidth=dpr}else{cx.strokeStyle=cur.stroke;cx.lineWidth=Math.max(dpr,cur.sw*k)}cx.stroke();cx.lineCap='butt';return}
 if(drag?.prev){ink(cx,{...LOOK,pts:drag.prev,fill:cur.fill,fillOn:cur.shF,stroke:cur.stroke,strokeOn:cur.shS,sw:cur.sw},VM());return line(trace(drag.prev,VM()))}
 const box=()=>{if(drag?.mq){const q=drag.mq;cx.fillStyle=BL+'33';cx.strokeStyle=BL;cx.lineWidth=dpr;cx.fillRect(drag.x,drag.y,q[0]-drag.x,q[1]-drag.y);cx.strokeRect(drag.x,drag.y,q[0]-drag.x,q[1]-drag.y)}};
-const l=by(sel);if(!l)return box();const m=SM(l),z=vis(l);z.forEach(s=>line(trace(s.pts,m,s.open)));if(l.grp)for(const c of leaves(l))for(const s of shapesOf(c))line(trace(s.pts,SM(c),s.open));
-if(many())for(const q of picked())if(q!==l)for(const c of leaves(q))for(const s of shapesOf(c))line(trace(s.pts,SM(c),s.open));
+const l=by(sel);if(!l)return box();const m=SM(l),z=vis(l);// what is locked never shows its outline, even through the group that holds it
+if(!shut(l))z.forEach(s=>line(trace(s.pts,m,s.open)));if(l.grp)for(const c of leaves(l))if(!shut(c))for(const s of shapesOf(c))line(trace(s.pts,SM(c),s.open));
+if(many())for(const q of picked())if(q!==l)for(const c of leaves(q))if(!shut(c))for(const s of shapesOf(c))line(trace(s.pts,SM(c),s.open));
 const o=frame(l);if(o){cx.strokeStyle=BL;cx.lineWidth=dpr;cx.beginPath();for(const[i,j]of[[0,0],[1,0],[1,1],[0,1]]){const h=o.h.find(h=>h.i===i&&h.j===j);cx.lineTo(h.x,h.y)}cx.closePath();cx.stroke();
 for(const h of o.h){const r=(touch?4.8:3)*dpr;cx.beginPath();h.rot?cx.arc(h.x,h.y,r*1.2,0,7):cx.rect(h.x-r,h.y-r,2*r,2*r);cx.fillStyle='#ffd84a';cx.fill();cx.stroke()}}
 if(VT.includes(tool)&&(tool!=='trans'||ptMode())&&!(tool==='sel'&&many())&&!frozen(l))z.forEach(s=>s.pts.forEach(q=>dot(q,m,P.has(q[4]),q[4]===hov)));
@@ -431,7 +432,7 @@ if(tool==='width')for(const o of magOn()){const m=SM(o),z=mag(m);for(const s of 
 if(R){const vm=VM();cx.lineWidth=2*dpr;cx.lineCap='round';R.W.forEach((g,i)=>{const j=(i+1)%s.pts.length;for(let t=0;t<16;t++){const c=(g.a[t]+g.a[t+1])/2,v=fall(Math.min(R.d[i]+c,R.d[j]+g.L-c));if(v<=0)continue;cx.strokeStyle=`rgba(255,45,45,${(.15+.75*v).toFixed(2)})`;cx.beginPath();cx.moveTo(...ap(vm,...g.w[t]));cx.lineTo(...ap(vm,...g.w[t+1]));cx.stroke()}});cx.lineCap='butt'}
 s.pts.forEach((p,i)=>{const on=P.has(p[4]),hv=p[4]===hov,v=R&&!on?fall(R.d[i]):0;if((on||hv)&&s.strokeOn){const[x,y]=ap(m,p[0],p[1]);cx.beginPath();cx.arc(x,y,Math.max(1,s.sw*(p[5]??1)*z/2),0,7);cx.lineWidth=3*dpr;cx.strokeStyle='#0009';cx.stroke();cx.lineWidth=1.3*dpr;cx.strokeStyle='#ff2d2d';cx.stroke()}dot(p,m,on,hv,v)})}}
 if(tool==='hide'){const e1=(m,g,c,w)=>{const q=[0,2,4,6].map(i=>ap(m,g[i],g[i+1]));cx.beginPath();cx.moveTo(...q[0]);cx.bezierCurveTo(...q[1],...q[2],...q[3]);cx.lineWidth=w*dpr;cx.strokeStyle=c;cx.stroke()};
-for(const o of[...new Set(picked().flatMap(leaves))].filter(seen)){const m=SM(o);for(const s of shapesOf(o)){segs(s.pts,s.open).forEach((g,i)=>{if(s.pts[i][6]){cx.setLineDash([2*dpr,5*dpr]);e1(m,g,'#ffb443',3);cx.setLineDash([])}});s.pts.forEach(p=>dot(p,m))}}
+for(const o of[...new Set(picked().flatMap(leaves))].filter(o=>seen(o)&&!shut(o))){const m=SM(o);for(const s of shapesOf(o)){segs(s.pts,s.open).forEach((g,i)=>{if(s.pts[i][6]){cx.setLineDash([2*dpr,5*dpr]);e1(m,g,'#ffb443',3);cx.setLineDash([])}});s.pts.forEach(p=>dot(p,m))}}
 if(edge&&!drag){const s=shapesOf(edge.o).find(s=>s.id===edge.s.id),g=s&&segs(s.pts,s.open)[edge.j];if(g)e1(SM(edge.o),g,'#ff2d2d',4)}}
 if(tool==='mag'){const rl=drag?!!drag.relax:soft1||cur.relax,C=rl?[95,220,165]:[255,180,67],at=drag?.rad?[drag.x,drag.y]:drag?.at||mouse,w0=drag?.mag&&new Map(drag.mag.map(i=>[i[0].id+'|'+i[1]+'|'+i[2],i[5]]));
 if(at){const R=cur.mag*k,g=cx.createRadialGradient(at[0],at[1],0,at[0],at[1],R);for(let i=0;i<=8;i++)g.addColorStop(i/8,`rgba(${C},${(.34*(1+Math.cos(Math.PI*i/8))/2).toFixed(3)})`);cx.beginPath();cx.arc(at[0],at[1],R,0,7);cx.fillStyle=g;cx.fill();cx.lineWidth=3*dpr;cx.strokeStyle='#0008';cx.stroke();cx.lineWidth=1.3*dpr;cx.strokeStyle=`rgb(${C})`;cx.stroke()}
