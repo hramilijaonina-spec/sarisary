@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.50, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.51, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -109,7 +109,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.50</small></h1>
+<h1>Kisarisary <small>V0.2.51</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -420,7 +420,9 @@ const still=()=>memo.v===ver?memo:memo={v:ver,box:new Map(),fr:new Map()};
 const welds=l=>{const q=still().we??=new Map();let o=q.get(l);if(!o){o=new Set();if(l.shapes.length>1){const on=new Set();for(const s of l.shapes)for(const p of s.pts)on.has(p[4])?o.add(p[4]):on.add(p[4])}q.set(l,o)}return o};
 // a loose box around a layer on screen, tangents and stroke included
 const roomy=l=>{const q=still().box;let b=q.get(l);if(!b){const m=SM(l),z=shapesOf(l),o=[];let e=0;for(const s of z){for(const g of segs(s.pts,s.open))for(let i=0;i<8;i+=2)o.push(ap(m,g[i],g[i+1]));if(s.strokeOn)e=Math.max(e,s.sw*mag(m)*Math.max(...s.pts.map(p=>p[5]??1)))}b=bounds(o);e+=16*dpr;b=[b[0]-e,b[1]-e,b[2]+e,b[3]+e];q.set(l,b)}return b};
-const hit=(x,y)=>{for(const l of D.layers){if(l.grp||!seen(l))continue;const b=roomy(l);if(x<b[0]||y<b[1]||x>b[2]||y>b[3])continue;const s=inside(l,x,y);if(s&&![l,...up2(l)].some(g=>masked(g,x,y)))return{l,s}}return null};
+// a locked layer lets clicks through on the stage: it is selected from the list only. The eyedropper and the mask lasso still see it (any)
+const shut=l=>l.lock||up2(l).some(g=>g.lock);
+const hit=(x,y,any)=>{for(const l of D.layers){if(l.grp||!seen(l)||(!any&&shut(l)))continue;const b=roomy(l);if(x<b[0]||y<b[1]||x>b[2]||y>b[3])continue;const s=inside(l,x,y);if(s&&![l,...up2(l)].some(g=>masked(g,x,y)))return{l,s}}return null};
 // a click takes the outer group first, then goes one level in each time; next to something selected, it stays on that level
 const into=(g,l)=>{const c=[l,...up2(l)];return c[c.indexOf(g)-1]||l};
 const aim=l=>{const u=by(sel)?up2(by(sel)):[];return[l,...up2(l)].find(c=>!c.par||u.some(g=>g.id===c.par))||l};
@@ -504,11 +506,12 @@ let o=frame(l);const h=l&&handle(l,x,y,o),pd=pvAt(o,x,y),t=hit(x,y);if(pd!==null
 const box=!!o&&inBox(o,x,y);if(many()&&(box||(t&&picked().some(p=>holds(p,t.l))))){drag={x,y,l,move:1,tap:t,all:worlds()};return}
 const mv=()=>{l=by(sel);drag={x,y,l,a:{...l},move:1}};
 if(t&&frozen(shapes?t.l:aim(t.l))&&!box){const q=shapes?t.l:aim(t.l);drag={x,y,mq:[x,y],how,obj:true,lk:isOn(q.id)?q:null};return}
-if(l&&(box||(!(shapes&&l.grp)&&inside(l,x,y)))){mv();drag.tap=t;drag.shapes=shapes;return}
+if(l&&frozen(l)&&inside(l,x,y)){drag={x,y,mq:[x,y],how,obj:true,lk:l};return}
+if(l&&!frozen(l)&&(box||(!(shapes&&l.grp)&&inside(l,x,y)))){mv();drag.tap=t;drag.shapes=shapes;return}
 if(t){pickLayer((shapes?t.l:aim(t.l)).id);mv();drag.fresh=true;return}
 drag={x,y,mq:[x,y],how,obj:true}};
 // objects and groups touched by a selection box, taken at the level a click would take them. What a mask hides does not count
-const inBoxAll=(x0,y0,x1,y1)=>{const o=new Set();for(const l of D.layers){if(l.grp||!seen(l)||o.has(aim(l).id))continue;const c=curvePts(shapesOf(l),SM(l));if(!c.length)continue;const w=7*dpr,b=bounds(c),a=[Math.max(x0,b[0]-w),Math.max(y0,b[1]-w),Math.min(x1,b[2]+w),Math.min(y1,b[3]+w)];if(a[0]>a[2]||a[1]>a[3])continue;
+const inBoxAll=(x0,y0,x1,y1)=>{const o=new Set();for(const l of D.layers){if(l.grp||!seen(l)||shut(l)||o.has(aim(l).id))continue;const c=curvePts(shapesOf(l),SM(l));if(!c.length)continue;const w=7*dpr,b=bounds(c),a=[Math.max(x0,b[0]-w),Math.max(y0,b[1]-w),Math.min(x1,b[2]+w),Math.min(y1,b[3]+w)];if(a[0]>a[2]||a[1]>a[3])continue;
 const up=[l,...up2(l)],free=(x,y)=>!up.some(g=>masked(g,x,y)),m=SM(l);let ok=false;
 for(const s of shapesOf(l)){if(ok)break;for(const g of segs(s.pts,s.open)){if(ok)break;for(let i=0;i<=24;i++){const v=ap(m,...bez(g,i/24));if(v[0]>=x0&&v[0]<=x1&&v[1]>=y0&&v[1]<=y1&&free(...v)){ok=true;break}}}}
 for(let i=0;i<=10&&!ok;i++)for(let j=0;j<=10;j++){const x=a[0]+(a[2]-a[0])*i/10,y=a[1]+(a[3]-a[1])*j/10;if(inside(l,x,y)&&free(x,y)){ok=true;break}}
@@ -626,7 +629,7 @@ free(l,x,y){drag={x,y,free:[[(x-ox)/k,(y-oy)/k,press]]}},
 shape(l,x,y){const p=[(x-ox)/k,(y-oy)/k];drag={x,y,prev:shapePts(...p,...p)}},
 pickS(l,x,y){xf(l,x,y,true)},xform(l,x,y){xf(l,x,y,false)},
 bucket(l,x,y){const h=hit(x,y);if(!h)return;if(h.s.img)return say(h.l.name+' is an image');pickLayer(h.l.id);look({bake:true,fill:cur.fill,fillOn:true});commit()},
-drop(l,x,y){const h=hit(x,y);if(!h)return;const on=picked().filter(o=>!o.grp);
+drop(l,x,y){const h=hit(x,y,true);if(!h)return;const on=picked().filter(o=>!o.grp);
 // something is selected: it takes the fill, stroke and soft edge of the shape clicked, or its style if it has one. Then back to selecting
 if(on.length){if(on.some(o=>o.id===h.l.id)&&on.length===1)return say('Click another object: '+h.l.name+' will take its look');const st=linkOf(h.l,h.s),to=on.filter(o=>o.id!==h.l.id),nm=to.length>1?to.length+' objects':to[0].name;
 if(h.s.img){const c=colorAt(x,y);if(!c)return;for(const o of to)look1(o,{bake:true,fill:c,fillOn:true});say(nm+' takes this color')}
@@ -717,7 +720,7 @@ const tapBack=()=>{const s=tapF?.s;if(!s)return;U=s.U.slice();R=s.R.slice();last
 const tapUp=()=>{const f=tapF;if(!f||ptr.size)return;tapF=null;if(f.n<2||f.n>3||f.mv||performance.now()-f.t>400)return;Object.assign(V,f.s.V);view();const u=f.n===2,ok=u?U.length||pen:R.length;edit(u?'undo':'redo');say(ok?u?'Undo':'Redo':u?'Nothing to undo':'Nothing to redo')};
 cv.onpointerdown=e=>{e.preventDefault();if(space&&!e.button&&!ptr.size){const q=xy(e);ptr.set(e.pointerId,q);try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={x:q[0],y:q[1],v:{...V},hand:true};cv.style.cursor='grabbing';return}if(pc){if(e.isPrimary&&!e.button){pc.drag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}loupe(e,true)}return}touch=e.pointerType==='touch';press=e.pointerType==='pen'?e.pressure:.5;snapAt=null;how=modeOf(e);mod=e.shiftKey?'add':e.altKey?'sub':null;document.activeElement?.blur?.();const q=xy(e);if(!ptr.size)tapF=null;tapDown(e,q);ptr.set(e.pointerId,q);try{cv.setPointerCapture(e.pointerId)}catch(_){}
 if(ptr.size===2){if(crop){if(drag?.crop){crop.r=drag.r;cropPut(by(crop.id),crop.r)}drag=null}else if(tapF){tapBack();drag=null}else if(drag){if(drag.pen){pen.pop();if(!pen.length)pen=null}else if(!drag.v)back();drag=null}pinch=two();ui();return draw()}
-if(ptr.size>2)return;if(pick)return setMatte(hit(...q)?.l.id);if(wig)return;
+if(ptr.size>2)return;if(pick)return setMatte(hit(...q,true)?.l.id);if(wig)return;
 if(e.button===1||(crop&&tool==='pan')){drag={x:q[0],y:q[1],v:{...V}};return}
 if(crop){const h=cropAt(...q);if(!h){drag={crop:true,out:true,x:q[0],y:q[1],r:crop.r.slice()};return}const[u,v]=ap(inv(cropM()),...q);drag={crop:true,x:q[0],y:q[1],h,u,v,r:crop.r.slice()};return draw()}
 if(['curv','del','mag','width','hide'].includes(tool)&&by(sel)&&!drag&&picked().every(frozen)){const h=hit(...q);if(!h||isOn(h.l.id)||picked().some(p=>holds(p,h.l)))lockSay(by(sel));else pickLayer(h.l.id);ui(true);return draw()}
@@ -1046,7 +1049,7 @@ addEventListener('pointermove',e=>{if(!pick||w||e.pointerType==='touch')return;c
 const t=e.target===cv?hit(...xy(e))?.l:by(e.target.closest?.('.row')?.dataset.id);$('hint').textContent=t&&!isOn(t.id)?'Mask: '+t.name:PICK});
 side.addEventListener('pointerdown',e=>{const t=e.target.closest('.lasso');if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();w={x:r.left+r.width/2,y:r.top+r.height/2,sx:e.clientX,sy:e.clientY,mv:false}});
 addEventListener('pointermove',e=>{if(!w)return;if(Math.hypot(e.clientX-w.sx,e.clientY-w.sy)>8)w.mv=true;if(w.mv)wire(w,e.clientX,e.clientY)});
-addEventListener('pointerup',e=>{if(!w)return;const m=w.mv;w=null;$('wire').innerHTML='';if(!m)return pick?pickOff():pickOn();const t=document.elementFromPoint(e.clientX,e.clientY);if(t===cv)setMatte(hit(...xy(e))?.l.id,true);else setMatte(t?.closest('[data-id]')?.dataset.id,true)});
+addEventListener('pointerup',e=>{if(!w)return;const m=w.mv;w=null;$('wire').innerHTML='';if(!m)return pick?pickOff():pickOn();const t=document.elementFromPoint(e.clientX,e.clientY);if(t===cv)setMatte(hit(...xy(e),true)?.l.id,true);else setMatte(t?.closest('[data-id]')?.dataset.id,true)});
 addEventListener('pointercancel',()=>{w=null;$('wire').innerHTML=''});
 $('undo').onclick=()=>go(U,R);$('redo').onclick=()=>go(R,U);
 // remove points everywhere they are used. A part of an object left with too few points goes away
@@ -1089,8 +1092,8 @@ const EDIT={undo:()=>go(U,R),redo:()=>go(R,U),copy:copySel,cut:()=>{const pts=in
 // only what was copied goes away; an object cut whole disappears
 const z=tool==='mag'||tool==='width'?magOn():[by(sel)],gone=z.filter(o=>shapesOf(o).every(s=>s.pts.every(p=>copied.has(p[4]))));if(gone.length===z.length){P.clear();run('del');return commit()}P=new Set(copied);delSel()},
 paste:()=>{paste();commit()},place:()=>{paste(true);commit()},dup:()=>{if(by(sel)){run('dup');commit()}},del:()=>delSel(),
-all:()=>{const p=ptsOf();if(p)P=new Set(p.map(q=>q[4]));else{const z=level1();if(z.length)pickMany(z.map(l=>l.id),z[0].id)}},none:()=>{if(P.size)P.clear();else pickLayer(null)},
-inv:()=>{const p=ptsOf();if(p)P=new Set(p.map(q=>q[4]).filter(i=>!P.has(i)));else{const z=level1().filter(l=>!isOn(l.id));z.length?pickMany(z.map(l=>l.id),z[0].id):pickLayer(null)}},
+all:()=>{const p=ptsOf();if(p)P=new Set(p.map(q=>q[4]));else{const z=level1().filter(l=>!shut(l));if(z.length)pickMany(z.map(l=>l.id),z[0].id)}},none:()=>{if(P.size)P.clear();else pickLayer(null)},
+inv:()=>{const p=ptsOf();if(p)P=new Set(p.map(q=>q[4]).filter(i=>!P.has(i)));else{const z=level1().filter(l=>!isOn(l.id)&&!shut(l));z.length?pickMany(z.map(l=>l.id),z[0].id):pickLayer(null)}},
 grow:()=>spread((o,a,b)=>o||a||b),shrink:()=>spread((o,a,b,all)=>o&&(a??!all)&&(b??!all)),conn:()=>spread(()=>true),
 group:()=>{if(picked().length){act.group();commit()}},ungroup:()=>{const z=picked().filter(l=>l.grp);if(!z.length)return;const o=[];for(const l of z){const k1=kids(l).map(m=>m.id);act.ungroup(l);o.push(...k1)}pickMany(o,o[0]);commit()}};
 const edit=a=>{if(drag)return;if(crop){cropEnd(a!=='undo');if(a==='undo')return}EDIT[a]();ui();draw()};
