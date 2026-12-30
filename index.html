@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.3.8, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.3.9, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -28,6 +28,7 @@ header{display:flex;align-items:center;gap:4px;padding:max(3px,env(safe-area-ins
 h1{font-size:calc(var(--fs) + 1px);font-weight:600;margin:0 6px 0 0;flex:none;white-space:nowrap}
 #fileB,#editB{background:none;border-color:transparent;padding:0 7px}header [aria-expanded=true]{background:var(--sel)}
 #pname{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+#upB{flex:none;background:var(--acc);color:var(--on);border-color:var(--acc)}
 #pname.halt{color:#ffb443;cursor:pointer}
 .menu{position:fixed;z-index:30;min-width:250px;max-width:calc(100vw - 16px);max-height:calc(100vh - 60px);overflow-y:auto;background:var(--bar);border:1px solid var(--line);border-radius:7px;padding:4px;box-shadow:0 8px 28px #0009}
 .menu button{display:flex;width:100%;justify-content:space-between;gap:24px;align-items:center;border:0;background:none;text-align:left;border-radius:4px}.menu button:hover:enabled,.menu button:focus{background:var(--sel);outline:0}.menu kbd{font:inherit;color:var(--dim)}@media(pointer:coarse){.menu kbd{display:none}}.menu p{margin:4px 8px 2px;color:var(--dim)}.menu hr{margin:4px 0}.menu button span{overflow:hidden;text-overflow:ellipsis}
@@ -120,10 +121,11 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.3.8</small></h1>
+<h1>Kisarisary <small>V0.3.9</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
+<button id="upB" hidden></button>
 <button class="ic" id="fsB" aria-label="Full screen" title="Full screen" hidden></button>
 <button class="ic" id="undo" aria-label="Undo" title="Undo"><svg width="20" height="20"><path d="M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H8"/></svg></button>
 <button class="ic" id="redo" aria-label="Redo" title="Redo"><svg width="20" height="20"><path d="m13 3 4 4-4 4M17 7H8a5 5 0 0 0 0 10h4"/></svg></button>
@@ -1377,6 +1379,9 @@ const full=async()=>{const r=document.documentElement,go=r.requestFullscreen||r.
 if(fsOn())return(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(!go||!(document.fullscreenEnabled??document.webkitFullscreenEnabled??true))return/iPhone|iPod/.test(navigator.userAgent)?no():say('Full screen is not available in this browser');try{await go.call(r,{navigationUI:'hide'})}catch(e){say('Full screen was refused by the browser')}};
 const fsUI=()=>{const b=$('fsB'),o=fsOn();b.hidden=!!window.claude||alone()||!matchMedia('(pointer:coarse)').matches;b.innerHTML=I(o?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>');const t=o?'Exit full screen':'Full screen';b.setAttribute('aria-label',t);b.title=t};
 $('fsB').onclick=full;for(const t of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(t,fsUI);fsUI();
+// a newer version online? The browser may keep an old copy of the page for some minutes: asking again also refreshes that copy. The work is kept in the browser, so reloading loses nothing
+if(!window.claude&&/^https?:$/.test(location.protocol)){let at=0;const num1=v=>v.split('.').reduce((a,b)=>a*1000+ +b,0);const look1=async()=>{if(document.hidden||Date.now()-at<60000)return;at=Date.now();try{const t=await(await fetch(location.pathname,{cache:'no-cache'})).text(),v=/<h1>Kisarisary <small>V([\d.]+)/.exec(t)?.[1];if(v&&num1(v)>num1(VER)){const b=$('upB');b.textContent='Update to V'+v;b.hidden=false}}catch(e){}};
+$('upB').onclick=async()=>{$('upB').disabled=true;await autoRun()?.catch?.(()=>{});store();location.reload()};setTimeout(look1,3000);setInterval(look1,120000);addEventListener('focus',look1);document.addEventListener('visibilitychange',look1)}
 const mac=/Mac|iP/.test(navigator.platform),key=(k,sh)=>mac?(sh?'⇧':'')+'⌘'+k:'Ctrl+'+(sh?'Shift+':'')+k;
 const it=(a,t,k='',off)=>`<button role="menuitem" data-f="${a}"${off?' disabled':''}><span>${t}</span><kbd>${k}</kbd></button>`;
 const mnOff=()=>many()||!multi(by(sel))||frozen(by(sel));
