@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.3.5, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.3.6, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -120,7 +120,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.3.5</small></h1>
+<h1>Kisarisary <small>V0.3.6</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -759,6 +759,11 @@ let space=false;const spaceUp=()=>{if(!space)return;space=false;if(!drag)cv.styl
 addEventListener('keydown',e=>{if(e.key!==' '||$('dlg').open||!$('menu').hidden||/^(text|file|number)$/.test(e.target.type)||e.target.tagName==='SELECT')return;e.preventDefault();if(!space){space=true;if(!drag){cv.style.cursor='grab';loupeOff();cv.style.cursor='grab'}}});
 addEventListener('keyup',e=>{if(e.key===' '&&space){e.preventDefault();spaceUp()}});addEventListener('blur',spaceUp);
 // a tap with two fingers undoes, with three redoes. The first finger may already have done something: it is taken back
+// twice on a point: every point connected to it, through the points shared with other outlines too
+let lastPt={id:null,t:0};
+const connected=(shs,id)=>{const on=new Set([id]);for(let n=0;n!==on.size;){n=on.size;for(const s of shs)if(s.pts.some(p=>on.has(p[4])))for(const p of s.pts)on.add(p[4])}return on};
+const twicePt=([x,y])=>{const l=by(sel),t=performance.now(),many1=tool==='width'||tool==='mag',ok=l&&(many1?mod===null&&!cur.relax:!many()&&!l.grp&&!frozen(l)&&(tool==='sel'||tool==='curv'&&mod!=='sub'||tool==='trans'&&ptMode())),f=!ok?null:many1?nearAny(x,y):near(l,x,y),id=f?f.p[4]:null,two2=id!==null&&lastPt.id===id&&t-lastPt.t<400;lastPt={id:two2?null:id,t,x,y};if(!two2)return false;
+const o=many1?f.o:l,on=connected(many1?shapesOf(o):vis(o),id);if(tool!=='sel'&&tool!=='trans'||how==='new')P=on;else for(const i of on)how==='sub'?P.delete(i):P.add(i);if(tool==='trans'&&how==='new')drag=grab(l,x,y,ptItems(l));return true};
 let tapF=null;const tapDown=(e,q)=>{if(e.pointerType!=='touch')return;if(!tapF)tapF={t:performance.now(),n:0,at:new Map(),mv:false,s:{U:U.slice(),R:R.slice(),last,P:new Set(P),also:new Set(also),sel,live,ss,link,pen:pen&&pen.map(p=>p.slice()),V:{...V}}};tapF.at.set(e.pointerId,q);tapF.n=Math.max(tapF.n,tapF.at.size)};
 const tapBack=()=>{const s=tapF?.s;if(!s)return;U=s.U.slice();R=s.R.slice();last=s.last;back();({sel,live,ss,link}=s);P=new Set(s.P);also=new Set(s.also);pen=s.pen&&s.pen.map(p=>p.slice())};
 const tapUp=()=>{const f=tapF;if(!f||ptr.size)return;tapF=null;if(f.n<2||f.n>3||f.mv||performance.now()-f.t>400)return;Object.assign(V,f.s.V);view();const u=f.n===2,ok=u?U.length||pen:R.length;edit(u?'undo':'redo');say(ok?u?'Undo':'Redo':u?'Nothing to undo':'Nothing to redo')};
@@ -768,6 +773,7 @@ if(ptr.size>2)return;if(pick)return setMatte(hit(...q,true)?.l.id);if(wig)return
 if(e.button===1||(crop&&tool==='pan')){drag={x:q[0],y:q[1],v:{...V}};return}
 if(crop){const h=cropAt(...q);if(!h){drag={crop:true,out:true,x:q[0],y:q[1],r:crop.r.slice()};return}const[u,v]=ap(inv(cropM()),...q);drag={crop:true,x:q[0],y:q[1],h,u,v,r:crop.r.slice()};return draw()}
 if(['curv','del','mag','width','hide'].includes(tool)&&by(sel)&&!drag&&picked().every(frozen)){const h=hit(...q);if(!h||isOn(h.l.id)||picked().some(p=>holds(p,h.l)))lockSay(by(sel));else pickLayer(h.l.id);ui(true);return draw()}
+if(twicePt(q)){ui(true);return draw()}
 T[tool](by(sel),...q);if(!drag||drag.items||drag.move)ui(true);draw()};
 cv.onpointermove=e=>{if(pc&&!drag?.hand){if(space)return;if(e.isPrimary)loupe(e,pc.drag);return}if(!ptr.has(e.pointerId)){if(e.pointerType!=='touch'){touch=false;hover(e)}return}const[x,y]=xy(e);ptr.set(e.pointerId,[x,y]);{const a=tapF?.at.get(e.pointerId);if(a&&Math.hypot(x-a[0],y-a[1])>12*dpr)tapF.mv=true}
 if(pinch){if(ptr.size<2)return;const n=two();V.x-=(n.x-pinch.x)/k;V.y-=(n.y-pinch.y)/k;view();zoom(n.d/pinch.d,n.x,n.y);pinch=n;return}
@@ -809,7 +815,7 @@ else if(g.prev){let u=x-g.x,v=y-g.y;if(e.shiftKey){const m=Math.max(Math.abs(u),
 else if(g.v){V={z:V.z,x:g.v.x-dx,y:g.v.y-dy};return view()}
 else if(g.z){const f=Math.exp((x-g.x)/dpr/120);zoom(f/g.z,g.x,g.y);g.z=f;return}
 draw(!!(g.mq||g.free||g.prev))};
-const up=e=>{ver++;ptr.delete(e.pointerId);if(pinch){if(!ptr.size){pinch=null;draw()}return}if(drag?.crop){const g=drag,[x,y]=xy(e);drag=null;if(g.out&&Math.hypot(x-g.x,y-g.y)<8*dpr)return cropEnd(true);return draw()}if(!drag)return;const g=drag,[x,y]=xy(e);drag=null;
+const up=e=>{ver++;if(lastPt.id!==null){const[x,y]=xy(e);if(Math.hypot(x-lastPt.x,y-lastPt.y)>5*dpr)lastPt.id=null}ptr.delete(e.pointerId);if(pinch){if(!ptr.size){pinch=null;draw()}return}if(drag?.crop){const g=drag,[x,y]=xy(e);drag=null;if(g.out&&Math.hypot(x-g.x,y-g.y)<8*dpr)return cropEnd(true);return draw()}if(!drag)return;const g=drag,[x,y]=xy(e);drag=null;
 // a plain click on nothing, inside the box too: deselect
 if(!g.mv&&g.move&&!g.tap&&!g.fresh)pickLayer(null);else if(!g.mv&&g.void){const l=by(sel),t=multi(l)&&hit(g.x,g.y);if(t)pickAt(t,tool==='pickS');else P.clear()}
 if(g.tap&&!g.mv){const t=g.tap,l=by(sel);if(g.all)pickLayer((picked().find(p=>holds(p,t.l))||aim(t.l)).id);else if(l?.grp&&holds(l,t.l))pickLayer(into(l,t.l).id);else if(tool!=='xform'&&multi(t.l)&&(t.l===l||g.shapes))pickObj(t.l,t.s.id);else if(t.l===l||g.shapes)pickLayer(t.l.id,g.drill?t.s.id:null);else pickLayer(aim(t.l).id)}
@@ -833,7 +839,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ct
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),I=d=>`<svg width="24" height="24" aria-hidden="true">${d}</svg>`;
 const ds='<rect x="3" y="15" width="5" height="5"/><rect x="16" y="4" width="5" height="5"/>';
 const TL=[['Draw',[
-['sel','Select Points','V','Click or box-select points, or several objects',I('<path d="M5 3v15l4-4 3 7 3-1-3-7h6Z"/>')],
+['sel','Select Points','V','Click or box-select points, or several objects. Twice on a point: all the points connected to it',I('<path d="M5 3v15l4-4 3 7 3-1-3-7h6Z"/>')],
 ['trans','Transform Points','T','Click an object or a group, or box-select several',I('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>')],
 ['add','Add Point','A','On a point or an edge: start from it. Elsewhere: draw a new shape',I('<path d="M3 19C5 9 11 6 15 6M19 13v8M15 17h8"/><circle cx="17" cy="5" r="2.5"/>')],
 ['curv','Curvature','C','Drag an orange handle. Option + drag: break the tangent. Option + click a point: Smooth or Peak',I('<path d="M3 19C6 4 18 4 21 19"/><circle cx="12" cy="7.5" r="2.5"/>')],
