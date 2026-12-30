@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.49, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.50, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -109,7 +109,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.49</small></h1>
+<h1>Kisarisary <small>V0.2.50</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -380,7 +380,7 @@ level(cx,null,0);
 {const{w,h}=D.size,x=(CX-w/2)*k+ox,y=(CY-h/2)*k+oy;cx.beginPath();cx.rect(0,0,W,H);cx.rect(x,y,w*k,h*k);cx.fillStyle='#17171999';cx.fill('evenodd');cx.lineWidth=dpr;cx.strokeStyle='#d8d8de';cx.strokeRect(x,y,w*k,h*k)}};
 const render=keep1=>{if(!W)return;// while things move they are drawn straight on screen; the scene is only put aside once it stays the same
 if(keep1!==true){stale=false;kept=false;if(snap)snap.old=true;scene(cx)}else{if(!kept||SC.canvas.width!==W||SC.canvas.height!==H){if(SC.canvas.width!==W||SC.canvas.height!==H){SC.canvas.width=W;SC.canvas.height=H}scene(SC);kept=true}cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.drawImage(SC.canvas,0,0);cx.globalCompositeOperation='source-over'}
-if(wig)return;
+if(wig)return;if(crop)return cropDraw();
 const line=p=>{cx.lineWidth=1.5*dpr;cx.strokeStyle='#fff';cx.stroke(p);cx.setLineDash([5*dpr,4*dpr]);cx.strokeStyle=BL;cx.stroke(p);cx.setLineDash([])};
 if(tool==='curv'&&by(sel)&&!pen)for(const t of tangents(by(sel))){cx.lineWidth=1.3*dpr;cx.strokeStyle='#ffb443';cx.beginPath();cx.moveTo(...t.a);cx.lineTo(...t.b);cx.stroke();cx.beginPath();cx.arc(...t.b,3.5*dpr,0,7);cx.fillStyle='#ffb443';cx.fill();cx.lineWidth=dpr;cx.strokeStyle='#17171a';cx.stroke()}
 const dot=(q,m,on,hv,v=0)=>{const[x,y]=ap(m,q[0],q[1]),r=((touch?on?7:5:on?5:4)+(hv?2:0))*dpr;cx.beginPath();q[2]||q[3]===0?cx.rect(x-r,y-r,2*r,2*r):cx.arc(x,y,r,0,7);cx.fillStyle=on?'#ff2d2d':v?`rgb(255,${Math.round(255-210*v)},${Math.round(255-210*v)})`:'#fff';cx.fill();cx.strokeStyle=on?'#fff':BL;cx.lineWidth=2*dpr;cx.stroke()};
@@ -654,7 +654,37 @@ const CU={drop:csr('<g fill="none" stroke-linecap="round" stroke-linejoin="round
 rot:csr(['#111" stroke-width="5','#fff" stroke-width="2.200'].map(c=>`<path d="M20.500 9A8 8 0 1 0 22 14M21.500 4v5.500H16" stroke="${c}"/>`).join(''),14,14,'grab')};
 let mouse=null;
 const modeOf=e=>e.shiftKey?'add':e.altKey?'sub':cur.mode;
-const hover=e=>{if(e&&'clientX'in e&&space)mouse=xy(e);if(space){if(!drag)cv.style.cursor='grab';return}if(pc)return;if(e&&'clientX'in e)mouse=xy(e);if(!mouse||drag||pinch)return;const[x,y]=mouse,l=by(sel),md=e?modeOf(e):cur.mode;let c='default',h=null;
+// ---------- crop: a picture keeps all its pixels, only the window on them changes. `crop.r` is that window, in pixels of the picture
+let crop=null;
+const picOf=l=>l&&!l.grp?shapesOf(l).find(s=>s.img):null;
+const cropM=()=>{const l=by(crop.id),s=picOf(l);return mul(SM(l),s.im)};
+const cropBox=s=>{const m=inv(s.im),b=bounds(s.pts.map(p=>ap(m,p[0],p[1]))),q=s.img;return[Math.max(0,b[0]),Math.max(0,b[1]),Math.min(q.w,b[2]),Math.min(q.h,b[3])]};
+const cropPut=(l,r)=>{const s=picOf(l),z=[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]].map(p=>ap(s.im,...p));if(l.src){s.pts.forEach((p,i)=>setPt(l,s.id,p[4],{0:z[i][0],1:z[i][1],2:1}));return}
+const o=l.shapes.find(q=>q.id===s.id),keep=o.pts.length===4?o.pts:null;o.open=false;o.pts=z.map((p,i)=>[p[0],p[1],1,1,keep?keep[i][4]:D.n++,1,0,0,0,-1]);if(!keep)P.clear();ver++};
+const canCrop=l=>{const s=picOf(l);if(!s||many())return false;if(frozen(l)){lockSay(l);return false}if(l.src&&s.pts.length!==4)return!locked(l);return true};
+const cropOn=l=>{if(!canCrop(l))return;const s=picOf(l);P.clear();ss=null;pen=link=null;crop={id:l.id,r:cropBox(s),r0:false};ui();draw()};
+const cropEnd=ok=>{if(!crop)return;const c=crop;crop=null;drag=null;if(ok&&by(c.id)&&c.r0)commit();else back();cv.style.cursor='';ui();opt();draw()};
+const cropH=()=>{const m=cropM(),[a,b,c,d]=crop.r,o=[];for(const j of[0,.5,1])for(const i of[0,.5,1])if(i!==.5||j!==.5){const[x,y]=ap(m,a+(c-a)*i,b+(d-b)*j);o.push({i,j,x,y})}return o};
+const cropAt=(x,y)=>{let h=null,e=(touch?24:12)*dpr;for(const q of cropH()){const d=Math.hypot(q.x-x,q.y-y)-(q.i!==.5&&q.j!==.5?2*dpr:0);if(d<e){e=d;h=q}}if(h)return h;const[u,v]=ap(inv(cropM()),x,y),r=crop.r;return u>r[0]&&u<r[2]&&v>r[1]&&v<r[3]?'in':null};
+const cropDrag=(g,x,y,keep)=>{const q=picOf(by(crop.id)).img,m=inv(cropM()),[u,v]=ap(m,x,y),du=u-g.u,dv=v-g.v,o=g.r,r=o.slice(),W0=q.w,H0=q.h,min=Math.max(2,Math.max(W0,H0)/200),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+if(g.h==='in'){const a=lim(du,-o[0],W0-o[2]),b=lim(dv,-o[1],H0-o[3]);crop.r=[o[0]+a,o[1]+b,o[2]+a,o[3]+b]}
+else{const{i,j}=g.h;if(i===0)r[0]=lim(o[0]+du,0,o[2]-min);if(i===1)r[2]=lim(o[2]+du,o[0]+min,W0);if(j===0)r[1]=lim(o[1]+dv,0,o[3]-min);if(j===1)r[3]=lim(o[3]+dv,o[1]+min,H0);
+// Shift: same proportions, the opposite corner stays
+if(keep&&i!==.5&&j!==.5){const w=o[2]-o[0],h=o[3]-o[1],z=Math.min(Math.max((r[2]-r[0])/w,(r[3]-r[1])/h),(i?W0-o[0]:o[2])/w,(j?H0-o[1]:o[3])/h);if(i)r[2]=o[0]+w*z;else r[0]=o[2]-w*z;if(j)r[3]=o[1]+h*z;else r[1]=o[3]-h*z}
+crop.r=r}
+crop.r0=true;cropPut(by(crop.id),crop.r)};
+const cropDraw=()=>{const l=by(crop.id),s=picOf(l),e=IMG.get(s.img.id),m=cropM(),[a,b,c,d]=crop.r,w=s.img.w,h=s.img.h,P4=(x0,y0,x1,y1,p=new Path2D())=>{[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].forEach((q,i)=>p[i?'lineTo':'moveTo'](...ap(m,...q)));p.closePath();return p};
+// what is cut away stays visible, faint
+if(e?.el){cx.save();cx.clip(P4(a,b,c,d,P4(0,0,w,h)),'evenodd');cx.globalAlpha=.32;cx.transform(...m);cx.drawImage(levelOf(e,s.img,Math.max(Math.hypot(m[0],m[1]),Math.hypot(m[2],m[3]))),0,0,w,h);cx.restore()}
+cx.lineWidth=dpr;cx.strokeStyle='#ffffff66';cx.stroke(P4(0,0,w,h));if(drag?.crop){const p=new Path2D();for(const t of[1/3,2/3]){p.moveTo(...ap(m,a+(c-a)*t,b));p.lineTo(...ap(m,a+(c-a)*t,d));p.moveTo(...ap(m,a,b+(d-b)*t));p.lineTo(...ap(m,c,b+(d-b)*t))}cx.stroke(p)}
+const f=P4(a,b,c,d);cx.lineWidth=3*dpr;cx.strokeStyle='#111';cx.stroke(f);cx.lineWidth=1.5*dpr;cx.strokeStyle='#ffd84a';cx.stroke(f);
+const g=(touch?6:4)*dpr;for(const q of cropH()){cx.beginPath();cx.rect(q.x-g,q.y-g,2*g,2*g);cx.fillStyle='#ffd84a';cx.fill();cx.lineWidth=1.5*dpr;cx.strokeStyle='#111';cx.stroke()}};
+const cropCur=(x,y)=>{const h=cropAt(x,y);if(!h)return'default';if(h==='in')return'move';const m=cropM(),[a,b,c,d]=crop.r,C=ap(m,(a+c)/2,(b+d)/2),e=[h.x-C[0],h.y-C[1]];if(h.i===.5||h.j===.5){const t=(Math.atan2(e[1],e[0])*180/Math.PI+360)%180;return['ew-resize','nwse-resize','ns-resize','nesw-resize'][Math.round(t/45)%4]}return e[0]*e[1]>0?'nwse-resize':'nesw-resize'};
+const cropInfo=()=>{const r=crop.r;return Math.round(r[2]-r[0])+' x '+Math.round(r[3]-r[1])+' px'};
+// anything done elsewhere keeps the crop
+addEventListener('pointerdown',e=>{if(crop&&!e.target.closest?.('#stage,#opt,[data-a=crop],[data-a=uncrop],[data-t=pan],[data-t=zoom],#fsB,#tabs'))cropEnd(true)},true);
+addEventListener('keydown',e=>{if(!crop||$('dlg').open||/^(text|number)$/.test(e.target.type))return;const k1=e.key,no=()=>{e.preventDefault();e.stopImmediatePropagation()};if(k1==='Enter'){no();cropEnd(true)}else if(k1==='Escape'){no();cropEnd(false)}else if(/^(Arrow|Delete|Backspace)/.test(k1))no()},true);
+const hover=e=>{if(e&&'clientX'in e&&space)mouse=xy(e);if(space){if(!drag)cv.style.cursor='grab';return}if(pc)return;if(e&&'clientX'in e)mouse=xy(e);if(!mouse||drag||pinch)return;if(crop){cv.style.cursor=cropCur(...mouse);return}const[x,y]=mouse,l=by(sel),md=e?modeOf(e):cur.mode;let c='default',h=null;
 if((tool==='width'||tool==='hide')&&!pick&&!wig){let h=null,c='default';if(tool==='width'){h=l?nearAny(x,y)?.p[4]??null:null;c=h!==null?'ew-resize':'default'}else edge=l?onLine(x,y):null;if(edge)c='pointer';if(c==='default'&&hit(x,y))c='pointer';hov=h;cv.style.cursor=c;return draw(true)}
 if(tool==='mag'&&!pick&&!wig){soft1=!!(e&&e.shiftKey);cv.style.cursor=e&&e.altKey?'ew-resize':'crosshair';return draw(true)}
 if(tool==='drop'&&!pick&&!wig)c=CU.drop;else if(pick||['free','shape','bucket','drop'].includes(tool))c='crosshair';else if(tool==='pan')c='grab';else if(tool==='zoom')c='zoom-in';else if(!wig&&!pen){
@@ -686,13 +716,15 @@ let tapF=null;const tapDown=(e,q)=>{if(e.pointerType!=='touch')return;if(!tapF)t
 const tapBack=()=>{const s=tapF?.s;if(!s)return;U=s.U.slice();R=s.R.slice();last=s.last;back();({sel,live,ss,link}=s);P=new Set(s.P);also=new Set(s.also);pen=s.pen&&s.pen.map(p=>p.slice())};
 const tapUp=()=>{const f=tapF;if(!f||ptr.size)return;tapF=null;if(f.n<2||f.n>3||f.mv||performance.now()-f.t>400)return;Object.assign(V,f.s.V);view();const u=f.n===2,ok=u?U.length||pen:R.length;edit(u?'undo':'redo');say(ok?u?'Undo':'Redo':u?'Nothing to undo':'Nothing to redo')};
 cv.onpointerdown=e=>{e.preventDefault();if(space&&!e.button&&!ptr.size){const q=xy(e);ptr.set(e.pointerId,q);try{cv.setPointerCapture(e.pointerId)}catch(_){}drag={x:q[0],y:q[1],v:{...V},hand:true};cv.style.cursor='grabbing';return}if(pc){if(e.isPrimary&&!e.button){pc.drag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}loupe(e,true)}return}touch=e.pointerType==='touch';press=e.pointerType==='pen'?e.pressure:.5;snapAt=null;how=modeOf(e);mod=e.shiftKey?'add':e.altKey?'sub':null;document.activeElement?.blur?.();const q=xy(e);if(!ptr.size)tapF=null;tapDown(e,q);ptr.set(e.pointerId,q);try{cv.setPointerCapture(e.pointerId)}catch(_){}
-if(ptr.size===2){if(tapF){tapBack();drag=null}else if(drag){if(drag.pen){pen.pop();if(!pen.length)pen=null}else if(!drag.v)back();drag=null}pinch=two();ui();return draw()}
+if(ptr.size===2){if(crop){if(drag?.crop){crop.r=drag.r;cropPut(by(crop.id),crop.r)}drag=null}else if(tapF){tapBack();drag=null}else if(drag){if(drag.pen){pen.pop();if(!pen.length)pen=null}else if(!drag.v)back();drag=null}pinch=two();ui();return draw()}
 if(ptr.size>2)return;if(pick)return setMatte(hit(...q)?.l.id);if(wig)return;
-if(e.button===1){drag={x:q[0],y:q[1],v:{...V}};return}
+if(e.button===1||(crop&&tool==='pan')){drag={x:q[0],y:q[1],v:{...V}};return}
+if(crop){const h=cropAt(...q);if(!h){drag={crop:true,out:true,x:q[0],y:q[1],r:crop.r.slice()};return}const[u,v]=ap(inv(cropM()),...q);drag={crop:true,x:q[0],y:q[1],h,u,v,r:crop.r.slice()};return draw()}
 if(['curv','del','mag','width','hide'].includes(tool)&&by(sel)&&!drag&&picked().every(frozen)){const h=hit(...q);if(!h||isOn(h.l.id)||picked().some(p=>holds(p,h.l)))lockSay(by(sel));else pickLayer(h.l.id);ui(true);return draw()}
 T[tool](by(sel),...q);if(!drag||drag.items||drag.move)ui(true);draw()};
 cv.onpointermove=e=>{if(pc&&!drag?.hand){if(space)return;if(e.isPrimary)loupe(e,pc.drag);return}if(!ptr.has(e.pointerId)){if(e.pointerType!=='touch'){touch=false;hover(e)}return}const[x,y]=xy(e);ptr.set(e.pointerId,[x,y]);{const a=tapF?.at.get(e.pointerId);if(a&&Math.hypot(x-a[0],y-a[1])>12*dpr)tapF.mv=true}
 if(pinch){if(ptr.size<2)return;const n=two();V.x-=(n.x-pinch.x)/k;V.y-=(n.y-pinch.y)/k;view();zoom(n.d/pinch.d,n.x,n.y);pinch=n;return}
+if(drag?.out)return;if(drag?.crop){cropDrag(drag,x,y,e.shiftKey);const o=$('cropZ');if(o)o.textContent=cropInfo();return draw()}
 if(!drag)return;const g=drag,l=g.l,dx=(x-g.x)/k,dy=(y-g.y)/k;if(Math.hypot(x-g.x,y-g.y)>5*dpr)g.mv=true;
 if((g.items||g.move||g.pvt)&&!g.mv&&(g.tap||g.pvt||g.move||g.void))return;
 if(g.lk&&g.mv){lockSay(g.lk);g.lk=null}
@@ -731,7 +763,7 @@ else if(g.prev){let u=x-g.x,v=y-g.y;if(e.shiftKey){const m=Math.max(Math.abs(u),
 else if(g.v){V={z:V.z,x:g.v.x-dx,y:g.v.y-dy};return view()}
 else if(g.z){const f=Math.exp((x-g.x)/dpr/120);zoom(f/g.z,g.x,g.y);g.z=f;return}
 draw(!!(g.mq||g.free||g.prev))};
-const up=e=>{ver++;ptr.delete(e.pointerId);if(pinch){if(!ptr.size){pinch=null;draw()}return}if(!drag)return;const g=drag,[x,y]=xy(e);drag=null;
+const up=e=>{ver++;ptr.delete(e.pointerId);if(pinch){if(!ptr.size){pinch=null;draw()}return}if(drag?.crop){const g=drag,[x,y]=xy(e);drag=null;if(g.out&&Math.hypot(x-g.x,y-g.y)<8*dpr)return cropEnd(true);return draw()}if(!drag)return;const g=drag,[x,y]=xy(e);drag=null;
 // a plain click on nothing, inside the box too: deselect
 if(!g.mv&&g.move&&!g.tap&&!g.fresh)pickLayer(null);else if(!g.mv&&g.void)P.clear();
 if(g.tap&&!g.mv){const t=g.tap,l=by(sel);if(g.all)pickLayer((picked().find(p=>holds(p,t.l))||aim(t.l)).id);else if(l?.grp&&holds(l,t.l))pickLayer(into(l,t.l).id);else if(t.l===l||g.shapes)pickLayer(t.l.id,g.drill?t.s.id:null);else pickLayer(aim(t.l).id)}
@@ -785,6 +817,7 @@ p.innerHTML=`<b>Freehand options</b><p class="note">Simulate pressure${no?' (off
 $('pop').oninput=e=>{const k=e.target.dataset.k;if(k){cur.fh[k]=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+(k==='px'?'':'%')}else cur.fh[e.target.id==='fh-peak'?'peak':'pen']=e.target.checked;saveCur()};
 addEventListener('pointerdown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop,[data-o=fh]'))popOff()},true);
 const opt=()=>{const[,n,,h]=info[tool],l=by(sel),c=colr('curF',cur.fill,'Fill color');let x='',t=h;
+if(crop){$('opt').innerHTML=`<b>Crop</b><button data-o="cropOk">Done</button><button data-o="cropNo">Cancel</button><button data-o="cropAll">Whole image</button><output id="cropZ">${cropInfo()}</output><span>Drag the edges or corners, or the picture area to move the window. Shift: keep proportions</span>`;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool&&(tool==='pan'||tool==='zoom')));return}
 if(tool==='add'&&pen)x=`<button data-o="close"${pen.length<3?' disabled':''}>Close shape</button><button data-o="leave"${pen.length<2?' disabled':''}>Keep open</button><button data-o="cancel">Cancel</button>`;
 else if(tool==='add'&&linked())x='<button data-o="done">Finish</button>',t=linked().live?'Click to go on, or a point or an edge to close':'The next point will be connected to this one';
 else if(tool==='sel')x=modes()+'<button data-o="all">All</button><button data-o="none">None</button>'+[['respace','Distribute','Space the points evenly along the line'],['split','Split','Add a point halfway between the selected points'],['simplify','Simplify','Remove unneeded points without changing the shape. Click again to remove more']].map(([o,n,d])=>`<button data-o="${o}" title="${d}"${l&&!l.grp&&!many()&&P.size?'':' disabled'}>${n}</button>`).join('');
@@ -797,6 +830,7 @@ else if(tool==='hide'){x=`<button data-o="showall"${l?'':' disabled'}>Show all</
 else if(tool==='mag'){x=`<div class="g"><button class="ic" data-o="pull" aria-pressed="${!cur.relax}" aria-label="Pull points" title="Pull points">${I('<path d="M5 4v8a7 7 0 0 0 14 0V4h-4.500v8a2.500 2.500 0 0 1-5 0V4ZM5 8h4.500M14.500 8H19"/>')}</button><button class="ic" data-o="relax" aria-pressed="${cur.relax}" aria-label="Relax points (Shift)" title="Relax points (Shift)">${I('<path d="m2 8 3-4 3 5 3-5 3 5 3-5 4 4"/><path d="M2 18c6-4 14-4 20 0"/>')}</button></div><label for="magR">Radius</label><input type="range" id="magR" min="5" max="400" value="${cur.mag}"><output>${Math.round(cur.mag)}</output><label class="ck"><input type="checkbox" id="magS"${cur.magS?' checked':''}>Selected points only</label>`;t=(many()?also.size+' items. ':l?esc(l.name)+'. ':'Click an object. ')+(cur.relax?'Brush over the points to relax them':h)}
 else if(tool==='bucket'||tool==='drop'||tool==='add')x=c;
 else if(tool==='pan'||tool==='zoom')x='<button data-o="fit">Fit view</button>';
+if(l&&!many()&&!ss&&picOf(l)&&(BX.includes(tool)||tool==='sel'))x+='<button data-o="crop">Crop</button>';
 if(frame(l)?.moved)x+='<button data-o="pivot" title="Move the pivot back to the center">Reset pivot</button>';
 if(l&&ss&&(BX.includes(tool)||VT.includes(tool)))x+=`<button data-o="whole">Exit points</button>`;
 if(tool==='trans'&&l)t=many()?also.size+' items selected':ptMode()?esc(l.name)+': drag a point, or box-select':l.grp?'Group: '+esc(l.name)+'. Click again to go inside':'Object: '+esc(l.name)+'. Click again for its points';
@@ -805,11 +839,12 @@ if(tool==='xform')t=many()?also.size+' items selected':l?(l.grp?'Group: ':'Objec
 if(['free','shape','add'].includes(tool)&&!pen&&!linked())t=(!home()?'On the stack':home().grp?'In group '+esc(home().name):'Above '+esc(home().name))+'. '+h;
 $('opt').innerHTML=`<b>${n}</b>${x}<span>${t}</span>${by('arm')?`<button data-o="wig" aria-pressed="${wig}">Test motion</button>`:''}`;
 document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool))};
-const setTool=t=>{snapAt=edge=null;if(t!=='mag'&&t!=='width'&&(many()||by(sel)?.grp))P.clear();if(pen&&t!=='add')pen=null;if(t==='xform'||t==='pickS')ss=null;tool=t;link=null;opt();draw()};
+const setTool=t=>{if(crop&&t!=='pan'&&t!=='zoom')cropEnd(true);snapAt=edge=null;if(t!=='mag'&&t!=='width'&&(many()||by(sel)?.grp))P.clear();if(pen&&t!=='add')pen=null;if(t==='xform'||t==='pickS')ss=null;tool=t;link=null;opt();draw()};
 $('tools').onclick=e=>{const t=e.target.closest('[data-t]');if(t){setTool(t.dataset.t);$('opt').scrollLeft=0}};
 const loop=()=>{if(!wig)return;render();requestAnimationFrame(loop)};
 $('opt').onclick=e=>{const mm=e.target.closest('[data-m]');if(mm){cur.mode=mm.dataset.m;return opt()}const o=e.target.closest('[data-o]')?.dataset.o,l=by(sel);if(!o)return;
 if(o==='close')return closePen();if(o==='leave')return closePen(true);if(o==='cancel')pen=null;if(o==='done')link=null;if(o==='all'&&(!l||l.grp||many()))return edit('all');if(o==='none'&&(l?.grp||many()))return edit('none');if(o==='all'&&l)P=new Set(vis(l).flatMap(s=>s.pts.map(p=>p[4])));if(o==='none')P.clear();
+if(o==='crop')return cropOn(l);if(o==='cropOk')return cropEnd(true);if(o==='cropNo')return cropEnd(false);if(o==='cropAll'){const q=picOf(by(crop.id)).img;crop.r=[0,0,q.w,q.h];crop.r0=true;cropPut(by(crop.id),crop.r);opt();return draw()}
 if(o==='mirH'||o==='mirV'){mirror(o==='mirH');commit();ui();return draw()}
 if(o==='pivot'){const f=frame(l);if(f)setPv(l,f,null);commit();ui();return draw()}
 if(o==='whole'){pickLayer(sel);ui()}
@@ -881,7 +916,7 @@ if(s){const n=t?uses(t.id):0;h+=`<fieldset class="look${t?' linked':''}"${mix?' 
 <div class="f"><label for="fillOn">${s.img?'Image':'Fill'}</label>${cks('fillOn',s.fillOn,s.img?'Show image':'Turn fill on')}${s.img?`<span>${Math.round(s.img.w)} x ${Math.round(s.img.h)}</span>`:colr('fill',s.fill,'Fill color')}</div>
 <div class="f"><label for="strokeOn">Stroke</label>${cks('strokeOn',s.strokeOn,'Turn stroke on')}${colr('stroke',s.stroke,'Stroke color')}</div>
 ${on.some(q=>q.src||q.grp)||s.img?'':`<label class="ck"><input type="checkbox" id="closed"${s.open?'':' checked'}>Closed shape</label>`}
-${rng('sw','Stroke width',s.sw,0,80)}${rng('soft','Soft edge',s.soft,0,60)}
+${s.img&&!mn?`<div class="bs"><button data-a="crop">Crop</button><button data-a="uncrop"${whole(s)?' disabled':''}>Reset crop</button></div>`:''}${rng('sw','Stroke width',s.sw,0,80)}${rng('soft','Soft edge',s.soft,0,60)}
 ${t?`<div class="f"><label for="snm">Style name</label><input type="text" id="snm" value="${esc(t.name)}"></div>`:''}</fieldset>
 <div class="f"><label for="sty">Style</label><select id="sty">${mix?'<option value="-" selected disabled>Several</option>':''}<option value="">None</option>${D.styles.map(o=>`<option value="${esc(o.id)}"${o===t?' selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
 <div class="bs"><button data-a="newS" title="Create a style from this object">Create</button><button data-a="bake"${t||mix?'':' disabled'} title="Copy the style into the object, then unlink it">Apply</button><button data-a="unlink"${t||mix?'':' disabled'} title="Remove the style and go back to the object's own properties">Unlink</button></div>`}
@@ -931,6 +966,7 @@ dn(l){const z=sibs(l),i=z.indexOf(l);if(i<z.length-1)move(l,l.par,z[i+2]||null)}
 ungroup(l){const z=kids(l);keep(()=>{for(const m of z){m.par=l.par;m.op*=l.op;if(!m.matte&&l.matte){m.matte=l.matte;m.inv=l.inv;m.bs=l.bs}}const at=D.layers.indexOf(l);D.layers=D.layers.filter(m=>m!==l&&!z.includes(m));D.layers.splice(at,0,...z)});D.layers.forEach(m=>{if(m.matte===l.id)m.matte=null});pickLayer(z[0]?.id||null)},
 del(l){const z=sibs(l),i=z.indexOf(l),gone=new Set(D.layers.filter(m=>holds(l,m)).map(m=>m.id));live=(z[i+1]||z[i-1]||by(l.par))?.id;D.layers.filter(m=>gone.has(m.src)&&!gone.has(m.id)).forEach(free);D.layers=D.layers.filter(m=>!gone.has(m.id));D.layers.forEach(m=>{if(gone.has(m.matte))m.matte=null});pickLayer(null);if(!by('arm'))wig=false},
 newS(l){const s=vis(l)[0];if(!s)return;const n={id:uid(),name:'Style '+(D.styles.length+1),...only(s)};D.styles.push(n);look({style:n.id})},
+crop(l){crop?cropEnd(true):cropOn(l)},uncrop(l){if(crop)cropEnd(true);if(!canCrop(l))return;const q=picOf(l).img;cropPut(l,[0,0,q.w,q.h])},
 bake(){look({bake:true})},unlink(){look({style:null})},
 };
 // Shift: every visible row from the last clicked one. An unfolded group stands for what it holds, a folded one for itself
@@ -1057,7 +1093,7 @@ all:()=>{const p=ptsOf();if(p)P=new Set(p.map(q=>q[4]));else{const z=level1();if
 inv:()=>{const p=ptsOf();if(p)P=new Set(p.map(q=>q[4]).filter(i=>!P.has(i)));else{const z=level1().filter(l=>!isOn(l.id));z.length?pickMany(z.map(l=>l.id),z[0].id):pickLayer(null)}},
 grow:()=>spread((o,a,b)=>o||a||b),shrink:()=>spread((o,a,b,all)=>o&&(a??!all)&&(b??!all)),conn:()=>spread(()=>true),
 group:()=>{if(picked().length){act.group();commit()}},ungroup:()=>{const z=picked().filter(l=>l.grp);if(!z.length)return;const o=[];for(const l of z){const k1=kids(l).map(m=>m.id);act.ungroup(l);o.push(...k1)}pickMany(o,o[0]);commit()}};
-const edit=a=>{if(drag)return;EDIT[a]();ui();draw()};
+const edit=a=>{if(drag)return;if(crop){cropEnd(a!=='undo');if(a==='undo')return}EDIT[a]();ui();draw()};
 // ---------- files. In Chrome a project stays tied to its file, elsewhere Save downloads a copy
 const db=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open('kisarisary',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>no(o.error);o.onsuccess=()=>{try{const t=o.result.transaction('kv',mode),q=f(t.objectStore('kv'));t.oncomplete=()=>{ok(q.result);o.result.close()};t.onerror=()=>no(t.error)}catch(e){o.result.close();no(e)}}});
 const dbGet=k=>db('readonly',s=>s.get(k)).catch(()=>null),dbSet=(k,v)=>db('readwrite',s=>s.put(v,k)).catch(()=>{});
@@ -1066,7 +1102,7 @@ const dirty=()=>last!==file.saved,pname=()=>file.name||'Untitled';
 const titleUp=()=>{const d=dirty();$('pname').textContent=pname()+(d?' •':'');$('pname').title=d?'Unsaved changes':'';document.title=pname()+(d?' •':'')+' - Kisarisary'};
 const setFile=(name,handle,saved)=>{file={name,handle,saved};dbSet('cur',file);if(handle){recent=[{name,handle},...recent.filter(q=>q.name!==name)].slice(0,6);dbSet('recent',recent)}titleUp()};
 // put a project on stage; its undo history starts there
-const load=d=>{const was=D;try{start(d)}catch(e){D=was;throw e}for(const[i,v]of Object.entries(d.images||{}))if(typeof v==='string'&&PICT.test(v)){if(!IMG.get(i)?.src){IMG.delete(i);addImg(i,v).then(()=>ui())}dbSet('img:'+i,v)}needImg();U=[];R=[];last=JSON.stringify(D);store();SP.clear();OPEN.clear();doc=Math.random();pen=link=null;pickLayer(null);live=D.layers[0]?.id;if(!by('arm'))wig=false;/*fit*/fitView();ui();view()};
+const load=d=>{const was=D;try{start(d)}catch(e){D=was;throw e}for(const[i,v]of Object.entries(d.images||{}))if(typeof v==='string'&&PICT.test(v)){if(!IMG.get(i)?.src){IMG.delete(i);addImg(i,v).then(()=>ui())}dbSet('img:'+i,v)}needImg();U=[];R=[];last=JSON.stringify(D);store();SP.clear();OPEN.clear();doc=Math.random();pen=link=crop=null;pickLayer(null);live=D.layers[0]?.id;if(!by('arm'))wig=false;/*fit*/fitView();ui();view()};
 const norm=t=>{const was=D;try{start(JSON.parse(t));return JSON.stringify(D)}catch(e){return null}finally{D=was}};
 Promise.all([dbGet('cur'),dbGet('recent')]).then(([c,q])=>{recent=q||[];if(c&&!first)file={...c,saved:c.saved&&norm(c.saved)};titleUp()});
 // a small in-page dialog: resolves with the button pressed and the fields
