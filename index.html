@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.3.14, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.3.15, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -46,7 +46,8 @@ main{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr) min(var(--ph,4
 #tools div{display:grid;gap:2px;justify-content:center}
 #tools button{border-color:transparent}#tools button:not([aria-pressed=true]){background:none}
 #stage{grid-area:s;position:relative;background:var(--stage)}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:calc(100% - 27px);touch-action:none}
+#foot{position:absolute;inset:auto 0 0;height:27px;display:flex;align-items:center;padding:0 4px;background:var(--bar);border-top:1px solid var(--line)}#dispB{background:none;border-color:transparent;padding:0 7px;height:22px;min-height:0}#dispB[aria-expanded=true]{background:var(--sel)}#dispB[aria-pressed=true]{color:var(--acc)}
 #hint{position:absolute;top:8px;left:8px;right:8px;margin:auto;width:fit-content;background:#19181b;color:#fff;padding:6px 10px;border-radius:5px;pointer-events:none}
 #tip{position:fixed;z-index:20;top:0;left:0;background:#0f0f11;color:#fff;border:1px solid var(--line);padding:4px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
 /* borders to drag: the whole panel, and between Properties and Layers. The handle is wider than the line that shows */
@@ -116,12 +117,12 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 /* phone held sideways: menus and tool options share one line */
 @media(min-width:560px) and (max-height:500px){:root{--b:30px;--t:30px}body{flex-flow:row wrap;align-content:flex-start}header{flex:none;height:37px;padding-right:4px}#pname,h1 small{display:none}#opt{flex:1;height:37px;min-height:0;border-block:0;background:var(--bar);padding-left:4px}main{flex:0 0 100%;height:calc(100% - 37px);border-top:1px solid var(--line);grid-template-columns:calc(var(--t)*2 + 6px + var(--nl)) minmax(0,1fr) calc(min(var(--sw,246px),60vw) + var(--nr))}#tools{padding:4px 2px 4px max(2px,var(--nl))}#tools div{gap:1px}#tools h2{display:none}#tools div{grid-template-columns:var(--t) var(--t);margin-bottom:5px}#bar{flex-wrap:nowrap;gap:2px}#bar .ic{width:26px}#bar button:not(.ic){padding:0 4px;flex:none}}
 /* Shift and Option under the thumb */
-#mods{display:none;position:absolute;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:8px}@media(pointer:coarse){#mods{display:flex}}
+#mods{display:none;position:absolute;left:8px;bottom:calc(35px + env(safe-area-inset-bottom,0px));gap:8px}@media(pointer:coarse){#mods{display:flex}}
 #mods button{width:54px;height:44px;padding:0;border-radius:10px;background:#1b1b1dcc;touch-action:none;-webkit-touch-callout:none}#mods button[aria-pressed=true]{background:var(--acc);color:var(--on)}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.3.14</small></h1>
+<h1>Kisarisary <small>V0.3.15</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -135,7 +136,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 <div id="opt" aria-label="Tool options"></div>
 <main>
 <nav id="tools" aria-label="Tools"></nav>
-<section id="stage"><canvas id="cv" aria-label="Stage"></canvas><div id="hint" role="status" hidden></div><div id="mods" role="group" aria-label="Modifier keys"><button data-k="shiftKey" aria-pressed="false">Shift</button><button data-k="altKey" aria-pressed="false">Option</button></div></section>
+<section id="stage"><canvas id="cv" aria-label="Stage"></canvas><div id="hint" role="status" hidden></div><div id="mods" role="group" aria-label="Modifier keys"><button data-k="shiftKey" aria-pressed="false">Shift</button><button data-k="altKey" aria-pressed="false">Option</button></div><div id="foot"><button id="dispB" aria-haspopup="menu" aria-expanded="false" aria-pressed="false">Display</button></div></section>
 <section id="side"><div id="gripW" class="grip"></div><div id="tabs" role="tablist"><button role="tab" id="tabS" aria-selected="false">Properties</button><button role="tab" id="tabL" aria-selected="true">Layers</button></div>
 <h2>Properties</h2><div class="win" id="style"><div id="props"></div></div><div id="gripH" class="grip"></div><h2>Layers</h2><div class="bs" id="bar"></div><div class="win" id="layers"><ul id="tree"></ul><svg id="links" aria-hidden="true"></svg></div></section>
 </main>
@@ -432,10 +433,10 @@ level(cx,null,0);
 {const{w,h}=D.size,x=(CX-w/2)*k+ox,y=(CY-h/2)*k+oy;cx.beginPath();cx.rect(0,0,W,H);cx.rect(x,y,w*k,h*k);cx.fillStyle='#17171999';cx.fill('evenodd');cx.lineWidth=dpr;cx.strokeStyle='#d8d8de';cx.strokeRect(x,y,w*k,h*k)}};
 const render=keep1=>{if(!W)return;// while things move they are drawn straight on screen; the scene is only put aside once it stays the same
 if(keep1!==true){stale=false;kept=false;if(snap)snap.old=true;scene(cx)}else{if(!kept||SC.canvas.width!==W||SC.canvas.height!==H){if(SC.canvas.width!==W||SC.canvas.height!==H){SC.canvas.width=W;SC.canvas.height=H}scene(SC);kept=true}cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='copy';cx.drawImage(SC.canvas,0,0);cx.globalCompositeOperation='source-over'}
-if(wig||bare||bareN)return;if(crop)return cropDraw();
+if(wig||bare)return;if(crop)return cropDraw();
 // outlines and points as in Moho: one thin plain line, small full dots
 const line=p=>{cx.lineWidth=dpr;cx.strokeStyle=TE;cx.stroke(p)};
-if(tool==='curv'&&by(sel)&&!pen)for(const t of tangents(by(sel))){cx.lineWidth=dpr;cx.strokeStyle='#ffb443';cx.beginPath();cx.moveTo(...t.a);cx.lineTo(...t.b);cx.stroke();cx.beginPath();cx.arc(...t.b,(touch?3.6:2.6)*dpr,0,7);cx.fillStyle='#ffb443';cx.fill()}
+if(tool==='curv'&&by(sel)&&!pen&&!bareN)for(const t of tangents(by(sel))){cx.lineWidth=dpr;cx.strokeStyle='#ffb443';cx.beginPath();cx.moveTo(...t.a);cx.lineTo(...t.b);cx.stroke();cx.beginPath();cx.arc(...t.b,(touch?3.6:2.6)*dpr,0,7);cx.fillStyle='#ffb443';cx.fill()}
 const dot=(q,m,on,hv,v=0)=>{const[x,y]=ap(m,q[0],q[1]),r=((touch?3.6:2.3)+(on?.7:0)+(hv?1.4:0))*dpr;cx.beginPath();q[2]||q[3]===0?cx.rect(x-r,y-r,2*r,2*r):cx.arc(x,y,r,0,7);cx.fillStyle=on?'#ff2d2d':teTo([255,45,45],v);cx.fill()};
 // Moho's red dot: a click here acts on this line
 const red=(x,y)=>{cx.beginPath();cx.arc(x,y,4*dpr,0,7);cx.fillStyle='#ff2d2d';cx.fill();cx.lineWidth=dpr;cx.strokeStyle='#fff';cx.stroke()};
@@ -444,16 +445,16 @@ if(drag?.free){cx.beginPath();drag.free.forEach(q=>cx.lineTo(q[0]*k+ox,q[1]*k+oy
 if(drag?.prev){ink(cx,{...LOOK,pts:drag.prev,fill:cur.fill,fillOn:cur.shF,stroke:cur.stroke,strokeOn:cur.shS,sw:cur.sw},VM());return line(trace(drag.prev,VM()))}
 const box=()=>{if(drag?.mq){const q=drag.mq;cx.fillStyle=BL+'33';cx.strokeStyle=BL;cx.lineWidth=dpr;cx.fillRect(drag.x,drag.y,q[0]-drag.x,q[1]-drag.y);cx.strokeRect(drag.x,drag.y,q[0]-drag.x,q[1]-drag.y)}};
 const l=by(sel);if(!l)return box();const m=SM(l),z=vis(l);// what is locked never shows its outline, even through the group that holds it
-// Magnet, Hide points: only the drawing and the brush
-const mh=tool==='mag'&&cur.magH;if(!mh){if(!shut(l))z.forEach(s=>line(trace(s.pts,m,s.open)));if(l.grp)for(const c of leaves(l))if(!shut(c))for(const s of shapesOf(c))line(trace(s.pts,SM(c),s.open));
+// Hide points: only the drawing, and what the tool is doing (box, brush, line being drawn)
+const mh=bareN||tool==='mag'&&cur.magH;if(!mh){if(!shut(l))z.forEach(s=>line(trace(s.pts,m,s.open)));if(l.grp)for(const c of leaves(l))if(!shut(c))for(const s of shapesOf(c))line(trace(s.pts,SM(c),s.open));
 if(many())for(const q of picked())if(q!==l)for(const c of leaves(q))if(!shut(c))for(const s of shapesOf(c))line(trace(s.pts,SM(c),s.open))}
-const o=frame(l);if(o){cx.strokeStyle=BL;cx.lineWidth=dpr;cx.beginPath();for(const[i,j]of[[0,0],[1,0],[1,1],[0,1]]){const h=o.h.find(h=>h.i===i&&h.j===j);cx.lineTo(h.x,h.y)}cx.closePath();cx.stroke();
+const o=mh?null:frame(l);if(o){cx.strokeStyle=BL;cx.lineWidth=dpr;cx.beginPath();for(const[i,j]of[[0,0],[1,0],[1,1],[0,1]]){const h=o.h.find(h=>h.i===i&&h.j===j);cx.lineTo(h.x,h.y)}cx.closePath();cx.stroke();
 for(const h of o.h){const r=(touch?4.8:3)*dpr;cx.beginPath();h.rot?cx.arc(h.x,h.y,r*1.2,0,7):cx.rect(h.x-r,h.y-r,2*r,2*r);cx.fillStyle='#ffd84a';cx.fill();cx.stroke()}}
-if(VT.includes(tool)&&(tool!=='trans'||ptMode())&&!(tool==='sel'&&many())&&!frozen(l))z.forEach(s=>s.pts.forEach(q=>dot(q,m,P.has(q[4]),q[4]===hov)));
-if(tool==='width')for(const o of magOn()){const m=SM(o),z=mag(m);for(const s of shapesOf(o)){const R=cur.wSoft&&s.strokeOn&&s.sw>0&&s.pts.some(p=>P.has(p[4]))?reach(o,s):null;
+if(!mh&&VT.includes(tool)&&(tool!=='trans'||ptMode())&&!(tool==='sel'&&many())&&!frozen(l))z.forEach(s=>s.pts.forEach(q=>dot(q,m,P.has(q[4]),q[4]===hov)));
+if(tool==='width'&&!mh)for(const o of magOn()){const m=SM(o),z=mag(m);for(const s of shapesOf(o)){const R=cur.wSoft&&s.strokeOn&&s.sw>0&&s.pts.some(p=>P.has(p[4]))?reach(o,s):null;
 if(R){const vm=VM();cx.lineWidth=2*dpr;cx.lineCap='round';R.W.forEach((g,i)=>{const j=(i+1)%s.pts.length;for(let t=0;t<16;t++){const c=(g.a[t]+g.a[t+1])/2,v=fall(Math.min(R.d[i]+c,R.d[j]+g.L-c));if(v<=0)continue;cx.strokeStyle=`rgba(255,45,45,${(.15+.75*v).toFixed(2)})`;cx.beginPath();cx.moveTo(...ap(vm,...g.w[t]));cx.lineTo(...ap(vm,...g.w[t+1]));cx.stroke()}});cx.lineCap='butt'}
 s.pts.forEach((p,i)=>{const on=P.has(p[4]),hv=p[4]===hov,v=R&&!on?fall(R.d[i]):0;if((on||hv)&&s.strokeOn){const[x,y]=ap(m,p[0],p[1]);cx.beginPath();cx.arc(x,y,Math.max(1,s.sw*(p[5]??1)*z/2),0,7);cx.lineWidth=3*dpr;cx.strokeStyle='#0009';cx.stroke();cx.lineWidth=1.3*dpr;cx.strokeStyle='#ff2d2d';cx.stroke()}dot(p,m,on,hv,v)})}}
-if(tool==='hide'){const e1=(m,g,c,w)=>{const q=[0,2,4,6].map(i=>ap(m,g[i],g[i+1]));cx.beginPath();cx.moveTo(...q[0]);cx.bezierCurveTo(...q[1],...q[2],...q[3]);cx.lineWidth=w*dpr;cx.strokeStyle=c;cx.stroke()};
+if(tool==='hide'&&!mh){const e1=(m,g,c,w)=>{const q=[0,2,4,6].map(i=>ap(m,g[i],g[i+1]));cx.beginPath();cx.moveTo(...q[0]);cx.bezierCurveTo(...q[1],...q[2],...q[3]);cx.lineWidth=w*dpr;cx.strokeStyle=c;cx.stroke()};
 for(const o of[...new Set(picked().flatMap(leaves))].filter(o=>seen(o)&&!shut(o))){const m=SM(o);for(const s of shapesOf(o)){segs(s.pts,s.open).forEach((g,i)=>{if(s.pts[i][6]){cx.setLineDash([2*dpr,5*dpr]);e1(m,g,'#ffb443',3);cx.setLineDash([])}});s.pts.forEach(p=>dot(p,m))}}
 if(edge&&!drag){const s=shapesOf(edge.o).find(s=>s.id===edge.s.id),g=s&&segs(s.pts,s.open)[edge.j];if(g)e1(SM(edge.o),g,'#ff2d2d',4)}}
 if(tool==='mag'){const rl=drag?!!drag.relax:soft1||cur.relax,C=rl?[95,220,165]:[255,180,67],at=drag?.rad?[drag.x,drag.y]:drag?.at||mouse,w0=drag?.mag&&new Map(drag.mag.map(i=>[i[0].id+'|'+i[1]+'|'+i[2],i[5]]));
@@ -777,10 +778,9 @@ box.onpointerdown=e=>{const b=e.target.closest('button');if(!b)return;e.preventD
 box.onpointerup=box.onpointercancel=e=>{const b=e.target.closest('button'),k=b?.dataset.k,a=at[k];if(!a)return;delete at[k];vk[k]=!a.was&&e.type==='pointerup'&&performance.now()-a.t<300&&used===a.n;show(b)};
 box.onclick=e=>{const b=e.target.closest('button');if(!b||e.detail)return;vk[b.dataset.k]=!vk[b.dataset.k];show(b)};box.oncontextmenu=e=>e.preventDefault();
 let used=0;for(const t of['pointerdown','pointermove','pointerup','click'])addEventListener(t,e=>{if(box.contains(e.target))return;if(t==='pointerdown')used++;for(const k in vk)if(vk[k])Object.defineProperty(e,k,{value:true})},true)}
-// N held: only the drawing shows, no outline, points or handles; the tools still work
-{const off=()=>{if(bareN){bareN=false;draw(true)}};
-addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='n'||e.ctrlKey||e.metaKey||e.altKey||$('dlg').open||ren||/^(text|file|number)$/.test(e.target.type)||e.target.tagName==='SELECT')return;e.preventDefault();if(!bareN){bareN=true;draw(true)}},true);
-addEventListener('keyup',e=>{if(e.key.toLowerCase()==='n')off()},true);addEventListener('blur',e=>{if(e.target===window)off()})}
+// N: hide or show the outlines, points and handles; the tools still work. Same as Display > Hide points
+const setBare=v=>{bareN=v;$('dispB').setAttribute('aria-pressed',v);$('dispB').firstChild.textContent=v?'Display: points hidden':'Display';draw(true)};
+addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='n'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||$('dlg').open||ren||/^(text|file|number)$/.test(e.target.type)||e.target.tagName==='SELECT')return;e.preventDefault();setBare(!bareN)},true);
 // Space held: the hand takes over from any tool, until the button is released
 let space=false;const spaceUp=()=>{if(!space)return;space=false;if(!drag)cv.style.cursor='';hover()};
 addEventListener('keydown',e=>{if(e.key!==' '||$('dlg').open||!$('menu').hidden||/^(text|file|number)$/.test(e.target.type)||e.target.tagName==='SELECT')return;e.preventDefault();if(!space){space=true;if(!drag){cv.style.cursor='grab';loupeOff();cv.style.cursor='grab'}}});
@@ -875,7 +875,7 @@ const TL=[['Draw',[
 ['free','Freehand','F','Draw the shape in one stroke',I('<path d="M3 20c3-7 6 2 8-4s-5-6-1-10 8 2 11-3"/>')],
 ['shape','Draw Shape','S','Drag on the stage. Shift: perfect circle or square',I('<rect x="3" y="3" width="12" height="12"/><circle cx="15" cy="15" r="6"/>')]]],
 ['Fill',[
-['pickS','Select Shape','Q','Click a shape, then move, scale or rotate it. N held: hide the lines and points',I('<path d="M4 4h12v7M4 4v12h7" stroke-dasharray="3 3"/><path d="M12 11v11l3-3 5 1Z"/>')],
+['pickS','Select Shape','Q','Click a shape, then move, scale or rotate it. N: hide or show the lines and points',I('<path d="M4 4h12v7M4 4v12h7" stroke-dasharray="3 3"/><path d="M12 11v11l3-3 5 1Z"/>')],
 ['bucket','Paint Bucket','P','Click a shape to fill it',I('<path d="m10 3 9 9-8 8-8-8 8-8M4 12h14M21 15c2 3 1 5 0 5s-2-2 0-5"/>')],
 ['width','Line Width','W','Drag a point left or right: thinner or thicker. Shift + drag: soft radius',I('<path d="M3 12c5-7 13-7 18-7M3 12c5 7 13 7 18 7"/><path d="M15 8v8M13.500 9.500 15 8l1.500 1.500M13.500 14.500 15 16l1.500-1.500"/>')],
 ['hide','Hide Edge','E','Click an edge to hide or show its stroke',I('<path d="M4 20V4h16v5"/><path d="M4 20h16v-6" stroke-dasharray="2 3.500"/><circle cx="4" cy="4" r="1.500" fill="currentColor"/><circle cx="20" cy="20" r="1.500" fill="currentColor"/>')],
@@ -1476,14 +1476,15 @@ const mac=/Mac|iP/.test(navigator.platform),key=(k,sh)=>mac?(sh?'⇧':'')+'⌘'+
 const it=(a,t,k='',off)=>`<button role="menuitem" data-f="${a}"${off?' disabled':''}><span>${t}</span><kbd>${k}</kbd></button>`;
 const mnOff=()=>many()||!multi(by(sel))||frozen(by(sel));
 const MENUS={fileB:()=>it('new','New project…')+it('open','Open…',key('O'))+(recent.length&&window.showOpenFilePicker?'<hr><p>Recent</p>'+recent.map((q,i)=>it('r'+i,esc(q.name))).join(''):'')+'<hr>'+it('save','Save',key('S'))+it('saveAs','Save as…',key('S',1))+it('auto',(auto?'✓ ':'')+'Auto-save',auto?'On':'Off')+it('revert','Revert to last save','',!file.name||!file.base||file.base===last)+'<hr>'+it('import','Import image or SVG…')+it('png','Export PNG…')+'<hr>'+it('settings','Project settings…')+it('demo','Load demo')+(window.claude?'':'<hr>'+(alone()?it('reload','Reload app'):it('full',fsOn()?'Exit full screen':'Full screen'))),
+dispB:()=>it('bareN',(bareN?'✓ ':'')+'Hide points','N'),
 editB:()=>{const l=by(sel),p=ptsOf(),w=p?' (points)':'';return it('undo','Undo',key('Z'),!U.length&&!pen)+it('redo','Redo',key('Z',1),!R.length)+'<hr>'+it('cut','Cut'+(p&&P.size?' (points)':''),key('X'),!l)+it('copy','Copy'+(p&&P.size?' (points)':''),key('C'),!l)+it('paste','Paste',key('V'))+it('place','Paste in place',key('V',1),!clip())+it('dup','Duplicate',key('D'),!l)+it('del','Delete'+(P.size?' (points)':''),mac?'⌫':'Del',!l)+'<hr>'+it('all','Select all'+w,key('A'),!p&&!D.layers.length)+it('none','Deselect all'+(P.size?' (points)':''),key('A',1),!l)+it('inv','Invert selection'+w,key('I',1),!p&&!D.layers.length)+'<hr>'+it('grow','Expand selection','&gt;',!p||!P.size)+it('shrink','Shrink selection','&lt;',!p||!P.size)+it('conn','Select connected',key('L'),!p||!P.size)+'<hr>'+it('group','Group',key('G'),!l)+it('ungroup','Ungroup',key('G',1),!picked().some(q=>q.grp))+'<hr>'+it('merge','Merge layers','',!canMerge(picked()))+it('split','Split into layers','',mnOff())+'<hr><p>Boolean</p>'+BOOL.map(([o,n])=>it('bool-'+o,n,'',boolSel().length<2)).join('')}};
 let menuB=null;
 const menuOff=()=>{$('menu').hidden=true;if(menuB)$(menuB).setAttribute('aria-expanded',false);menuB=null};
-const menuOn=b=>{menuOff();menuB=b;const m=$('menu'),r=$(b).getBoundingClientRect();m.setAttribute('aria-label',$(b).textContent);m.innerHTML=MENUS[b]();m.hidden=false;m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=r.bottom+3+'px';$(b).setAttribute('aria-expanded',true);m.querySelector('button:enabled')?.focus()};
+const menuOn=b=>{menuOff();menuB=b;const m=$('menu'),r=$(b).getBoundingClientRect();m.setAttribute('aria-label',$(b).textContent);m.innerHTML=MENUS[b]();m.hidden=false;m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';m.style.top=(r.bottom+3+m.offsetHeight>innerHeight-8?Math.max(8,r.top-3-m.offsetHeight):r.bottom+3)+'px';$(b).setAttribute('aria-expanded',true);m.querySelector('button:enabled')?.focus()};
 for(const b of Object.keys(MENUS)){$(b).onclick=()=>menuB===b?menuOff():menuOn(b);$(b).onpointerenter=e=>{if(menuB&&menuB!==b&&e.pointerType!=='touch')menuOn(b)}}
-$('menu').onclick=async e=>{const a=e.target.closest('[data-f]')?.dataset.f,b=menuB;if(!a)return;menuOff();if(b==='editB')return a.startsWith('bool-')?boolRun(a.slice(5),e):a==='paste'?pasteMenu():edit(a);if(/^r\d/.test(a)){const q=recent[a.slice(1)];if(await settle())openH(q.handle)}else FILE[a]()};
+$('menu').onclick=async e=>{const a=e.target.closest('[data-f]')?.dataset.f,b=menuB;if(!a)return;menuOff();if(b==='dispB')return setBare(!bareN);if(b==='editB')return a.startsWith('bool-')?boolRun(a.slice(5),e):a==='paste'?pasteMenu():edit(a);if(/^r\d/.test(a)){const q=recent[a.slice(1)];if(await settle())openH(q.handle)}else FILE[a]()};
 $('menu').onkeydown=e=>{e.stopPropagation();const z=[...$('menu').querySelectorAll('button:enabled')],i=z.indexOf(document.activeElement),b=menuB;if(e.key==='Escape'){menuOff();$(b).focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();z[(i+(e.key==='ArrowDown'?1:-1)+z.length)%z.length].focus()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft')menuOn(b==='fileB'?'editB':'fileB')};
-addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#fileB,#editB'))menuOff()},true);
+addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#fileB,#editB,#dispB'))menuOff()},true);
 addEventListener('keydown',e=>{const y=e.key.toLowerCase();if(!(e.ctrlKey||e.metaKey)||e.altKey||(y!=='s'&&y!=='o'))return;e.preventDefault();e.stopImmediatePropagation();if($('dlg').open)return;menuOff();palClose();document.activeElement?.blur?.();setTimeout(()=>y==='o'?open1():e.shiftKey?saveAs():save(),20)},true);
 // a list or a field of the panels must not swallow the shortcuts: Cmd+D there would reach the browser
 addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&!$('dlg').open)e.target.blur()});
