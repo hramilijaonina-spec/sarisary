@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.53, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.54, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -113,7 +113,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.53</small></h1>
+<h1>Kisarisary <small>V0.2.54</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -508,6 +508,9 @@ for(const s of vis(l)){const z=s.pts.map(q=>on.has(q[4])?[...ap(f,q[0],q[1]),...
 z.forEach((q,i)=>{if(!on.has(q[4]))return;setDir(z,i,s.open,a[i]);setPt(l,s.id,q[4],{0:q[0],1:q[1],7:q[7],...(broken(q)?{8:b[i]-a[i]}:{})})})}};
 const step15=(a,on)=>on?Math.round(a/(Math.PI/12))*Math.PI/12:a;
 const ratio=(a,b)=>Math.abs(b)<1e-3?1:a/b;
+// scaling: a corner stretches both ways freely, a side one way. Shift: same proportions. Option: around the pivot, else from the opposite side
+const anchor=(g,e)=>{const o=g.o,h=g.h;if(h.rot||e.altKey)return o.c;return[h.i===.5?(o.x0+o.x1)/2:g.c[0],h.j===.5?(o.y0+o.y1)/2:g.c[1]]};
+const factors=(g,e,px,py,sx,sy)=>{const h=g.h,lim=f=>Math.abs(f)<.02?(f<0?-.02:.02):f;let x=h.i===.5?1:ratio(px,sx),y=h.j===.5?1:ratio(py,sy);if(e.shiftKey)x=y=h.i===.5?y:h.j===.5?x:(px*sx+py*sy)/(sx*sx+sy*sy||1);return[lim(x),lim(y)]};
 const grip=(l,x,y,o,h)=>{drag={x,y,l,o,h,w:inv(o.v),a:{...l},c:h.rot?o.c:[h.i===0?o.x1:o.x0,h.j===0?o.y1:o.y0]};if(many())drag.all=worlds()};
 const inBox=(o,x,y)=>{const[u,v]=ap(inv(o.v),x,y);return u>o.x0&&u<o.x1&&v>o.y0&&v<o.y1};
 // move, stretch or turn the selected shape, else the whole layer
@@ -745,14 +748,13 @@ if(g.lk&&g.mv){lockSay(g.lk);g.lk=null}
 if(g.move&&g.all&&!g.all.length){if(!g.said){g.said=true;lockSay(picked()[0])}return}
 if(g.pvt){pvDrag(g,x,y,e.metaKey||e.ctrlKey);return draw(true)}
 if(g.pw===undefined)g.pw=pvT&&pvT.key===pvKey()?pvT.p:null;
-if(g.all){let t=[1,0,0,1,dx,dy];if(g.h){const[ax,ay]=(e.altKey||e.shiftKey)&&!g.h.rot?g.o.c:g.c,[px,py]=ap(g.w,x,y),[sx,sy]=ap(g.w,g.x,g.y);if(g.h.rot){const a=step15(Math.atan2(py-ay,px-ax)-Math.atan2(sy-ay,sx-ax),e.shiftKey),c=Math.cos(a),n=Math.sin(a);t=[c,n,-n,c,ax-c*ax+n*ay,ay-n*ax-c*ay]}
-else{let fx=g.h.i===.5?1:ratio(px-ax,sx-ax),fy=g.h.j===.5?1:ratio(py-ay,sy-ay);if(g.h.i!==.5&&g.h.j!==.5)fx=fy=Math.hypot(px-ax,py-ay)/(Math.hypot(sx-ax,sy-ay)||1);const lim=f=>Math.abs(f)<.02?.02:f;fx=lim(fx);fy=lim(fy);t=[fx,0,0,fy,ax-ax*fx,ay-ay*fy]}}shift(g.all,t);if(g.pw)pvT={key:pvKey(),p:ap(t,...g.pw)}}
-else if(g.h){const o=g.o,[ax,ay]=(e.altKey||e.shiftKey)&&!g.h.rot?o.c:g.c;
+if(g.all){let t=[1,0,0,1,dx,dy];if(g.h){const[ax,ay]=anchor(g,e),[px,py]=ap(g.w,x,y),[sx,sy]=ap(g.w,g.x,g.y);if(g.h.rot){const a=step15(Math.atan2(py-ay,px-ax)-Math.atan2(sy-ay,sx-ax),e.shiftKey),c=Math.cos(a),n=Math.sin(a);t=[c,n,-n,c,ax-c*ax+n*ay,ay-n*ax-c*ay]}
+else{const[fx,fy]=factors(g,e,px-ax,py-ay,sx-ax,sy-ay);t=[fx,0,0,fy,ax-ax*fx,ay-ay*fy]}}shift(g.all,t);if(g.pw)pvT={key:pvKey(),p:ap(t,...g.pw)}}
+else if(g.h){const o=g.o,[ax,ay]=anchor(g,e);
 if(g.h.rot){const sh=e.shiftKey,C=ap(o.m,ax,ay),ip=inv(o.p),A=ap(ip,(x-ox)/k,(y-oy)/k),Z=ap(ip,(g.x-ox)/k,(g.y-oy)/k),t=step15(Math.atan2(A[1]-C[1],A[0]-C[0])-Math.atan2(Z[1]-C[1],Z[0]-C[0]),sh);
 if(o.items){const c=Math.cos(t),s=Math.sin(t),i=inv(o.m);for(const[sid,pid,u,v]of o.items){const p=ap(o.m,u,v),q=ap(i,C[0]+(p[0]-C[0])*c-(p[1]-C[1])*s,C[1]+(p[0]-C[0])*s+(p[1]-C[1])*c);setPt(l,sid,pid,{0:q[0],1:q[1]})}}
 else{l.r=g.a.r+t;l.x=g.a.x;l.y=g.a.y;const n=ap(own(l),ax,ay);l.x+=C[0]-n[0];l.y+=C[1]-n[1]}}
-else{const[px,py]=ap(g.w,x,y),[sx,sy]=ap(g.w,g.x,g.y);let fx=g.h.i===.5?1:ratio(px-ax,sx-ax),fy=g.h.j===.5?1:ratio(py-ay,sy-ay);if(g.h.i!==.5&&g.h.j!==.5)fx=fy=Math.hypot(px-ax,py-ay)/(Math.hypot(sx-ax,sy-ay)||1);
-const lim=f=>Math.abs(f)<.02?.02:f;fx=lim(fx);fy=lim(fy);
+else{const[px,py]=ap(g.w,x,y),[sx,sy]=ap(g.w,g.x,g.y);const[fx,fy]=factors(g,e,px-ax,py-ay,sx-ax,sy-ay);
 if(o.items){g.z0??=vis(l).map(s=>({id:s.id,open:s.open,pts:s.pts.map(q=>q.slice())}));const ids=new Set(o.items.map(i=>i[1]));
 for(const s of g.z0){const z=s.pts.map(q=>ids.has(q[4])?[ax+(q[0]-ax)*fx,ay+(q[1]-ay)*fy,...q.slice(2)]:q.slice());if(Math.abs(fx-fy)>1e-6)stretch(s.pts,z,s.open,[fx,0,0,fy,0,0],q=>ids.has(q[4]));for(const q of z)if(ids.has(q[4]))setPt(l,s.id,q[4],{0:q[0],1:q[1],3:q[3]??1,7:q[7]||0,...(broken(q)?{8:q[8],9:q[9]}:{})})}if(g.pw){const w=mul(o.p,o.m),q=ap(inv(w),...g.pw);pvT={key:pvKey(),p:ap(w,ax+(q[0]-ax)*fx,ay+(q[1]-ay)*fy)}}}
 else{const C=ap(o.m,ax,ay);l.sx=g.a.sx*fx;l.sy=g.a.sy*fy;l.x=g.a.x;l.y=g.a.y;const n=ap(own(l),ax,ay);l.x+=C[0]-n[0];l.y+=C[1]-n[1]}}}
