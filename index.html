@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.3.2, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.3.3, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -81,6 +81,9 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0}@me
 #loupe{position:fixed;z-index:14;top:-48px;left:-48px;pointer-events:none;stroke-linecap:butt}
 #lset{position:fixed;z-index:14;width:264px;max-width:calc(100vw - 16px);background:var(--bar);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px #0009}#lset header{padding:4px 4px 4px 10px;border-radius:8px 8px 0 0;cursor:move;touch-action:none;gap:6px}#lset header b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lset header button{background:none;border-color:transparent}
 #lset .tabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--line)}#lset .tabs button{border:0;border-radius:4px 4px 0 0}#lset .pane{padding:10px}#lset .f{margin:0}
+#suf{position:fixed;z-index:16;width:168px;background:var(--bar);border:1px solid var(--line);border-radius:7px;box-shadow:0 8px 28px #0009}#suf header{padding:2px 2px 2px 10px;border-radius:7px 7px 0 0}#suf header b{flex:1;font-weight:600}#suf header button,#suf li button{background:none;border-color:transparent}
+#suf ul{max-height:min(260px,50vh);overflow-y:auto;padding:4px;border-top:1px solid var(--line)}#suf li{display:flex;align-items:center;min-height:calc(var(--b) + 2px);padding-left:7px;border-radius:4px;cursor:pointer}#suf li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#suf li.new{color:var(--acc)}#suf li:hover,#suf li.on{background:var(--sel)}#suf li button{visibility:hidden}#suf li:hover button,#suf li.on button{visibility:visible}@media(pointer:coarse){#suf li button{visibility:visible}}
+.renp .row{cursor:crosshair}.renp .row:hover{outline:1px solid var(--acc);outline-offset:-1px}
 #ctx{min-width:180px}#ctx button.on span::before{content:"✓ "}
 #pop{position:fixed;z-index:14;width:270px;background:var(--bar);border:1px solid var(--line);border-radius:8px;padding:10px;box-shadow:0 8px 28px #0009}#pop .f{grid-template-columns:96px minmax(0,1fr) auto}#pop b{display:block;margin-bottom:8px}.ck.no{opacity:.4}#opt input[type=number]{width:70px}
 #layers{position:relative}#links{position:absolute;top:0;left:0;width:60px;height:1px;overflow:visible;pointer-events:none;z-index:1;stroke:var(--acc);stroke-linecap:round;stroke-linejoin:round}#links g{opacity:.6}#links g.hot{opacity:1;stroke:#ffd84a}
@@ -113,7 +116,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.3.2</small></h1>
+<h1>Kisarisary <small>V0.3.3</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -133,6 +136,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 <svg id="wire"></svg>
 <div id="pal" role="dialog" aria-label="Color" hidden><div id="sv"><i></i></div><input type="range" id="hue" min="0" max="360" aria-label="Hue"><div><b></b><input type="text" id="hex" aria-label="Hex value" maxlength="24" spellcheck="false" autocomplete="off" autocapitalize="off"></div></div>
 <div id="ctx" class="menu" role="menu" aria-label="Layer menu" hidden></div>
+<div id="suf" role="dialog" aria-label="Suffix" hidden></div>
 <div id="lset" role="dialog" aria-label="Layer settings" hidden></div>
 <div id="menu" class="menu" role="menu" aria-label="File" hidden></div>
 <dialog id="dlg"><form method="dialog"></form></dialog>
@@ -723,7 +727,7 @@ const cropInfo=()=>{const r=crop.r;return Math.round(r[2]-r[0])+' x '+Math.round
 // anything done elsewhere keeps the crop
 addEventListener('pointerdown',e=>{if(crop&&!e.target.closest?.('#stage,#opt,[data-a=crop],[data-a=uncrop],[data-t=pan],[data-t=zoom],#fsB,#tabs'))cropEnd(true)},true);
 addEventListener('keydown',e=>{if(!crop||$('dlg').open||/^(text|number)$/.test(e.target.type))return;const k1=e.key,no=()=>{e.preventDefault();e.stopImmediatePropagation()};if(k1==='Enter'){no();cropEnd(true)}else if(k1==='Escape'){no();cropEnd(false)}else if(/^(Arrow|Delete|Backspace)/.test(k1))no()},true);
-const hover=e=>{if(e&&'clientX'in e&&space)mouse=xy(e);if(space){if(!drag)cv.style.cursor='grab';return}if(pc)return;if(e&&'clientX'in e)mouse=xy(e);if(!mouse||drag||pinch)return;if(crop){cv.style.cursor=cropCur(...mouse);return}const[x,y]=mouse,l=by(sel),md=e?modeOf(e):cur.mode;let c='default',h=null;
+const hover=e=>{if(e&&'clientX'in e&&space)mouse=xy(e);if(space){if(!drag)cv.style.cursor='grab';return}if(pc)return;if(e&&'clientX'in e)mouse=xy(e);if(!mouse||drag||pinch)return;if(crop){cv.style.cursor=cropCur(...mouse);return}if(ren){cv.style.cursor='crosshair';return}const[x,y]=mouse,l=by(sel),md=e?modeOf(e):cur.mode;let c='default',h=null;
 if((tool==='width'||tool==='hide')&&!pick&&!wig){let h=null,c='default';if(tool==='width'){h=l?nearAny(x,y)?.p[4]??null:null;c=h!==null?'ew-resize':'default'}else edge=l?onLine(x,y):null;if(edge)c='pointer';if(c==='default'&&hit(x,y))c='pointer';hov=h;cv.style.cursor=c;return draw(true)}
 if(tool==='mag'&&!pick&&!wig){soft1=!!(e&&e.shiftKey);cv.style.cursor=e&&e.altKey?'ew-resize':'crosshair';return draw(true)}
 if(tool==='drop'&&!pick&&!wig)c=CU.drop;else if(pick||['free','shape','bucket','drop'].includes(tool))c='crosshair';else if(tool==='pan')c='grab';else if(tool==='zoom')c='zoom-in';else if(!wig&&!pen){
@@ -982,7 +986,7 @@ const item=l=>{const m=l.matte&&by(l.matte),one=!l.grp,z=one?shapesOf(l):kids(l)
 return`<li><div class="row${isOn(l.id)?' on':''}${l===home()?' live':''}${dim}" data-id="${esc(l.id)}"><button class="tg${one?' no':''}" data-tg aria-expanded="${!!o}" aria-label="${o?'Collapse':'Expand'} ${esc(l.name)}"${z.length?'':' disabled'}><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M4.5 8h7${o?'':'M8 4.5v7'}"/></svg></button><button class="ic" data-eye aria-label="Show or hide ${esc(l.name)}">${eye(l.vis)}</button><button class="nm" aria-pressed="${isOn(l.id)}">${one?kind(z[0]?.type||'shape')+(z.length?sw(z[0]):'<i class="no"></i>'):kind('group')}<b>${esc(l.name)}</b>${l.src||m||l.bm||one&&(!z.length||fams(z).length>1)?`<em title="${[l.src?'Instance of '+esc(by(l.src).name):'',m?'Mask: '+esc(m.name):'',l.bm?'Blend mode: '+BM.get(l.bm):''].filter(Boolean).join(', ')}">${[one&&!z.length?'empty':one&&fams(z).length>1?fams(z).length+' objects':'',l.bm?BM.get(l.bm).toLowerCase():'',l.src?'instance':'',m?'mask: '+esc(m.name):''].filter(Boolean).join(', ')}</em>`:''}</button><button class="ic lk${!l.lock&&up2(l).some(g=>g.lock)?' in':''}" data-lock aria-pressed="${l.lock}" aria-label="${l.lock?'Unlock':'Lock'} ${esc(l.name)}" title="${l.lock?'Unlock':'Lock'}">${padlock(l.lock||up2(l).some(g=>g.lock))}</button></div>
 ${o?`<ul>${z.map(item).join('')}</ul>`:''}</li>`};
 Q.innerHTML=D.layers.filter(l=>!l.par).map(item).join('');
-$('layers').scrollTop=t;titleUp();lsetUI();$('undo').disabled=!U.length&&!pen;$('redo').disabled=!R.length;opt();links();if(scroll===true)Q.querySelector('.on')?.scrollIntoView({block:'nearest'})};
+$('layers').scrollTop=t;titleUp();lsetUI();$('undo').disabled=!U.length&&!pen;$('redo').disabled=!R.length;if(ren)renPut();opt();links();if(scroll===true)Q.querySelector('.on')?.scrollIntoView({block:'nearest'})};
 // a style is shared, so it is only kept when the scale does not change
 const scl=(s,z)=>{if(Math.abs(z-1)<.001)return{};const o=res(s);return{...o,style:null,soft:o.soft*z,sw:o.sw*z}};
 // give a copy its own points, placed exactly where they are now
@@ -1056,7 +1060,7 @@ if(e.target.closest('[data-lock]')){const v=!by(id).lock;for(const l of many()&&
 if(e.target.closest('[data-eye]')){const v=!by(id).vis;for(const l of many()&&isOn(id)?picked():[by(id)])l.vis=v;commit();draw();return}
 if(pick)return setMatte(id);
 // twice on the name: rename. Twice anywhere else on the row: its settings
-{const n=e.target.closest('button.nm'),t=performance.now(),two2=lastTap.id===id&&t-lastTap.t<400;lastTap={id:two2?null:id,t};if((e.detail===2||two2)&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(n&&e.target.closest('b'))return rename(n,by(id));if(!many()||!isOn(id))pickLayer(id);ui();draw();return lsetOn(r)}}
+{const n=e.target.closest('button.nm'),t=performance.now(),two2=lastTap.id===id&&t-lastTap.t<400;lastTap={id:two2?null:id,t};if((e.detail===2||two2)&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(n&&e.target.closest('b')){if(!isOn(id)||many())pickLayer(id);ui();return rename([...$('tree').querySelectorAll('.row')].find(q=>q.dataset.id===id)?.querySelector('button.nm'),by(id))}if(!many()||!isOn(id))pickLayer(id);ui();draw();return lsetOn(r)}}
 if(e.shiftKey){range(id,e.metaKey||e.ctrlKey);ui();draw();return}if(e.metaKey||e.ctrlKey||tapMany){toggle1(id);pivotRow=id;ui();draw();return}pickLayer(id);ui();draw()};
 // while the Soft edge slider is held, only the drawing shows: no outline, points or handles
 addEventListener('pointerdown',e=>{if(e.target.id==='soft'&&!e.button){bare=true;draw(true)}},true);
@@ -1083,8 +1087,8 @@ addEventListener('resize',()=>{const b=$('lset');if(!b.hidden)lsetAt(b.offsetLef
 const ctxOff=()=>$('ctx').hidden=true;
 const newMenu=()=>{const c=$('ctx'),b=document.querySelector('[data-a=new]').getBoundingClientRect();menuOff();palClose();tipOff();c.innerHTML='<button role="menuitem" data-n="newL"><span>Layer</span></button><button role="menuitem" data-n="newG"><span>Group</span></button>';c.hidden=false;c.style.left=Math.max(8,Math.min(innerWidth-c.offsetWidth-8,b.left))+'px';c.style.top=Math.min(innerHeight-c.offsetHeight-8,b.bottom+3)+'px';c.querySelector('button').focus({preventScroll:true})};
 const ctxOn=(x,y)=>{const c=$('ctx'),v=blendOf(),o=([i,n])=>`<button role="menuitemradio" aria-checked="${v===i}" data-b="${i}"${v===i?' class="on"':''}><span>${n}</span></button>`;menuOff();palClose();tipOff();
-c.innerHTML='<button role="menuitem" data-set><span>Layer settings…</span></button>'+(many()&&!picked().some(l=>l.grp)?'<button role="menuitem" data-e="merge"><span>Merge layers</span></button>':'')+(!many()&&multi(by(sel))?'<button role="menuitem" data-e="split"><span>Split into layers</span></button>':'')+'<hr><p>Blend mode</p>'+(picked().some(l=>l.grp)?o(['pass','Pass Through']):'')+o(['normal','Normal'])+BLEND.map(g=>'<hr>'+g.map(o).join('')).join('');c.hidden=false;c.scrollTop=0;c.style.left=Math.max(8,Math.min(innerWidth-c.offsetWidth-8,x))+'px';c.style.top=Math.max(8,Math.min(innerHeight-c.offsetHeight-8,y))+'px';(c.querySelector('.on')||c.querySelector('button')).focus({preventScroll:true})};
-$('ctx').onclick=e=>{const b=e.target.closest('button');if(!b)return;ctxOff();if(b.dataset.n){act[b.dataset.n]();commit();ui(true);return draw()}if(b.dataset.e)return edit(b.dataset.e);b.dataset.b?setBlend(b.dataset.b):lsetOn()};
+c.innerHTML=(many()?'':'<button role="menuitem" data-ren><span>Rename</span></button>')+'<button role="menuitem" data-set><span>Layer settings…</span></button>'+(many()&&!picked().some(l=>l.grp)?'<button role="menuitem" data-e="merge"><span>Merge layers</span></button>':'')+(!many()&&multi(by(sel))?'<button role="menuitem" data-e="split"><span>Split into layers</span></button>':'')+'<hr><p>Blend mode</p>'+(picked().some(l=>l.grp)?o(['pass','Pass Through']):'')+o(['normal','Normal'])+BLEND.map(g=>'<hr>'+g.map(o).join('')).join('');c.hidden=false;c.scrollTop=0;c.style.left=Math.max(8,Math.min(innerWidth-c.offsetWidth-8,x))+'px';c.style.top=Math.max(8,Math.min(innerHeight-c.offsetHeight-8,y))+'px';(c.querySelector('.on')||c.querySelector('button')).focus({preventScroll:true})};
+$('ctx').onclick=e=>{const b=e.target.closest('button');if(!b)return;ctxOff();if('ren'in b.dataset){const l=by(sel);if(!l)return;tab(false);up2(l).forEach(g=>OPEN.add(g.id));ui(true);return rename($('tree').querySelector('.row.on button.nm'),l)}if(b.dataset.n){act[b.dataset.n]();commit();ui(true);return draw()}if(b.dataset.e)return edit(b.dataset.e);b.dataset.b?setBlend(b.dataset.b):lsetOn()};
 $('ctx').oncontextmenu=e=>e.preventDefault();
 $('ctx').onkeydown=e=>{e.stopPropagation();const z=[...$('ctx').querySelectorAll('button')],i=z.indexOf(document.activeElement);if(e.key==='Escape')ctxOff();else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();z[(i+(e.key==='ArrowDown'?1:-1)+z.length)%z.length].focus()}};
 addEventListener('pointerdown',e=>{if(!$('ctx').hidden&&!e.target.closest('#ctx'))ctxOff()},true);addEventListener('blur',ctxOff);
@@ -1105,12 +1109,35 @@ const dgMove=()=>{marks();const p=dg.at=spot(dg.x,dg.y);p?.row?.classList.add(p.
 const dgEnd=ok=>{if(!dg)return;const d=dg;clearTimeout(d.hold);clearInterval(d.tick);marks();$('tree').querySelectorAll('.dg').forEach(r=>r.classList.remove('dg'));$('ghost').hidden=true;if(d.on){ate=true;setTimeout(()=>ate=false,60);if(ok&&d.at){drop(d.at);commit();draw()}}dg=null};
 // double click on a name: edit it in the list
 let down=false;addEventListener('pointerdown',()=>down=true,true);for(const t of['pointerup','pointercancel'])addEventListener(t,()=>down=false,true);
-const rename=(n,l)=>{
-const d=document.createElement('div'),i=document.createElement('input');d.className='nm';n.querySelectorAll('.kd,i').forEach(q=>d.append(q.cloneNode(true)));Object.assign(i,{type:'text',value:l.name,className:'ren'});i.setAttribute('aria-label','Name');d.append(i);n.replaceWith(d);i.focus();i.select();let on=true;
-const end=ok=>{if(!on)return;on=false;const v=i.value.trim();if(d.isConnected)d.replaceWith(n);if(!ok||!v||v===l.name||!by(l.id))return;n.querySelector('b').textContent=by(l.id).name=v;
-// the list is redrawn only once the click that ended the editing is over, or it would be lost
-if(down)addEventListener('pointerup',()=>setTimeout(()=>{commit();draw()}),{once:true});else{commit();draw()}};
-i.onblur=()=>end(true);i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();end(e.key==='Enter')}}};
+// ---------- renaming a layer. Type a name; or move the mouse, a line leaves the name, and click another layer, in the list or on the stage: its name is taken.
+// The suffix window then opens beside; the name stays editable until a suffix is chosen, the window is closed or Enter is pressed. Escape brings the old name back
+let ren=null,SUF=[];try{const z=JSON.parse(localStorage.getItem('kisarisary-suffixes'));if(Array.isArray(z))SUF=z.filter(v=>typeof v==='string'&&v)}catch(e){}
+const sufSave=()=>{try{localStorage.setItem('kisarisary-suffixes',JSON.stringify(SUF))}catch(e){}};
+const rename=(n,l)=>{if(!n||!l)return;if(ren)renEnd(true);const d=document.createElement('div'),i=document.createElement('input');d.className='nm';n.querySelectorAll('.kd,i').forEach(q=>d.append(q.cloneNode(true)));Object.assign(i,{type:'text',value:l.name,className:'ren'});i.setAttribute('aria-label','Name');d.append(i);ren={id:l.id,d,i,x:null,y:null,at:-1};document.body.classList.add('renp');renPut();i.select();
+i.oninput=()=>{$('wire').innerHTML='';ren.x=null;ren.at=-1;sufMark()};
+i.onblur=()=>setTimeout(()=>{if(ren&&ren.i===i&&!ren.hold&&document.hasFocus()&&document.activeElement!==i&&!$('suf').contains(document.activeElement))renEnd(true)});
+i.onkeydown=e=>{e.stopPropagation();const o=!$('suf').hidden,n=SUF.length+1;if(e.key==='Escape'){e.preventDefault();renEnd(false)}else if(e.key==='Enter'){e.preventDefault();if(o&&ren.at>=0)sufTake(ren.at);else renEnd(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!o)sufOn();ren.at=e.key==='ArrowDown'?(ren.at+1)%n:(Math.max(ren.at,0)-1+n)%n;sufMark()}}};
+// the list may be drawn again while a name is being edited (a group unfolded): the field goes back to its place
+const renPut=()=>{const row=[...$('tree').querySelectorAll('.row')].find(q=>q.dataset.id===ren.id),n=row?.querySelector('button.nm'),{i}=ren;if(!n)return row?.contains(i)?0:renEnd(true);const a=i.selectionStart,b=i.selectionEnd;ren.hold=true;n.replaceWith(ren.d);i.focus({preventScroll:true});try{i.setSelectionRange(a,b)}catch(e){}ren.hold=false};
+// late: a click elsewhere ended it; the panels are redrawn only once that click is over, or it would be lost
+const renEnd=(ok,late)=>{const q=ren;if(!q)return;ren=null;$('wire').innerHTML='';$('suf').hidden=true;$('suf').innerHTML='';document.body.classList.remove('renp');const l=by(q.id),v=q.i.value.trim();if(ok&&l&&v)l.name=v;const go1=()=>{commit();draw()};late?addEventListener('pointerup',()=>setTimeout(go1),{once:true}):go1()};
+const renFrom=l=>{const i=ren.i;i.value=l.name;i.focus({preventScroll:true});i.setSelectionRange(l.name.length,l.name.length);$('wire').innerHTML='';ren.x=null;sufOn()};
+const sufOn=()=>{const b=$('suf'),q=ren.i.getBoundingClientRect(),s=side.getBoundingClientRect();ren.at=-1;sufUI();b.hidden=false;const w=b.offsetWidth,h=b.offsetHeight,out=s.left>w+16;b.style.left=Math.max(8,Math.min(innerWidth-w-8,out?s.left-w-6:q.left))+'px';b.style.top=Math.max(8,Math.min(innerHeight-h-8,out?q.top-24:q.bottom+4))+'px'};
+const sufUI=()=>{$('suf').innerHTML=`<header><b>Suffix</b><button class="ic" data-end aria-label="Close and finish" title="Close and finish">${I('<path d="M6 6l12 12M18 6 6 18"/>')}</button></header><ul role="listbox">${SUF.map((v,i)=>`<li role="option" data-i="${i}"><span>${esc(v)}</span><button class="ic" data-del="${i}" aria-label="Delete ${esc(v)}" title="Delete this suffix">${I('<path d="M7 7l10 10M17 7 7 17"/>')}</button></li>`).join('')}<li role="option" data-i="${SUF.length}" class="new"><span>New…</span></li></ul>`;sufMark()};
+const sufMark=()=>$('suf').querySelectorAll('li').forEach((q,i)=>{q.classList.toggle('on',i===ren?.at);if(i===ren?.at)q.scrollIntoView({block:'nearest'})});
+const sufAdd=v=>{const i=ren.i,n=i.value.trim();i.value=n.endsWith(v)?n:n+v;renEnd(true)};
+const sufTake=k=>{if(k<SUF.length)return sufAdd(SUF[k]);
+const li=$('suf').querySelector('.new'),f=document.createElement('input');Object.assign(f,{type:'text',placeholder:'shade',className:'ren'});f.setAttribute('aria-label','New suffix');li.replaceChildren(f);f.focus();
+f.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();sufUI();ren.i.focus()}else if(e.key==='Enter'){e.preventDefault();let v=f.value.trim();if(!v){sufUI();return ren.i.focus()}if(/^[\p{L}\p{N}]/u.test(v))v='_'+v;if(!SUF.includes(v)){SUF.push(v);sufSave()}sufAdd(v)}};
+f.onblur=()=>setTimeout(()=>{if(ren&&document.hasFocus()&&document.activeElement!==ren.i&&!$('suf').contains(document.activeElement))renEnd(true)})};
+{const b=$('suf');b.onmousedown=e=>{if(e.target.tagName!=='INPUT')e.preventDefault()};b.onclick=e=>{if(!ren)return;if(e.target.closest('[data-end]'))return renEnd(true);const x=e.target.closest('[data-del]');if(x){SUF.splice(+x.dataset.del,1);sufSave();ren.at=-1;return sufUI()}const li=e.target.closest('li');if(li&&e.target.tagName!=='INPUT')sufTake(+li.dataset.i)}}
+// while a name is edited, presses on the list and the stage choose a name; anything else ends the editing and goes on
+const renSpot=t=>t===cv?'cv':t.closest?.('#tree [data-tg]')?'tg':t.closest?.('#tree .row')?'row':null;
+let renAte=false;
+addEventListener('pointerdown',e=>{renAte=false;if(!ren||ren.i===e.target||$('suf').contains(e.target))return;const s=renSpot(e.target);if(!s)return renEnd(true,true);if(e.button)return;renAte=true;if(s!=='tg')e.stopImmediatePropagation()},true);
+addEventListener('mousedown',e=>{if(ren&&renAte&&e.target!==ren.i)e.preventDefault()},true);
+addEventListener('click',e=>{if(!renAte)return;renAte=false;if(!ren)return;const s=renSpot(e.target);if(s==='tg'||!s)return;e.stopImmediatePropagation();e.preventDefault();const id=s==='row'?e.target.closest('.row').dataset.id:hit(...xy(e),true)?.l.id;if(!id||id===ren.id)return renEnd(true);renFrom(by(id))},true);
+addEventListener('pointermove',e=>{if(!ren||e.pointerType==='touch'||!$('suf').hidden)return;if(ren.x===null){ren.x=e.clientX;ren.y=e.clientY}if(!$('wire').innerHTML&&Math.hypot(e.clientX-ren.x,e.clientY-ren.y)<12)return;const q=ren.i.getBoundingClientRect(),t=SC;t.save();t.font=getComputedStyle(ren.i).font;const w=t.measureText(ren.i.value).width;t.restore();wire({x:Math.min(q.right-4,q.left+10+w),y:q.top+q.height/2},e.clientX,e.clientY,3)},true);
 $('tree').addEventListener('pointerdown',e=>{const row=e.target.closest('.row');if(!row||e.target.closest('input')||pick||e.button||e.target.closest('[data-tg],[data-eye],[data-lock]')||dg)return;const l=by(row.dataset.id);
 const ids=many()&&isOn(l.id)?picked().map(q=>q.id):[l.id];dg={id:l.id,ids,row,name:ids.length>1?ids.length+' items':l.name,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,p:e.pointerId,touch:e.pointerType==='touch'};if(dg.touch)dg.hold=setTimeout(()=>{dgGo();dgMove()},320)});
 addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.p)return;dg.x=e.clientX;dg.y=e.clientY;const d=Math.hypot(dg.x-dg.sx,dg.y-dg.sy);if(!dg.on){if(dg.touch){if(d>8)dgEnd(false);return}if(d<4)return;dgGo()}dgMove()});
@@ -1124,7 +1151,7 @@ const end=ok=>{if(!on)return;on=false;const v=Math.round(parseFloat(i.value.repl
 const done=()=>g.dispatchEvent(new Event('change',{bubbles:true}));if(down)addEventListener('pointerup',()=>setTimeout(done),{once:true});else done()};
 i.onblur=()=>end(true);i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();end(e.key==='Enter')}}});
 let w=null;
-const wire=(a,x,y)=>{$('wire').innerHTML=`<path d="M${a.x} ${a.y}L${x} ${y}" stroke="var(--acc)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="7" fill="var(--acc)"/>`};
+const wire=(a,x,y,r=7)=>{$('wire').innerHTML=`<path d="M${a.x} ${a.y}L${x} ${y}" stroke="var(--acc)" stroke-width="${r>5?3:1.6}"/><circle cx="${x}" cy="${y}" r="${r}" fill="var(--acc)"${r>5?'':' stroke="none"'}/>`};
 addEventListener('pointermove',e=>{if(!pick||w||e.pointerType==='touch')return;const r=$('lasso')?.getBoundingClientRect();if(!r)return;wire({x:r.left+r.width/2,y:r.top+r.height/2},e.clientX,e.clientY);if(drag)return;
 const t=e.target===cv?hit(...xy(e))?.l:by(e.target.closest?.('.row')?.dataset.id);$('hint').textContent=t&&!isOn(t.id)?'Mask: '+t.name:PICK});
 side.addEventListener('pointerdown',e=>{const t=e.target.closest('.lasso');if(!t)return;e.preventDefault();const r=t.getBoundingClientRect();w={x:r.left+r.width/2,y:r.top+r.height/2,sx:e.clientX,sy:e.clientY,mv:false}});
