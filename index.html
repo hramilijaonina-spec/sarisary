@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.5.1, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.5.2, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -111,6 +111,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 .lasso{touch-action:none;color:var(--acc);border-color:var(--acc)}
 #ltab{display:flex;flex:none;background:var(--bar);border-block:1px solid var(--line)}#ltab button{flex:1;border:0;border-radius:0;min-height:0;height:26px;font-weight:600;background:none;color:var(--dim)}#ltab button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px var(--acc)}#graph{flex:1;min-height:0;position:relative;overflow:hidden;background:#222224;display:none}#gs{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}#side.gr #graph{display:block}#side.gr #layers,#side.gr #bar{display:none!important}#side.sty #ltab,#side.sty #graph{display:none}@media(min-width:820px) and (min-height:501px),(min-width:560px) and (orientation:landscape) and (min-height:501px){#side.sty #ltab{display:flex}#side.sty.gr #graph{display:block}}
 .row .pa{width:18px}.pa i{width:9px;height:9px;border:1.3px solid var(--dim);border-radius:2px;opacity:.55}.row:hover .pa i{opacity:1}.pa.has{color:#6fc3ff}.pa svg{scale:.8}#pkn{position:fixed;z-index:21;top:0;left:0;background:#6fc3ff;color:#0d1a24;font-weight:600;padding:2px 7px;border-radius:4px;pointer-events:none;white-space:nowrap}#pkn.no{background:#8d8a94}
+#side .efx{border-left:2px solid var(--line);padding-left:8px;margin:2px 0 6px}#side .efx input[type=number]{width:64px;flex:none}
 #gbt{position:absolute;right:6px;bottom:6px;display:flex;gap:4px}#gs .n{cursor:move}#gs .n .bd{fill:#3a3a3e;stroke:#5a5960}#gs .n.on .bd{fill:#4b46a0;stroke:var(--acc);stroke-width:2}#gs .n.to .bd{stroke:#ffd84a;stroke-width:2.500}#gs .n.off{opacity:.55}#gs text{fill:var(--ink);font-size:11px;stroke:none;pointer-events:none}#gs .t2{fill:#8d8a94}#gs circle{fill:#222224;stroke:#8d8a94;stroke-width:1.500;cursor:crosshair}#gs circle.has{fill:#6fc3ff;stroke:#6fc3ff}#gs .e{stroke:#6fc3ff;stroke-width:1.700;fill:none;pointer-events:none}#gs .e.gr{stroke:#8d8a94;stroke-dasharray:2 4}#gs .eh{stroke:#0000;stroke-width:12;fill:none;pointer-events:stroke;cursor:pointer}#gs .eh:hover+.e{stroke:#ffd84a}#gs .hit{fill:#0000;stroke:none}
 #wire{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 .note{color:var(--dim);margin:0 0 6px}
@@ -127,7 +128,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.5.1</small></h1>
+<h1>Kisarisary <small>V0.5.2</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -196,12 +197,16 @@ if(l.src)o.look={fill:l.fill,soft:l.soft,style:l.style||null};else o.shapes=[{id
 // blend modes, in Photoshop's order: our name of the mode, the name shown. All are native to the canvas, so they cost nothing more than a normal layer.
 // null: Normal for an object, Pass Through for a group (what it holds blends with what lies under the group)
 const BLEND=[[['darken','Darken'],['multiply','Multiply'],['color-burn','Color Burn']],[['lighten','Lighten'],['screen','Screen'],['color-dodge','Color Dodge'],['lighter','Linear Dodge (Add)']],[['overlay','Overlay'],['soft-light','Soft Light'],['hard-light','Hard Light']],[['difference','Difference'],['exclusion','Exclusion']],[['hue','Hue'],['saturation','Saturation'],['color','Color'],['luminosity','Luminosity']]],BM=new Map([['normal','Normal'],...BLEND.flat()]);
-const KEYS=['fill','fillOn','stroke','strokeOn','sw','soft'],LOOK={fill:'#888888',fillOn:true,stroke:'#2b1a16',strokeOn:false,sw:4,soft:0},only=o=>Object.fromEntries(KEYS.map(k=>[k,o[k]??LOOK[k]]));
+const KEYS=['fill','fillOn','stroke','strokeOn','sw','soft','pt'],LOOK={fill:'#888888',fillOn:true,stroke:'#2b1a16',strokeOn:false,sw:4,soft:0,pt:null},only=o=>Object.fromEntries(KEYS.map(k=>[k,o[k]??LOOK[k]]));
 const num=(v,z=0)=>v!=null&&Number.isFinite(+v)?+v:z;
+// the settings of the Paint effect, and their limits
+const PAINT={on:true,n:4,gap:10,hue:8,size:95,sv:10,ang:0,av:20,op:80,sp:85,seed:1};
+const PLIM={n:[2,8],gap:[0,50],hue:[0,60],size:[5,400],sv:[0,100],ang:[-180,180],av:[0,180],op:[0,100],sp:[30,400],seed:[1,9999]};
+const cleanPt=p=>{if(!p||typeof p!=='object')return null;const o={on:p.on!==false};for(const[k,[a,b]]of Object.entries(PLIM))o[k]=Math.max(a,Math.min(b,Math.round(num(p[k],PAINT[k]))));return o};
 // rebuild any loaded project field by field, so a damaged file cannot break the app
 const cleanAn=a=>{if(!a||typeof a!=='object')return null;const o={};for(const[t,n]of[['p',2],['r',1],['s',3],['o',1]]){if(!Array.isArray(a[t]))continue;const m=new Map();for(const q of a[t])if(q&&Array.isArray(q.v)&&q.v.length===n){const f=Math.max(0,Math.round(num(q.f)));m.set(f,{f,v:q.v.map(v=>num(v)),e:[1,2].includes(q.e)?q.e:0})}const z=[...m.values()].sort((x,y)=>x.f-y.f);if(z.length){if(z[0].f)z.unshift({...z[0],f:0});o[t]=z}}if(!Object.keys(o).length||((o.r||o.s)&&!o.p)||(o.p&&!Array.isArray(a.c)))return null;if(o.p)o.c=[num(a.c[0]),num(a.c[1])];return o};
 const clean=d=>{if(d.shapes)d=migrate(d);const col=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';let n=Math.max(1,num(d.n,1));
-const lk0=o=>({fill:col(o.fill),fillOn:o.fillOn!==false,stroke:o.stroke?col(o.stroke):LOOK.stroke,strokeOn:!!o.strokeOn,sw:Math.max(0,num(o.sw,4)),soft:Math.max(0,num(o.soft))});
+const lk0=o=>({fill:col(o.fill),fillOn:o.fillOn!==false,stroke:o.stroke?col(o.stroke):LOOK.stroke,strokeOn:!!o.strokeOn,sw:Math.max(0,num(o.sw,4)),soft:Math.max(0,num(o.soft)),pt:cleanPt(o.pt)});
 const styles=(d.styles||[]).map(s=>({id:String(s.id),name:String(s.name),...lk0(s)}));
 const lk=o=>({...lk0(o),style:styles.some(s=>s.id===o.style)?o.style:null});
 const layers=d.layers.map(l=>({id:String(l.id),name:String(l.name),x:num(l.x),y:num(l.y),r:num(l.r),sx:num(l.sx,1)||1,sy:num(l.sy,1)||1,k:num(l.k),grp:!!l.grp,par:l.par||null,px:num(l.px,null),py:num(l.py,null),pv:Array.isArray(l.pv)?[num(l.pv[0]),num(l.pv[1])]:null,op:num(l.op,1),vis:!!l.vis,matte:l.matte||null,inv:!!l.inv,bs:!!l.bs,bm:BM.has(l.bm)?l.bm:null,co:!!l.co,cc:/^#[0-9a-f]{6}$/i.test(l.cc)?l.cc:'#000000',ca:Math.max(0,Math.min(1,num(l.ca,1))),bl:Math.max(0,Math.min(1000,num(l.bl))),lock:!!l.lock,src:l.src||null,pa:l.pa||null,bo:!!l.bo,gp:Array.isArray(l.gp)?[num(l.gp[0]),num(l.gp[1])]:null,an:cleanAn(l.an),look:l.look?lk(l.look):null,
@@ -391,8 +396,45 @@ for(const w of runs){const u=w.filter((c,i)=>!i||Math.hypot(c[0]-w[i-1][0],c[1]-
 const at=u.map((c,i)=>{const a=i?dir[i-1]:ring?dir[n-2]:null,b=i<n-1?dir[i]:ring?dir[0]:null;if(!a||!b)return{a:a||b,b:b||a,cap:true};if(a[0]*b[0]+a[1]*b[1]<.9)return{a,b,cap:true};const x=a[0]+b[0],y=a[1]+b[1],l=Math.hypot(x,y),m=[x/l,y/l];return{a:m,b:m}});
 u.forEach((c,i)=>{const d=u[i+1];if(d){const f=at[i].b,e=at[i+1].a;o.moveTo(c[0]-f[1]*c[2],c[1]+f[0]*c[2]);o.lineTo(d[0]-e[1]*d[2],d[1]+e[0]*d[2]);o.lineTo(d[0]+e[1]*d[2],d[1]-e[0]*d[2]);o.lineTo(c[0]+f[1]*c[2],c[1]-f[0]*c[2]);o.closePath()}
 if(at[i].cap&&c[2]>.05){o.moveTo(c[0]+c[2],c[1]);o.arc(c[0],c[1],c[2],0,Math.PI*2,true);o.closePath()}})}return o};
+// ---------- effect "Paint": brush strokes inside a fill. The strokes sit on a grid in the space of the shape, each one drawn from its place and the seed:
+// a shape that moves carries them along, one that changes only uncovers or hides some
+const mixN=(...z)=>{let h=2166136261;for(const v of z)for(const c of String(v)+'|')h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0};
+const dice=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// three brushes, made here once: a soft wet one, a full one with dry ends, a dry one that wears out on one side. Only their transparency counts
+let BRU=null;const brushes=()=>BRU??=[[384,142,0],[384,150,1],[448,128,2]].map(([w,h,kind])=>{const G=new Float32Array(65536),R=dice(kind*77+5);for(let i=0;i<65536;i++)G[i]=R();
+const g=(x,y)=>G[(x&255)+((y&255)<<8)],sm=t=>t*t*(3-2*t),nz=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=sm(x-i),v=sm(y-j);return(g(i,j)*(1-u)+g(i+1,j)*u)*(1-v)+(g(i,j+1)*(1-u)+g(i+1,j+1)*u)*v},st=(a,b,x)=>sm(Math.max(0,Math.min(1,(x-a)/(b-a))));
+const c=document.createElement('canvas');c.width=w;c.height=h;const t=c.getContext('2d'),d=t.createImageData(w,h);
+for(let y=0;y<h;y++){const v=y/h,b1=nz(3,y*.75),b2=nz(9,y*.19),b3=nz(17,y*.045),pass=nz(29,v*4.2);
+const x0=kind===2?.02+.13*b3+.03*b2+.012*b1:.03+.12*b3+.045*b2+.01*b1,x1=kind===2?.99-.26*nz(41,v*3)*st(.2,.9,v)-.03*b1-.06*b2:.98-.15*nz(41,v*5)-.06*b2-.015*b1;
+for(let x=0;x<w;x++){const u=x/w,top=.04+.07*nz(u*4,51)+.03*nz(u*17,57)+.022*nz(u*90,59),bot=.04+.07*nz(u*4,63)+.03*nz(u*17,69)+.022*nz(u*90,71),grain=nz(u*w*.035,y*.6),speck=nz(u*w*.38,y*.55),blot=nz(u*9,v*5);
+let e=Math.min(st(-.012,.014,u-x0),st(-.012,.014,x1-u),st(-.009,.011,v-top),st(-.009,.011,1-v-bot)),a=1;
+const ends=Math.max(st(.62,1,(u-.5)/(x1-.5)),st(.72,1,(.5-u)/(.5-x0))*.8);
+if(kind===0){a=.74+.26*blot-.28*st(.55,.8,pass)*(.3+.7*blot);a*=1-.75*ends*st(.35,.7,speck*.45+grain*.55)}
+else if(kind===1)a=1-st(.27,.36,ends*(.25+.75*(grain*.7+speck*.3)));
+else{const dry=st(.36,.98,v+.16*(blot-.5))*.95+ends*.55;a=1-st(-.06,.06,dry-(.35+.65*(grain*.6+speck*.4)))}
+d.data[(y*w+x)*4+3]=255*Math.max(0,Math.min(1,e*a))}}
+t.putImageData(d,0,0);return c});
+const toHsl=c=>{const[r,g,b]=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255),M1=Math.max(r,g,b),m=Math.min(r,g,b),d=M1-m,l=(M1+m)/2;return[!d?0:M1===r?((g-b)/d+6)%6*60:M1===g?((b-r)/d+2)*60:((r-g)/d+4)*60,!d?0:d/(1-Math.abs(2*l-1))*100,l*100]};
+// the variations of a color, from light to dark, each leaning to one side or the other of its hue. A dark color gets closer ones
+const shades=(c,p)=>{const[h,s,l]=toHsl(c),g=p.gap*Math.max(.35,Math.min(1,l/45)),hv=p.hue*(h<45||h>345?.45:1);return Array.from({length:p.n},(_,i)=>`hsl(${(h+(i%2?1:-1)*hv+360).toFixed(1)} ${Math.min(100,s<3?s:s+(i%2?2:0)).toFixed(1)}% ${Math.max(2,Math.min(98,l+(1-2*i/(p.n-1))*g)).toFixed(1)}%)`)};
+const TINT=new Map(),tinted=(b,c)=>{const id=b+c;let t=TINT.get(id);if(t){TINT.delete(id);TINT.set(id,t);return t}const m=brushes()[b];t=document.createElement('canvas');t.width=m.width;t.height=m.height;const g=t.getContext('2d');g.drawImage(m,0,0);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,t.width,t.height);TINT.set(id,t);if(TINT.size>48)TINT.delete(TINT.keys().next().value);return t};
+// the painted picture behind a shape, in its own space: kept until its colors, its settings or the ground it covers change
+const DAUB=new Map();let daubPx=0;
+const hull=s=>bounds([s,...s.cuts||[]].flatMap(q=>segs(q.pts,q.open)).flatMap(g=>[[g[0],g[1]],[g[2],g[3]],[g[4],g[5]],[g[6],g[7]]]));
+const daub=(s,z)=>{const p=s.pt,hd=s.hd||s,hb=bounds(hd.pts.map(q=>[q[0],q[1]])),b=hull(s),far=s.soft*1.6+1;
+// the brush follows the size of the object, by steps, so that it does not change at each frame of a shape that moves
+const big=Math.sqrt(Math.max(1,(hb[2]-hb[0])*(hb[3]-hb[1]))),unit=1.3**Math.round(Math.log(big)/Math.log(1.3))*p.size/100,cell=unit/2;
+const x0=Math.floor((b[0]-far)/cell)*cell,y0=Math.floor((b[1]-far)/cell)*cell,x1=Math.ceil((b[2]+far)/cell)*cell,y1=Math.ceil((b[3]+far)/cell)*cell,w=x1-x0,h=y1-y0,q=Math.min(2**(Math.ceil(Math.log2(Math.max(z,.02))*2)/2),1500/Math.max(w,h)),sd=mixN(p.seed,hd.id);
+const id=JSON.stringify([s.fill,p,unit,x0,y0,x1,y1,q,sd]);let c=DAUB.get(id);if(c){DAUB.delete(id);DAUB.set(id,c);return c}
+const cv1=document.createElement('canvas');cv1.width=Math.max(1,Math.ceil(w*q));cv1.height=Math.max(1,Math.ceil(h*q));const g=cv1.getContext('2d'),B=brushes(),C=shades(s.fill,p),sp=p.sp/100,dx=unit*.62*sp,dy=unit*.26*sp,rad=Math.PI/180,m=unit*(1+p.sv/100)*.62,ca=Math.cos(p.ang*rad),sa=Math.sin(p.ang*rad);
+g.fillStyle=s.fill;g.fillRect(0,0,cv1.width,cv1.height);g.imageSmoothingQuality='high';
+// the grid turns with the brush
+const cs=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>[x*ca+y*sa,y*ca-x*sa]),r=bounds(cs),z1=[];for(let j=Math.floor((r[1]-m)/dy);j<=(r[3]+m)/dy;j++){const ro=mixN(sd,j,'r');for(let i=Math.floor((r[0]-m)/dx);i<=(r[2]+m)/dx;i++){const R=dice(mixN(sd,i,j)),u=(i+(R()-.5)*1.3)*dx,v=(j+(R()-.5)*1.3)*dy,x=u*ca-v*sa,y=u*sa+v*ca;if(x<x0-m||x>x1+m||y<y0-m||y>y1+m)continue;z1.push({x,y,R,o:R(),k:(((i*3+ro)%p.n)+p.n)%p.n,b:(((i+(ro>>>8))%3)+3)%3})}}
+z1.sort((a,b)=>a.o-b.o);for(const{x,y,R,k,b}of z1){const bw=unit*Math.max(.05,1+(R()*2-1)*p.sv/100),bh=bw*B[b].height/B[b].width;g.setTransform(q,0,0,q,(x-x0)*q,(y-y0)*q);g.rotate((p.ang+(R()*2-1)*p.av)*rad);g.scale(R()<.5?-1:1,R()<.5?-1:1);g.globalAlpha=p.op/100*(.44+.56*R());g.drawImage(tinted(b,C[k]),-bw/2,-bh/2,bw,bh)}
+c={cv:cv1,x:x0,y:y0,w:cv1.width/q,h:cv1.height/q};DAUB.set(id,c);daubPx+=cv1.width*cv1.height;for(const[i,o]of DAUB){if(daubPx<48e6||o===c)break;daubPx-=o.cv.width*o.cv.height;DAUB.delete(i)}return c};
+const daubPut=(c,s,m)=>{const d=daub(s,mag(m));c.transform(...m);c.imageSmoothingQuality='medium';c.drawImage(d.cv,d.x,d.y,d.w,d.h)};
 const ink=(c,s,m)=>{if(s.sub)return;const all=s.cuts?[s,...s.cuts]:[s],p=new Path2D();for(const q of all)trace(q.pts,m,q.open,p);
-if(s.fillOn){if(s.img)pic(c,s,m,p);else{c.shadowColor=c.fillStyle=s.fill;c.fill(p,s.cuts?'evenodd':'nonzero')}}
+if(s.fillOn){if(s.img)pic(c,s,m,p);else{c.shadowColor=c.fillStyle=s.fill;c.fill(p,s.cuts?'evenodd':'nonzero');if(s.pt?.on){c.save();c.clip(p,s.cuts?'evenodd':'nonzero');daubPut(c,s,m);c.restore()}}}
 if(s.strokeOn&&s.sw>0){if(all.some(q=>q.pts.some(p=>p[6]||(p[5]??1)!==1))){c.shadowColor=c.fillStyle=s.stroke;for(const q of all)c.fill(ribbon(q===s?s:{...s,pts:q.pts,open:q.open},m))}else{c.shadowColor=c.strokeStyle=s.stroke;c.lineWidth=s.sw*mag(m);c.lineJoin=c.lineCap='round';c.stroke(p)}}};
 // pictures are kept apart from the project (in the browser's own database), layers only hold their number
 const IMG=new Map();
@@ -405,16 +447,16 @@ if(!c){c=document.createElement('canvas');c.width=Math.max(1,Math.round(q.w/2**n
 const whole=s=>!s.cuts&&s.pts.length===4&&!s.open&&s.pts.every((p,i)=>{const q=ap(s.im,i===1||i===2?s.img.w:0,i>1?s.img.h:0);return p[2]&&Math.abs(p[0]-q[0])<.01&&Math.abs(p[1]-q[1])<.01});
 const thumb=id=>{const e=IMG.get(id);if(!e?.ok)return'';if(!e.th){const c=document.createElement('canvas'),w=e.el.naturalWidth||1,h=e.el.naturalHeight||1,z=Math.max(32/w,32/h);c.width=c.height=32;c.getContext('2d').drawImage(e.el,(32-w*z)/2,(32-h*z)/2,w*z,h*z);e.th=c.toDataURL()}return e.th};
 const pic=(c,s,m,p)=>{const e=IMG.get(s.img.id);if(!e?.ok){c.fillStyle='#8885';c.fill(p);return}const t=mul(m,s.im),lv=levelOf(e,s.img,Math.max(Math.hypot(t[0],t[1]),Math.hypot(t[2],t[3])));c.save();if(!whole(s))c.clip(p);c.transform(...t);c.imageSmoothingQuality='medium';c.drawImage(lv,0,0,s.img.w,s.img.h);c.restore()};
-const sprite=(l,s,m)=>{const id=l.id+'|'+s.id+(s.part||'')+(VMX?'|fx':''),geo=KEYS.map(k=>s[k])+s.open+JSON.stringify(s.pts)+(s.cuts?JSON.stringify(s.cuts.map(q=>q.pts)):'')+(s.img?s.img.id+s.im+!!IMG.get(s.img.id)?.ok:'');let c=SP.get(id);
+const sprite=(l,s,m)=>{const id=l.id+'|'+s.id+(s.part||'')+(VMX?'|fx':''),geo=JSON.stringify(KEYS.map(k=>s[k]))+(s.pt&&s.hd?s.hd.id+JSON.stringify(s.hd.pts):'')+s.open+JSON.stringify(s.pts)+(s.cuts?JSON.stringify(s.cuts.map(q=>q.pts)):'')+(s.img?s.img.id+s.im+!!IMG.get(s.img.id)?.ok:'');let c=SP.get(id);
 const r0=Math.min(mag(SM(l)),8/s.soft);if(c&&c.geo===geo&&(c.r0===r0||pinch||drag?.z))return c;
 const g=[s,...s.cuts||[]].flatMap(q=>segs(q.pts,q.open)),wm=s.strokeOn?s.sw*Math.max(...s.pts.map(p=>p[5]??1)):0;let[x0,y0,x1,y1]=bounds(g.flatMap(g=>[[g[0],g[1]],[g[2],g[3]],[g[4],g[5]]]));const e=s.soft*1.6+2/r0+wm/2,right=x1+wm;x0-=e;y0-=e;x1+=e;y1+=e;
 const q=Math.min(r0,2048/Math.max(x1-x0,y1-y0)),w=Math.max(1,Math.ceil((x1-x0)*q)),h=Math.max(1,Math.ceil((y1-y0)*q));
 if(!c){c={cv:document.createElement('canvas')};c.cx=c.cv.getContext('2d');SP.set(id,c)}Object.assign(c,{geo,r0,x:x0,y:y0,w:w/q,h:h/q});
 if(c.cv.width!==w||c.cv.height!==h){c.cv.width=w;c.cv.height=h}else c.cx.clearRect(0,0,w,h);
-const f=(right-x0)*q+20,t=c.cx;t.save();t.shadowBlur=s.soft*q;t.shadowOffsetX=f;if(s.img){const n={...s,img:null};ink(t,{...n,fill:'#000',strokeOn:false},[q,0,0,q,-x0*q-f,-y0*q]);t.shadowColor='transparent';const b=[q,0,0,q,-x0*q,-y0*q],r=new Path2D();r.rect(0,0,w,h);t.globalCompositeOperation='source-in';pic(t,s,b,r);t.globalCompositeOperation='source-over';if(s.strokeOn&&s.sw>0){t.shadowBlur=s.soft*q;t.shadowOffsetX=f;ink(t,{...n,fillOn:false},[q,0,0,q,-x0*q-f,-y0*q])}}
+const f=(right-x0)*q+20,t=c.cx;t.save();t.shadowBlur=s.soft*q;t.shadowOffsetX=f;const pt=s.fillOn&&s.pt?.on;if(s.img||pt){const n={...s,img:null,pt:null};ink(t,{...n,fill:'#000',strokeOn:false},[q,0,0,q,-x0*q-f,-y0*q]);t.shadowColor='transparent';const b=[q,0,0,q,-x0*q,-y0*q],r=new Path2D();r.rect(0,0,w,h);t.globalCompositeOperation='source-in';if(s.img)pic(t,s,b,r);else{const d=daub(s,q);t.imageSmoothingQuality='medium';t.drawImage(d.cv,(d.x-x0)*q,(d.y-y0)*q,d.w*q,d.h*q)}t.globalCompositeOperation='source-over';if(s.strokeOn&&s.sw>0){t.shadowBlur=s.soft*q;t.shadowOffsetX=f;ink(t,{...n,fillOn:false},[q,0,0,q,-x0*q-f,-y0*q])}}
 else ink(t,s,[q,0,0,q,-x0*q-f,-y0*q]);t.restore();return c};
 // objects from the last to the first, so the first is in front. The closed parts of an object lie under it, its lines on top
-const paint=(c,l,msk)=>{const m=SM(l),z=fams(msk?maskOf(l):shapesOf(l)).flatMap(f=>f.some(s=>s.part&&s.open)?[...f.filter(s=>s.part&&s.open),...f.filter(s=>!s.part||!s.open)]:f);for(let i=z.length-1;i>=0;i--){const s=z[i];if(s.sub)continue;if(s.soft>0){const p=sprite(l,s);c.setTransform(...m);c.drawImage(p.cv,p.x,p.y,p.w,p.h);c.setTransform(1,0,0,1,0,0)}else ink(c,s,m)}};
+const paint=(c,l,msk)=>{const m=SM(l),z=fams(msk?maskOf(l):shapesOf(l)).flatMap(f=>{for(const s of f)if(s.pt)s.hd=f[0];return f.some(s=>s.part&&s.open)?[...f.filter(s=>s.part&&s.open),...f.filter(s=>!s.part||!s.open)]:f});for(let i=z.length-1;i>=0;i--){const s=z[i];if(s.sub)continue;if(s.soft>0){const p=sprite(l,s);c.setTransform(...m);c.drawImage(p.cv,p.x,p.y,p.w,p.h);c.setTransform(1,0,0,1,0,0)}else ink(c,s,m)}};
 const off=(c,l)=>{if(c.canvas.width!==W||c.canvas.height!==H){c.canvas.width=W;c.canvas.height=H}c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);for(const m of leaves(l).reverse())paint(c,m)};
 let POOL=[];
 // ---------- layer effects: a color laid over all that a layer or group shows, then a blur of the whole
@@ -774,9 +816,9 @@ zoom(l,x,y){drag={x,y,z:1}}};
 // {style:id} links, {style:null} unlinks and brings the shape's own look back, {bake:true} copies the style into the shape then unlinks
 const look=c=>{for(const l of picked())if(!l.grp)look1(l,c)};
 const look1=(l,c)=>{const{bake,...v}=c;
-const put=o=>{if(bake)Object.assign(o,res(o),{style:null});const s=!('style'in v)&&o.style&&D.styles.find(s=>s.id===o.style);Object.assign(s||o,v)};
+const{ptx}=v;delete v.ptx;const put=o=>{if(bake)Object.assign(o,res(o),{style:null});const s=!('style'in v)&&o.style&&D.styles.find(s=>s.id===o.style);const t=s||o;Object.assign(t,v);if(ptx)t.pt={...PAINT,seed:1+Math.floor(Math.random()*9999),...t.pt,...ptx}};
 // a line grown from the shape stays a line: it takes colours and width, not fill, stroke on/off or styles
-const ids=new Set(aimed(l).flat().map(s=>s.id)),part1=!!ss||objs(l).length>ids.size&&multi(l);if(!l.src)return l.shapes.filter(s=>ids.has(s.id)&&(!ss||s.id===ss)).forEach(o=>{if(ss||!o.part||!o.open)return put(o);const{fillOn,strokeOn,style,soft,...w}=v;Object.assign(o,w)});
+const ids=new Set(aimed(l).flat().map(s=>s.id)),part1=!!ss||objs(l).length>ids.size&&multi(l);if(!l.src)return l.shapes.filter(s=>ids.has(s.id)&&(!ss||s.id===ss)).forEach(o=>{if(ss||!o.part||!o.open)return put(o);const{fillOn,strokeOn,style,soft,pt,...w}=v;Object.assign(o,w)});
 for(const s of shapesOf(l).filter(s=>ids.has(s.id)&&(!ss||s.id===ss))){if(!part1&&l.look&&!l.ov[s.id]?.look)continue;const o=l.ov[s.id]??={look:null,d:{}};o.look??={...only(s),style:null};put(o.look)}
 if(!part1&&l.look)put(l.look)};
 const ptr=new Map();
@@ -1115,10 +1157,13 @@ if(!ls.length||(!t&&!pick))return;if(!t)return no('Nothing here');if(ls.some(l=>
 
 const padlock=v=>I(`<rect x="5" y="11" width="14" height="9" rx="1.500"${v?' fill="currentColor"':''}/><path d="${v?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V7a4 4 0 0 1 7.700-1.500'}"/>`);
 const eye=v=>I(`<path d="M3 12q9-12 18 0-9 12-18 0Z"/>${v?'<circle cx="12" cy="12" r="3" fill="currentColor"/>':'<path d="m5 19 14-14"/>'}`);
-const rng=(id,t,v,mn,mx,u='')=>`<div class="f"><label for="${id}">${t}</label><input type="range" id="${id}" min="${mn}" max="${id==='op'||id==='ca'?mx:Math.max(mx,Math.round(v))}" value="${Math.round(v)}"><output>${Math.round(v)}${u}</output></div>`;
+const rng=(id,t,v,mn,mx,u='')=>`<div class="f"><label for="${id}">${t}</label><input type="range" id="${id}" min="${mn}" max="${id==='op'||id==='ca'||id==='p_n'||id==='p_op'?mx:Math.max(mx,Math.round(v))}" value="${Math.round(v)}"><output>${Math.round(v)}${u}</output></div>`;
 const btn=(x,n,d,off)=>`<button class="ic" data-a="${x}" aria-label="${n}" title="${n}"${off?' disabled':''}>${I(d)}</button>`;
 const UP='<path d="M12 20V4M6 10l6-6 6 6"/>',DN='<path d="M12 4v16M6 14l6 6 6-6"/>',BIN='<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15"/>',DUP='<rect x="3" y="3" width="13" height="13"/><path d="M20 8v13H8"/>';
 const cks=(id,on,n)=>`<input type="checkbox" id="${id}" aria-label="${n}"${on?' checked':''}>`,colr=(id,v,n)=>`<button type="button" class="sw" id="${id}" aria-label="${n}" title="${n}" value="${esc(v)}" style="--c:${esc(v)}"></button>`;
+// the settings of the effect of a fill
+const PSET=[['n','Colors',2,8,''],['gap','Color spread',0,40,''],['hue','Hue variation',0,40,'°'],['size','Brush size',10,250,'%'],['sv','Size variation',0,80,'%'],['ang','Angle',-90,90,'°'],['av','Angle variation',0,90,'°'],['op','Opacity',0,100,'%'],['sp','Brush spread',40,300,'%']],PU=Object.fromEntries(PSET.map(z=>['p_'+z[0],z[4]]));
+const ptUI=p=>`<div class="f"><label for="eff">Effect</label><select id="eff"><option value="">None</option><option value="paint"${p?.on?' selected':''}>Paint</option></select></div>${p?.on?`<div class="efx">${PSET.map(([k,t,a,b,u])=>rng('p_'+k,t,p[k],a,b,u)).join('')}<div class="f"><label for="p_seed">Seed</label><input type="number" id="p_seed" min="1" max="9999" step="1" value="${p.seed}"><button data-a="seed" title="Another random painting, same settings">New seed</button></div><div class="bs"><button data-a="pt0" title="Back to the starting settings. The seed stays">Reset effect</button></div></div>`:''}`;
 const linkOf=(l,s)=>(l.src?l.ov[s.id]?.look||l.look:l.shapes.find(x=>x.id===s.id))?.style||null;
 const uses=id=>D.layers.reduce((n,l)=>n+l.shapes.filter(s=>s.style===id).length+(l.src?shapesOf(l).filter(s=>linkOf(l,s)===id).length:0),0);
 const propsUI=()=>{const on=picked(),mn=on.length>1,objs=on.filter(q=>!q.grp),l=mn?objs[0]||on[0]:on[0];if(!l)return`<p class="note">Nothing selected.</p>${home()?`<p class="note">${home().grp?'Active group':'Active layer'}: ${esc(home().name)}. ${home().grp?'Drawing adds a new layer in it.':'Drawing goes into it.'}</p>`:''}`;const ob=mn?[]:aimed(l),mu=!mn&&multi(l),z=mn?shapesOf(l):mu?ob.flat():vis(l),s=z[0],lk=[...new Set(mu?ob.map(f=>linkOf(l,f[0])):objs.map(o=>linkOf(o,shapesOf(o)[0])))],mix=lk.length>1,t=s&&!mix&&D.styles.find(t=>t.id===lk[0]),src=!mn&&l.src&&by(l.src),md=Object.values(l.ov).reduce((n,o)=>n+Object.keys(o.d).length,0);
@@ -1132,7 +1177,7 @@ if(s){const n=t?uses(t.id):0;h+=`<fieldset class="look${t?' linked':''}"${mix?' 
 <div class="f"><label for="fillOn">${s.img?'Image':'Fill'}</label>${cks('fillOn',s.fillOn,s.img?'Show image':'Turn fill on')}${s.img?`<span>${Math.round(s.img.w)} x ${Math.round(s.img.h)}</span>`:colr('fill',s.fill,'Fill color')}</div>
 <div class="f"><label for="strokeOn">Stroke</label>${cks('strokeOn',s.strokeOn,'Turn stroke on')}${colr('stroke',s.stroke,'Stroke color')}</div>
 ${on.some(q=>q.src||q.grp)||s.img?'':`<label class="ck"><input type="checkbox" id="closed"${s.open?'':' checked'}>Closed shape</label>`}
-${s.img&&!mn?`<div class="bs"><button data-a="crop">Crop</button><button data-a="uncrop"${whole(s)?' disabled':''}>Reset crop</button></div>`:''}${rng('sw','Stroke width',s.sw,0,80)}${rng('soft','Soft edge',s.soft,0,60)}
+${s.img&&!mn?`<div class="bs"><button data-a="crop">Crop</button><button data-a="uncrop"${whole(s)?' disabled':''}>Reset crop</button></div>`:''}${rng('sw','Stroke width',s.sw,0,80)}${rng('soft','Soft edge',s.soft,0,60)}${s.img||!s.fillOn?'':ptUI(s.pt)}
 ${t?`<div class="f"><label for="snm">Style name</label><input type="text" id="snm" value="${esc(t.name)}"></div>`:''}</fieldset>
 <div class="f"><label for="sty">Style</label><select id="sty">${mix?'<option value="-" selected disabled>Several</option>':''}<option value="">None</option>${D.styles.map(o=>`<option value="${esc(o.id)}"${o===t?' selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
 <div class="bs"><button data-a="newS" title="Create a style from this object">Create</button><button data-a="bake"${t||mix?'':' disabled'} title="Copy the style into the object, then unlink it">Apply</button><button data-a="unlink"${t||mix?'':' disabled'} title="Remove the style and go back to the object's own properties">Unlink</button></div>`}
@@ -1207,6 +1252,7 @@ up(l){const z=sibs(l),i=z.indexOf(l);if(i>0)move(l,l.par,z[i-1])},
 dn(l){const z=sibs(l),i=z.indexOf(l);if(i<z.length-1)move(l,l.par,z[i+2]||null)},
 ungroup(l){unlink(new Set([l.id]));const z=kids(l),fxz=m=>mag(M(m));keep(()=>{for(const m of z){m.par=l.par;if(m.pa===l.id)m.pa=null;m.op*=l.op;if(!m.bm&&l.bm&&l.bm!=='normal')m.bm=l.bm;if(!m.matte&&l.matte){m.matte=l.matte;m.inv=l.inv;m.bs=l.bs}if(l.co&&!m.co)Object.assign(m,{co:true,cc:l.cc,ca:l.ca});if(l.bl&&!m.bl)m.bl=l.bl*fxz(l)/fxz(m)}const at=D.layers.indexOf(l);D.layers=D.layers.filter(m=>m!==l&&!z.includes(m));D.layers.splice(at,0,...z)});D.layers.forEach(m=>{if(m.matte===l.id)m.matte=null});pickLayer(z[0]?.id||null)},
 del(l){const z=sibs(l),i=z.indexOf(l),gone=new Set(D.layers.filter(m=>holds(l,m)).map(m=>m.id));live=(z[i+1]||z[i-1]||by(l.par))?.id;unlink(gone);D.layers.filter(m=>gone.has(m.src)&&!gone.has(m.id)).forEach(free);D.layers=D.layers.filter(m=>!gone.has(m.id));D.layers.forEach(m=>{if(gone.has(m.matte))m.matte=null});pickLayer(null);if(!by('arm'))wig=false},
+seed(){look({ptx:{seed:1+Math.floor(Math.random()*9999)}})},pt0(){const{on,seed,...z}=PAINT;look({ptx:z})},
 newS(l){const s=aimed(l)[0]?.[0];if(!s)return;const n={id:uid(),name:'Style '+(D.styles.length+1),...only(s)};D.styles.push(n);look({style:n.id})},
 set(){lsetOn()},
 crop(l){crop?cropEnd(true):cropOn(l)},uncrop(l){if(crop)cropEnd(true);if(!canCrop(l))return;const q=picOf(l).img;cropPut(l,[0,0,q.w,q.h])},
@@ -1246,13 +1292,13 @@ if(pick==='pa')return paTo(id);if(pick)return setMatte(id);
 {const n=e.target.closest('button.nm'),t=performance.now(),two2=lastTap.id===id&&t-lastTap.t<400;lastTap={id:two2?null:id,t};if((e.detail===2||two2)&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(n&&e.target.closest('b')){if(!isOn(id)||many())pickLayer(id);ui();return rename([...$('tree').querySelectorAll('.row')].find(q=>q.dataset.id===id)?.querySelector('button.nm'),by(id))}if(!many()||!isOn(id))pickLayer(id);ui();draw();return lsetOn(r)}}
 if(e.shiftKey){range(id,e.metaKey||e.ctrlKey);ui();draw();return}if(e.metaKey||e.ctrlKey||tapMany){toggle1(id);pivotRow=id;ui();draw();return}pickLayer(id);ui();draw()};
 // while the Soft edge slider is held, only the drawing shows: no outline, points or handles
-addEventListener('pointerdown',e=>{if(['soft','bl'].includes(e.target.id)&&!e.button){bare=true;draw(true)}},true);
+addEventListener('pointerdown',e=>{if((['soft','bl'].includes(e.target.id)||e.target.type==='range'&&e.target.id.startsWith('p_'))&&!e.button){bare=true;draw(true)}},true);
 for(const t of['pointerup','pointercancel','blur'])addEventListener(t,e=>{if(bare&&(t!=='blur'||e.target===window)){bare=false;draw(true)}},true);
 side.oninput=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;
-if(i==='soft')look({soft:+v});else if(i==='sw')look({sw:+v,...(aimed(l)[0]?.[0].strokeOn?{}:{strokeOn:true})});else if(i==='fill')look({fill:v,fillOn:true});else if(i==='stroke')look({stroke:v,strokeOn:true});else if(i==='op')picked().forEach(l=>l.op=v/100);else if(i==='ca')picked().forEach(l=>l.ca=v/100);else if(i==='bl')picked().forEach(l=>l.bl=+v);else if(i==='cc')picked().forEach(l=>{l.cc=v;l.co=true});else if(i==='ox'){if(!frozen(l))l.x=+v}else if(i==='oy'){if(!frozen(l))l.y=+v}else return;
-if(e.target.type==='range')e.target.nextElementSibling.textContent=v+(i==='op'||i==='ca'?'%':'');draw()};
+if(i==='soft')look({soft:+v});else if(i==='sw')look({sw:+v,...(aimed(l)[0]?.[0].strokeOn?{}:{strokeOn:true})});else if(i==='fill')look({fill:v,fillOn:true});else if(i==='stroke')look({stroke:v,strokeOn:true});else if(i==='op')picked().forEach(l=>l.op=v/100);else if(i.startsWith('p_')&&i!=='p_seed')look({ptx:{[i.slice(2)]:Math.round(+v)}});else if(i==='ca')picked().forEach(l=>l.ca=v/100);else if(i==='bl')picked().forEach(l=>l.bl=+v);else if(i==='cc')picked().forEach(l=>{l.cc=v;l.co=true});else if(i==='ox'){if(!frozen(l))l.x=+v}else if(i==='oy'){if(!frozen(l))l.y=+v}else return;
+if(e.target.type==='range')e.target.nextElementSibling.textContent=v+(i==='op'||i==='ca'?'%':PU[i]||'');draw()};
 side.onchange=e=>{const l=by(sel),i=e.target.id,v=e.target.value;if(!l)return;if(i==='paS')return void setTimeout(()=>{if(!setPa(picked().map(q=>q.id),v||null))ui(true)});if(i==='nm'){l.name=v.trim()||l.name}if(i==='onm'){const f=aimed(l)[0],o=f&&l.shapes.find(s=>s.id===f[0].id);if(o&&v.trim())o.name=v.trim()}if(i==='inm'){const on=new Set(aimed(l).flat().map(s=>s.id));for(const o of l.shapes)if(on.has(o.id)){if(e.target.checked)delete o.nm;else o.nm=true}}if(i==='closed')for(const o of picked()){const on=new Set(aimed(o).flat().map(s=>s.id));for(const s of o.shapes)if(on.has(s.id)&&!s.part&&(e.target.checked?s.pts.length>2:true))s.open=!e.target.checked}if(i==='fillOn'||i==='strokeOn')look({[i]:e.target.checked});if(i==='snm'){const t=D.styles.find(t=>t.id===linkOf(l,aimed(l)[0]?.[0]||{}));if(t)t.name=v.trim()||t.name}if(i==='matte')for(const l of picked())if(!v||canMask(l,by(v)))l.matte=v||null;if(i==='co')picked().forEach(l=>l.co=e.target.checked);if(i==='inv')picked().forEach(l=>l.inv=e.target.checked);if(i==='bs')picked().forEach(l=>l.bs=e.target.checked);
-if(i==='sty')look({style:v||null});setTimeout(()=>{commit();draw()})};
+if(i==='sty')look({style:v||null});if(i==='eff')look({ptx:{on:v==='paint'}});if(i==='p_seed')look({ptx:{seed:Math.max(1,Math.min(9999,Math.round(+v)||1))}});setTimeout(()=>{commit();draw()})};
 // drag rows: on the edge of a row to change the order, on its middle to go inside. With a finger, hold first so the list can still scroll
 let lastTap={id:null,t:0};
 // ---------- layer settings: a small window that follows the selection
