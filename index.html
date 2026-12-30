@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.2.51, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.2.52, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -28,6 +28,7 @@ header{display:flex;align-items:center;gap:4px;padding:max(3px,env(safe-area-ins
 h1{font-size:calc(var(--fs) + 1px);font-weight:600;margin:0 6px 0 0;flex:none;white-space:nowrap}
 #fileB,#editB{background:none;border-color:transparent;padding:0 7px}header [aria-expanded=true]{background:var(--sel)}
 #pname{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+#pname.halt{color:#ffb443;cursor:pointer}
 #menu{position:fixed;z-index:30;min-width:250px;max-width:calc(100vw - 16px);max-height:calc(100vh - 60px);overflow-y:auto;background:var(--bar);border:1px solid var(--line);border-radius:7px;padding:4px;box-shadow:0 8px 28px #0009}
 #menu button{display:flex;width:100%;justify-content:space-between;gap:24px;align-items:center;border:0;background:none;text-align:left;border-radius:4px}#menu button:hover:enabled,#menu button:focus{background:var(--sel);outline:0}#menu kbd{font:inherit;color:var(--dim)}@media(pointer:coarse){#menu kbd{display:none}}#menu p{margin:4px 8px 2px;color:var(--dim)}#menu hr{margin:4px 0}#menu button span{overflow:hidden;text-overflow:ellipsis}
 dialog{background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(380px,calc(100vw - 32px));box-shadow:0 12px 40px #000a}dialog::backdrop{background:#0009}
@@ -109,14 +110,14 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.2.51</small></h1>
+<h1>Kisarisary <small>V0.2.52</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
 <button class="ic" id="fsB" aria-label="Full screen" title="Full screen" hidden></button>
 <button class="ic" id="undo" aria-label="Undo" title="Undo"><svg width="20" height="20"><path d="M7 3 3 7l4 4M3 7h9a5 5 0 0 1 0 10H8"/></svg></button>
 <button class="ic" id="redo" aria-label="Redo" title="Redo"><svg width="20" height="20"><path d="m13 3 4 4-4 4M17 7H8a5 5 0 0 0 0 10h4"/></svg></button>
-<input type="file" id="file" accept=".json,application/json" hidden>
+<input type="file" id="file" accept=".ksr,.json" hidden>
 <input type="file" id="imp" accept="image/*,.svg" multiple hidden>
 </header>
 <div id="opt" aria-label="Tool options"></div>
@@ -196,7 +197,7 @@ const uniq=(ls,next)=>{const m=new Map(ls.map(l=>[l.id,l])),root=l=>l.src&&m.get
 if(ch.size)for(const l of ls)if(l.src){const c=ch.get(root(l));if(c)for(const o of Object.values(l.ov))o.d=Object.fromEntries(Object.entries(o.d).map(([i,v])=>[c[i]??i,v]))}return ls};
 // layers stay in one list, a group followed by what it holds: the list order is the drawing order
 const tree=ls=>{const o=[],go=p=>{for(const l of ls)if(l.par===p){o.push(l);if(l.grp)go(l.id)}};go(null);return o};
-let ver=0,memo={v:-1},link=null;
+let ver=0,memo={v:-1},link=null,autoPlan=()=>{};
 let D,sel='arm',live='arm',ss=null,tool='trans',wig=false,pick=false,U=[],R=[],last,P=new Set(),pen=null,drag=null,pinch=null,press=.5,edge=null,cur={stroke:'#2b1a16',sw:8,fh:{close:true,sim:false,ts:30,te:30,min:0,px:2,peak:true,pen:true},fill:'#4a63c9',kind:'oval',shF:true,shS:false,wSoft:false,wR:200,tol:5,mode:'new',mag:70,relax:false,magS:false},soft1=false,snapAt=null,touch=false,hov=null,how='new',mod=null;
 // where each layer was last seen in the list: checked before use, so a stale place is only a slower search
 const AT=new Map(),by=id=>{const z=D.layers,i=AT.get(id);if(i!==undefined&&z[i]?.id===id)return z[i];const j=z.findIndex(l=>l.id===id);if(j<0)return;AT.set(id,j);return z[j]},res=o=>{const s=o.style&&D.styles.find(s=>s.id===o.style);return s?{...only(s),style:s.id}:{...only(o),style:null}};
@@ -268,7 +269,7 @@ const pivot=l=>{if(l.grp){l.px=l.py=0;return}const q=curvePts(shapesOf(l),inM(l)
 const start=d=>{D=clean(d);for(const l of D.layers)if(l.matte&&loops(l))l.matte=null;D.layers.forEach(l=>{if(l.px===null)pivot(l)})};
 let first=false;try{start(JSON.parse(localStorage.getItem(KEY)))}catch(e){first=true;start(demo())}
 if(!by(sel))sel=null;last=JSON.stringify(D);
-const store=()=>{try{localStorage.setItem(KEY,last)}catch(e){}};
+const store=()=>{try{localStorage.setItem(KEY,last)}catch(e){}autoPlan()};
 const commit=()=>{for(const i of SP.keys())if(!by(i.split('|')[0]))SP.delete(i);const j=JSON.stringify(D);if(j!==last){U.push(last);if(U.length>100)U.shift();R=[];last=j;store()}ui()};
 const back=()=>{D=JSON.parse(last);ver++};
 const fix=()=>{const l=by(sel);also=new Set([...also].filter(by));if(also.size<2)also.clear();if(!l){sel=also.size?[...also][0]:null}if(!l||!shapesOf(l).some(s=>s.id===ss))ss=null};
@@ -1100,30 +1101,46 @@ const edit=a=>{if(drag)return;if(crop){cropEnd(a!=='undo');if(a==='undo')return}
 // ---------- files. In Chrome a project stays tied to its file, elsewhere Save downloads a copy
 const db=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open('kisarisary',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>no(o.error);o.onsuccess=()=>{try{const t=o.result.transaction('kv',mode),q=f(t.objectStore('kv'));t.oncomplete=()=>{ok(q.result);o.result.close()};t.onerror=()=>no(t.error)}catch(e){o.result.close();no(e)}}});
 const dbGet=k=>db('readonly',s=>s.get(k)).catch(()=>null),dbSet=(k,v)=>db('readwrite',s=>s.put(v,k)).catch(()=>{});
-let file={name:null,handle:null,saved:first?last:null},recent=[];
+// `saved` is what the file holds, `base` the last version saved by hand: Revert goes back to that one
+let file={name:null,handle:null,saved:first?last:null,base:null},recent=[];
 const dirty=()=>last!==file.saved,pname=()=>file.name||'Untitled';
-const titleUp=()=>{const d=dirty();$('pname').textContent=pname()+(d?' •':'');$('pname').title=d?'Unsaved changes':'';document.title=pname()+(d?' •':'')+' - Kisarisary'};
-const setFile=(name,handle,saved)=>{file={name,handle,saved};dbSet('cur',file);if(handle){recent=[{name,handle},...recent.filter(q=>q.name!==name)].slice(0,6);dbSet('recent',recent)}titleUp()};
+const titleUp=()=>{const d=dirty(),z=d&&auto&&file.handle&&aOff;$('pname').textContent=pname()+(z?': auto-save paused, click to save':d?' •':'');$('pname').classList.toggle('halt',!!z);$('pname').title=z?'The browser needs your permission again to write the file':!d?'':auto&&file.handle?'Saving soon':auto&&window.showSaveFilePicker?'Kept in this browser. Save once to choose a file, then it is saved by itself':'Unsaved changes';document.title=pname()+(d?' •':'')+' - Kisarisary'};
+// ---------- auto-save: writes the project's file when the work pauses for a moment, at the latest 15 s after a change, and when the page is hidden.
+// Heavy projects are written less often. Without a file (new project, Safari, phone) the copy kept in the browser at every change is all there is
+let auto=true,aOff=false,aT=null,aFirst=0,aMs=0,aBusy=null;try{auto=localStorage.getItem('kisarisary-autosave')!=='0'}catch(e){}
+autoPlan=()=>{if(!auto||!file.handle||aOff)return;clearTimeout(aT);const now=performance.now();if(!aFirst)aFirst=now;aT=setTimeout(autoRun,Math.max(50,Math.min(Math.max(1500,aMs*4),aFirst+Math.max(15000,aMs*20)-now)))};
+const autoRun=async()=>{clearTimeout(aT);if(aBusy)return aBusy.then(()=>dirty()&&autoPlan());aFirst=0;if(!auto||!file.handle||aOff||!dirty())return;if(drag||crop){aT=setTimeout(autoRun,600);return}
+const f=file,t=last,t0=performance.now();return aBusy=(async()=>{try{if(await f.handle.queryPermission?.({mode:'readwrite'})==='prompt')throw new DOMException('','NotAllowedError');await write(f.handle,await asBlob(t,f));aMs=performance.now()-t0;if(file===f){f.saved=t;dbSet('cur',f)}}catch(e){if(file===f){aOff=true;say(e?.name==='NotAllowedError'?'Auto-save paused: save once to allow it again':'Auto-save stopped: the file was moved or cannot be written')}}finally{aBusy=null;titleUp();if(file===f&&dirty())autoPlan()}})()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoRun()});
+$('pname').onclick=()=>{if($('pname').classList.contains('halt'))save()};
+const setFile=(name,handle,saved)=>{aOff=false;aFirst=0;file={name,handle,saved,base:saved};dbSet('cur',file);if(handle){recent=[{name,handle},...recent.filter(q=>q.name!==name)].slice(0,6);dbSet('recent',recent)}titleUp()};
 // put a project on stage; its undo history starts there
 const load=d=>{const was=D;try{start(d)}catch(e){D=was;throw e}for(const[i,v]of Object.entries(d.images||{}))if(typeof v==='string'&&PICT.test(v)){if(!IMG.get(i)?.src){IMG.delete(i);addImg(i,v).then(()=>ui())}dbSet('img:'+i,v)}needImg();U=[];R=[];last=JSON.stringify(D);store();SP.clear();OPEN.clear();doc=Math.random();pen=link=crop=null;pickLayer(null);live=D.layers[0]?.id;if(!by('arm'))wig=false;/*fit*/fitView();ui();view()};
 const norm=t=>{const was=D;try{start(JSON.parse(t));return JSON.stringify(D)}catch(e){return null}finally{D=was}};
-Promise.all([dbGet('cur'),dbGet('recent')]).then(([c,q])=>{recent=q||[];if(c&&!first)file={...c,saved:c.saved&&norm(c.saved)};titleUp()});
+Promise.all([dbGet('cur'),dbGet('recent')]).then(([c,q])=>{recent=q||[];if(c&&!first){file={...c,saved:c.saved&&norm(c.saved)};file.base=c.base===undefined||c.base===c.saved?file.saved:c.base&&norm(c.base)}titleUp();if(dirty())autoPlan()});
 // a small in-page dialog: resolves with the button pressed and the fields
 const ask=(html,btns,ready)=>new Promise(ok=>{const d=$('dlg'),f=d.firstElementChild;f.innerHTML=html+`<div class="bs">${btns.map(([v,t],i)=>`<button value="${v}"${i===btns.length-1?' class="go"':''}${v==='no'?' formnovalidate':''}>${t}</button>`).join('')}</div>`;
 f.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();f.requestSubmit(f.querySelector('.go'))}};d.returnValue='';d.onclose=()=>ok({b:d.returnValue||'no',v:Object.fromEntries(new FormData(f))});d.showModal();ready?.(f)});
-const EXT=/\.json$/i,stop=e=>e?.name==='AbortError';
+const EXT=/\.(ksr|json)$/i,stop=e=>e?.name==='AbortError';
 const download=async(blob,name)=>{const c=window.claude&&await window.claude.use('downloads');if(c){await c.save({filename:name,data:blob});return}if(navigator.standalone){const f=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9000)};
 const write=async(h,blob)=>{const w=await h.createWritable();await w.write(blob);await w.close()};
-const pickSave=async(blob,name,type,ext)=>{if(window.showSaveFilePicker)try{const h=await window.showSaveFilePicker({suggestedName:name+ext,types:[{accept:{[type]:[ext]}}]});await write(h,blob);return{name:h.name.slice(0,h.name.toLowerCase().endsWith(ext)?-ext.length:undefined),handle:h}}catch(e){if(stop(e))return null;if(e?.name!=='SecurityError')throw e}
-const a=await ask(`<h2>File name</h2><input type="text" name="n" required value="${esc(name)}">`,[['no','Cancel'],['ok','Save']],f=>f.elements.n.select());if(a.b!=='ok')return null;const n=(a.v.n.trim()||name).replace(/[\\/:*?"<>|]/g,'-');await download(blob,n+ext);return{name:n,handle:null}};
-const asBlob=()=>{const o=JSON.parse(last),im={};for(const l of o.layers)for(const q of l.shapes)if(q.img&&IMG.get(q.img.id)?.src)im[q.img.id]=IMG.get(q.img.id).src;if(Object.keys(im).length)o.images=im;return new Blob([JSON.stringify(o)],{type:'application/json'})};
-const saveAs=async()=>{try{const q=await pickSave(asBlob(),pname(),'application/json','.json');if(!q)return false;setFile(q.name,q.handle,last);say('Saved: '+q.name);return true}catch(e){say('Could not save');return false}};
-const save=async()=>{if(!file.name||(!file.handle&&window.showSaveFilePicker))return saveAs();try{if(file.handle){if(await file.handle.requestPermission({mode:'readwrite'})!=='granted')return false;await write(file.handle,asBlob())}else await download(asBlob(),file.name+'.json');setFile(file.name,file.handle,last);say('Saved: '+file.name);return true}catch(e){if(stop(e))return false;say('File not found: choose where to save');return saveAs()}};
-const settle=async()=>{if(!dirty())return true;const a=await ask(`<h2>Save ${esc(pname())}?</h2><p>Otherwise, changes made since the last save will be lost.</p>`,[['no','Cancel'],['drop','Don\'t save'],['save','Save']]);return a.b==='save'?save():a.b==='drop'};
-const openText=(t,name,handle)=>{try{load(JSON.parse(t))}catch(e){say('This file is not a Kisarisary project');return}setFile(name.replace(EXT,''),handle,last);say('Project opened: '+pname())};
-const openH=async h=>{try{if(await h.requestPermission({mode:'read'})!=='granted')return;const f=await h.getFile();openText(await f.text(),f.name,h)}catch(e){recent=recent.filter(q=>q.handle!==h);dbSet('recent',recent);say('This file was moved or deleted')}};
-const open1=async()=>{if(!await settle())return;if(window.showOpenFilePicker)try{const[h]=await window.showOpenFilePicker({types:[{description:'Kisarisary project',accept:{'application/json':['.json']}}]});return openH(h)}catch(e){if(stop(e))return}$('file').click()};
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)openText(await f.text(),f.name,null)};
+const pickSave=async(make,name,type,ext,description)=>{if(window.showSaveFilePicker)try{const h=await window.showSaveFilePicker({suggestedName:name+ext,types:[{description,accept:{[type]:[ext]}}]});await write(h,await make(h));return{name:h.name.slice(0,h.name.toLowerCase().endsWith(ext)?-ext.length:undefined),handle:h}}catch(e){if(stop(e))return null;if(e?.name!=='SecurityError')throw e}
+const a=await ask(`<h2>File name</h2><input type="text" name="n" required value="${esc(name)}">`,[['no','Cancel'],['ok','Save']],f=>f.elements.n.select());if(a.b!=='ok')return null;const n=(a.v.n.trim()||name).replace(/[\\/:*?"<>|]/g,'-');await download(await make(),n+ext);return{name:n,handle:null}};
+// ---------- the .ksr file: the whole project (size, background, layers, points, styles, masks, instances), the pictures it uses, the view, the version of the app; as JSON, compressed.
+// A project opened from an old .json keeps that form
+const VER=document.querySelector('h1 small').textContent.slice(1),KSR='application/x-kisarisary';
+const asBlob=async(t=last,f=file)=>{const o={format:'kisarisary',formatVersion:1,app:VER,name:f.name,saved:new Date().toISOString(),view:{...V},...JSON.parse(t)},im={};for(const l of o.layers)for(const q of l.shapes)if(q.img&&IMG.get(q.img.id)?.src)im[q.img.id]=IMG.get(q.img.id).src;if(Object.keys(im).length)o.images=im;
+const b=new Blob([JSON.stringify(o)],{type:'application/json'});if(/\.json$/i.test(f.handle?.name||'')||!window.CompressionStream)return b;return new Blob([await new Response(b.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()],{type:'application/octet-stream'})};
+const readFile=async b=>{const h=new Uint8Array(await b.slice(0,2).arrayBuffer());return h[0]===31&&h[1]===139?new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).text():b.text()};
+const saveAs=async()=>{try{await aBusy;const t=last,q=await pickSave(h=>asBlob(t,{name:h?.name.replace(EXT,'')||pname(),handle:h}),pname(),KSR,'.ksr','Kisarisary project');if(!q)return false;setFile(q.name.replace(EXT,''),q.handle,t);say('Saved: '+pname()+(auto&&q.handle?'. Auto-save is on':''));return true}catch(e){say('Could not save');return false}};
+const save=async()=>{if(!file.name||(!file.handle&&window.showSaveFilePicker))return saveAs();try{const t=last;if(file.handle){if(await file.handle.requestPermission({mode:'readwrite'})!=='granted')return false;await aBusy;await write(file.handle,await asBlob(t))}else await download(await asBlob(t),file.name+'.ksr');setFile(file.name,file.handle,t);say('Saved: '+file.name);return true}catch(e){if(stop(e))return false;say('File not found: choose where to save');return saveAs()}};
+const settle=async()=>{if(dirty()&&auto&&file.handle&&!aOff){await aBusy;await autoRun()}if(!dirty())return true;const a=await ask(`<h2>Save ${esc(pname())}?</h2><p>Otherwise, changes made since the last save will be lost.</p>`,[['no','Cancel'],['drop','Don\'t save'],['save','Save']]);return a.b==='save'?save():a.b==='drop'};
+const openText=(t,name,handle)=>{try{const d=JSON.parse(t),v=d.view;load(d);if(v&&[v.x,v.y,v.z].every(Number.isFinite)&&v.z>.02&&v.z<200){Object.assign(V,{x:v.x,y:v.y,z:v.z});view();draw()}}catch(e){say('This file is not a Kisarisary project');return}setFile(name.replace(EXT,''),handle,last);say('Project opened: '+pname())};
+const openH=async h=>{try{if((!auto||await h.requestPermission({mode:'readwrite'})!=='granted')&&await h.requestPermission({mode:'read'})!=='granted')return;const f=await h.getFile();openText(await readFile(f).catch(()=>''),f.name,h)}catch(e){recent=recent.filter(q=>q.handle!==h);dbSet('recent',recent);say('This file was moved or deleted')}};
+const open1=async()=>{if(!await settle())return;if(window.showOpenFilePicker)try{const[h]=await window.showOpenFilePicker({types:[{description:'Kisarisary project',accept:{[KSR]:['.ksr'],'application/json':['.json']}}]});return openH(h)}catch(e){if(stop(e))return}$('file').click()};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)openText(await readFile(f).catch(()=>''),f.name,null)};
+// phones grey out files of an unknown kind: let them show everything
+if(matchMedia('(pointer:coarse)').matches)$('file').removeAttribute('accept');
 // ---------- project settings
 const SIZES=[['720p HD',1280,720],['1080p Full HD',1920,1080],['1440p QHD',2560,1440],['4K UHD',3840,2160],['4K DCI (cinema)',4096,2160],['2K DCI (cinema)',2048,1080],['Vertical 9:16',1080,1920],['Square 1:1',1080,1080],['Portrait 4:5',1080,1350]];
 const settings=async(fresh)=>{const was=fresh?null:D.bg,b0=was||'#ffffff';const{w,h}=fresh?{w:1920,h:1080}:D.size;
@@ -1142,8 +1159,9 @@ const setSize=(w,h,fit)=>{const o=D.size;if(w===o.w&&h===o.h)return;if(fit){cons
 const backdrop=c=>{if(!D.bg)return;const{w,h}=D.size;c.fillStyle=D.bg;c.fillRect((CX-w/2)*k+ox,(CY-h/2)*k+oy,w*k,h*k)};
 const picture=()=>{const o=[W,H,k,ox,oy],{w,h}=D.size,c=document.createElement('canvas');c.width=W=w;c.height=H=h;k=1;ox=w/2-CX;oy=h/2-CY;try{const t=c.getContext('2d');backdrop(t);level(t,null,0)}finally{[W,H,k,ox,oy]=o;draw()}return c};
 const FILE={new:async()=>{if(!await settle())return;const v=await settings(true);if(!v)return;load({n:1,size:v,bg:v.bg,styles:[],layers:[]});setFile(v.n.trim()||null,null,last)},open:open1,save,saveAs,import:()=>$('imp').click(),
-revert:async()=>{const a=await ask(`<h2>Revert to the saved version?</h2><p>Changes made to ${esc(pname())} since then will be lost.</p>`,[['no','Cancel'],['ok','Revert']]);if(a.b==='ok'){const t=file.saved;load(JSON.parse(t));setFile(file.name,file.handle,last)}},
-png:async()=>{const b=await new Promise(ok=>picture().toBlob(ok,'image/png'));if(!b)return say('Cannot export at this size');try{const q=await pickSave(b,pname(),'image/png','.png');if(q)say('Image exported: '+q.name)}catch(e){if(!stop(e))say('Could not export')}},
+revert:async()=>{const a=await ask(`<h2>Revert to the last version you saved?</h2><p>Changes made to ${esc(pname())} since then will be lost, auto-saved ones included.</p>`,[['no','Cancel'],['ok','Revert']]);if(a.b==='ok'){const f=file,same=f.saved===f.base;load(JSON.parse(f.base));f.base=last;if(same)f.saved=last;dbSet('cur',f);titleUp();autoPlan()}},
+auto:()=>{auto=!auto;try{localStorage.setItem('kisarisary-autosave',auto?'1':'0')}catch(e){}if(auto){aOff=false;autoPlan()}else clearTimeout(aT);titleUp();say(!auto?'Auto-save is off':file.handle?'Auto-save is on':window.showSaveFilePicker?'Auto-save is on. Save once to choose the file':'Auto-save is on, inside this browser. Use Save to get a file')},
+png:async()=>{const b=await new Promise(ok=>picture().toBlob(ok,'image/png'));if(!b)return say('Cannot export at this size');try{const q=await pickSave(async()=>b,pname(),'image/png','.png','PNG image');if(q)say('Image exported: '+q.name)}catch(e){if(!stop(e))say('Could not export')}},
 settings:async()=>{const v=await settings();if(!v)return;D.bg=v.bg;setSize(Math.round(+v.w),Math.round(+v.h),!!v.fit);commit();draw()},
 demo:async()=>{if(!await settle())return;load(demo());setFile('Demo',null,last)},full:()=>full(),reload:()=>location.reload()};
 // ---------- import: pictures, and SVG drawings turned into editable objects
@@ -1216,7 +1234,7 @@ const isSVG=t=>/^\s*(<\?xml[^>]*>|<!--[\s\S]*?-->|<!doctype[^>]*>|\s)*<svg[\s>]/
 const importFiles=async fs=>{const sets=[],bad=[],notes=[];say('Importing…');for(const f of fs){const name=(f.name||'Image').replace(/\.[^.]+$/,'')||'Image';try{let v=null;if(/svg/i.test(f.type)||/\.svg$/i.test(f.name||''))v=await vecSet(await f.text(),name);else if(/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(f.name||'')){const q=await picture1(await asData(f));if(q)v={name,items:[{name,op:1,shapes:[imgShape(q)]}]}}if(v){sets.push(v);if(v.note)notes.push(v.note)}else bad.push(f.name||'file')}catch(e){console.error(e);bad.push(f.name||'file')}}
 if(sets.length)placeIn(sets);const no=bad.length?`Could not import ${bad.join(', ')}${bad.some(n=>/\.(ai|eps|pdf)$/i.test(n))?': export it as SVG first':''}`:'';say([no,...new Set(notes)].filter(Boolean).join('. ')||(sets.length>1?sets.length+' files imported':sets[0]?.name+' imported'))};
 $('imp').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)importFiles(f)};
-$('stage').addEventListener('dragover',e=>{if([...e.dataTransfer?.types||[]].includes('Files'))e.preventDefault()});$('stage').addEventListener('drop',e=>{const f=[...e.dataTransfer?.files||[]];if(f.length){e.preventDefault();importFiles(f)}});
+$('stage').addEventListener('dragover',e=>{if([...e.dataTransfer?.types||[]].includes('Files'))e.preventDefault()});$('stage').addEventListener('drop',e=>{const f=[...e.dataTransfer?.files||[]];if(f.length){e.preventDefault();const p=f.find(f=>/\.ksr$/i.test(f.name));if(p)settle().then(async ok=>{if(ok)openText(await readFile(p).catch(()=>''),p.name,null)});else importFiles(f)}});
 // ---------- system clipboard. Copying here leaves a short mark in it, so that Paste knows which copy is the latest
 const MARK='Kisarisary copy ';let away=true,pasteT=null;addEventListener('blur',()=>away=true);
 const markCopy=()=>{away=false;const t=MARK+Date.now(),old=()=>{const f=e=>{e.clipboardData.setData('text/plain',t);e.preventDefault()};document.addEventListener('copy',f,{once:true,capture:true});try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',f,true)};if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).catch(old);else old()};
@@ -1234,7 +1252,7 @@ const fsUI=()=>{const b=$('fsB'),o=fsOn();b.hidden=!!window.claude||alone()||!ma
 $('fsB').onclick=full;for(const t of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(t,fsUI);fsUI();
 const mac=/Mac|iP/.test(navigator.platform),key=(k,sh)=>mac?(sh?'⇧':'')+'⌘'+k:'Ctrl+'+(sh?'Shift+':'')+k;
 const it=(a,t,k='',off)=>`<button role="menuitem" data-f="${a}"${off?' disabled':''}><span>${t}</span><kbd>${k}</kbd></button>`;
-const MENUS={fileB:()=>it('new','New project…')+it('open','Open…',key('O'))+(recent.length&&window.showOpenFilePicker?'<hr><p>Recent</p>'+recent.map((q,i)=>it('r'+i,esc(q.name))).join(''):'')+'<hr>'+it('save','Save',key('S'))+it('saveAs','Save as…',key('S',1))+it('revert','Revert to saved','',!file.name||!file.saved||!dirty())+'<hr>'+it('import','Import image or SVG…')+it('png','Export PNG…')+'<hr>'+it('settings','Project settings…')+it('demo','Load demo')+(window.claude?'':'<hr>'+(alone()?it('reload','Reload app'):it('full',fsOn()?'Exit full screen':'Full screen'))),
+const MENUS={fileB:()=>it('new','New project…')+it('open','Open…',key('O'))+(recent.length&&window.showOpenFilePicker?'<hr><p>Recent</p>'+recent.map((q,i)=>it('r'+i,esc(q.name))).join(''):'')+'<hr>'+it('save','Save',key('S'))+it('saveAs','Save as…',key('S',1))+it('auto',(auto?'✓ ':'')+'Auto-save',auto?'On':'Off')+it('revert','Revert to last save','',!file.name||!file.base||file.base===last)+'<hr>'+it('import','Import image or SVG…')+it('png','Export PNG…')+'<hr>'+it('settings','Project settings…')+it('demo','Load demo')+(window.claude?'':'<hr>'+(alone()?it('reload','Reload app'):it('full',fsOn()?'Exit full screen':'Full screen'))),
 editB:()=>{const l=by(sel),p=ptsOf(),w=p?' (points)':'';return it('undo','Undo',key('Z'),!U.length&&!pen)+it('redo','Redo',key('Z',1),!R.length)+'<hr>'+it('cut','Cut'+(p&&P.size?' (points)':''),key('X'),!l)+it('copy','Copy'+(p&&P.size?' (points)':''),key('C'),!l)+it('paste','Paste',key('V'))+it('place','Paste in place',key('V',1),!clip())+it('dup','Duplicate',key('D'),!l)+it('del','Delete'+(P.size?' (points)':''),mac?'⌫':'Del',!l)+'<hr>'+it('all','Select all'+w,key('A'),!p&&!D.layers.length)+it('none','Deselect all'+(P.size?' (points)':''),key('A',1),!l)+it('inv','Invert selection'+w,key('I',1),!p&&!D.layers.length)+'<hr>'+it('grow','Expand selection','&gt;',!p||!P.size)+it('shrink','Shrink selection','&lt;',!p||!P.size)+it('conn','Select connected',key('L'),!p||!P.size)+'<hr>'+it('group','Group',key('G'),!l)+it('ungroup','Ungroup',key('G',1),!picked().some(q=>q.grp))}};
 let menuB=null;
 const menuOff=()=>{$('menu').hidden=true;if(menuB)$(menuB).setAttribute('aria-expanded',false);menuB=null};
