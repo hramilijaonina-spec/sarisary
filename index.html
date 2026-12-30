@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.8.2, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.8.3, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -131,7 +131,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.8.2</small></h1>
+<h1>Kisarisary <small>V0.8.3</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <span id="pname"></span>
@@ -208,8 +208,8 @@ const num=(v,z=0)=>v!=null&&Number.isFinite(+v)?+v:z;
 // the settings of the Paint effect, and their limits
 const PAINT={on:true,n:4,gap:10,hue:8,size:95,sv:10,ang:0,av:20,op:80,sp:85,seed:1};
 const PLIM={n:[2,8],gap:[0,50],hue:[0,60],size:[5,400],sv:[0,100],ang:[-180,180],av:[0,180],op:[0,100],sp:[30,400],seed:[1,9999]};
-const OIL={on:true,size:42,ln:4,det:65,br:60,cv:12,vol:30,la:50,fol:80,ang:0,av:20,op:92,sp:100,acc:15,ed:40,rep:1,seed:1};
-const OLIM={size:[8,200],ln:[1,5],det:[0,100],br:[0,100],cv:[0,60],vol:[0,100],la:[-180,180],fol:[0,100],ang:[-180,180],av:[0,180],op:[5,100],sp:[60,300],acc:[0,100],ed:[0,100],rep:[1,8],seed:[1,9999]};
+const OIL={on:true,size:42,ln:4,det:65,br:60,cv:12,vol:30,la:50,fol:80,ang:0,av:20,op:92,sp:100,acc:15,ed:40,bo:60,be:3,rep:1,seed:1};
+const OLIM={size:[8,200],ln:[1,5],det:[0,100],br:[0,100],cv:[0,60],vol:[0,100],la:[-180,180],fol:[0,100],ang:[-180,180],av:[0,180],op:[5,100],sp:[60,300],acc:[0,100],ed:[0,100],bo:[0,100],be:[1,12],rep:[1,8],seed:[1,9999]};
 const cleanOil=p=>{if(!p||typeof p!=='object')return null;const o={on:p.on!==false};for(const[k,[a,b]]of Object.entries(OLIM))o[k]=Math.max(a,Math.min(b,Math.round(num(p[k],OIL[k]))));const c=(v,z)=>/^#[0-9a-f]{6}$/i.test(v)?v:z;o.cw=c(p.cw,'#e2461a');o.ck=c(p.ck,'#2c6874');o.u=Math.max(2,Math.min(20000,num(p.u,300)));return o};
 const cleanPt=p=>{if(!p||typeof p!=='object')return null;const o={on:p.on!==false};for(const[k,[a,b]]of Object.entries(PLIM))o[k]=Math.max(a,Math.min(b,Math.round(num(p[k],PAINT[k]))));return o};
 // rebuild any loaded project field by field, so a damaged file cannot break the app
@@ -530,6 +530,9 @@ const fxDeps=l=>{const o=new Set(),go=m=>{if(!m||o.has(m))return;o.add(m);if(m.g
 let OBR=null;const oilBr=()=>OBR??=[36,24,15,9].map((n,k)=>Array.from({length:7},(_,v)=>{const R=dice(k*100+v+9),o=[new Path2D(),new Path2D(),new Path2D()],bend=(R()-.5)*.5,b0=R()*6;const hair=(p,t,th,s,e)=>{const y=x=>t+bend*(.25-x*x),q=(s+e)/2;p.moveTo(s,y(s)-th);p.quadraticCurveTo(q,2*y(q)-(y(s)+y(e))/2-th,e,y(e)-th*.4);p.lineTo(e,y(e)+th*.4);p.quadraticCurveTo(q,2*y(q)-(y(s)+y(e))/2+th,s,y(s)+th);p.closePath()};
 for(let i=0;i<n;i++){const t=(i+.5)/n-.5,ed=Math.abs(t)*2,s=-.5+R()*.07+ed*ed*.03,e=.5-R()*R()*.34-ed*ed*.05,w=Math.sin(i*1.9+b0)+(R()-.5)*1.4;if(R()<.05+ed*.09)continue;hair(o[0],t,.66/n,s,e);if(w<-.45)hair(o[1],t,.24/n,s+R()*.05,e-R()*.12);else if(w>.55)hair(o[2],t,.2/n,s+R()*.08,e-R()*.2)}return o}));
 const hexRgb=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
+// boil: the painting changes in time even if nothing moves. At each step, a part of the strokes is laid again elsewhere; the others stay
+const oilStep=(l,f)=>l.oil.bo>0&&f>0?Math.floor((f-1)/l.oil.be):0;
+const oilDice=(p,k,i,j)=>{let u=p.step||0;for(let n=0;u>0&&n<40&&mixN(p.seed+u*131,k+50,i,j)%100>=p.bo;n++)u--;return dice(mixN(u>0?p.seed+u*7919:p.seed,k,i,j))};
 // the outline of a painting: strokes laid along the edge of the drawing, some out of it, some short of it. oilEd: how far they go
 const oilEd=p=>p.ed/100*p.u*p.size/100*.13;
 const oilEdge=(g,src,x0,y0,q,p,look2)=>{const e=oilEd(p),w=src.width/q,h=src.height/q,cv=()=>{const c=document.createElement('canvas');c.width=src.width;c.height=src.height;return c.getContext('2d')},DIR=Array.from({length:16},(_,i)=>[Math.cos(i*Math.PI/8),Math.sin(i*Math.PI/8)]);
@@ -539,7 +542,7 @@ const T=cv();for(let i=0;i<4;i++)T.drawImage(src,0,0);const I=cv();I.fillRect(0,
 const K=cv();let soft=false;for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const a=al(x,y);if(a<.12||a>.95)continue;const gx=(al(x+1,y)-al(x-1,y))/2/sx,gy=(al(x,y+1)-al(x,y-1))/2/sy,gl=Math.hypot(gx,gy);if(gl<1e-6)continue;const X=x0+(x+.5)*sx,Y=y0+(y+.5)*sy;
 // a blurred edge stays as it is
 if(gl*sx<.2){soft=true;K.beginPath();K.arc((X-x0)*q,(Y-y0)*q,Math.min(.9/gl,w+h)*q+e*q,0,7);K.fill();continue}
-const R=dice(mixN(p.seed,77,Math.round(X/sx),Math.round(Y/sy)));if(R()>.62)continue;const d=Math.max(-1,Math.min(1,(.5-a)/gl/sx))*sx,out=R(),W1=e*(.9+R()*1.1),of=e*(out<.07?.35+R()*.45:-.5+R()*.75)-W1/2,nx=-gx/gl,ny=-gy/gl,px=X-nx*d+nx*of,py=Y-ny*d+ny*of,an=Math.atan2(gx,-gy)+(R()-.5)*(out<.1?.8:.26),L=e*(2.6+R()*3.4),c=Math.cos(an),s1=Math.sin(an),f=R()<.5?-1:1;
+const R=oilDice(p,77,Math.round(X/sx),Math.round(Y/sy));if(R()>.62)continue;const d=Math.max(-1,Math.min(1,(.5-a)/gl/sx))*sx,out=R(),W1=e*(.9+R()*1.1),of=e*(out<.07?.35+R()*.45:-.5+R()*.75)-W1/2,nx=-gx/gl,ny=-gy/gl,px=X-nx*d+nx*of,py=Y-ny*d+ny*of,an=Math.atan2(gx,-gy)+(R()-.5)*(out<.1?.8:.26),L=e*(2.6+R()*3.4),c=Math.cos(an),s1=Math.sin(an),f=R()<.5?-1:1;
 T.setTransform(q*L*c*f,q*L*s1*f,-q*W1*s1,q*W1*c,(px-x0)*q,(py-y0)*q);T.fill(B[W1*q>9?1:2][Math.floor(R()*7)][0])}
 T.setTransform(1,0,0,1,0,0);if(soft){K.globalCompositeOperation='source-in';K.drawImage(src,0,0);T.drawImage(K.canvas,0,0)}
 // what the strokes cover out of the drawing takes its colors
@@ -555,7 +558,7 @@ const tn=new Float32Array(N);for(let i=0;i<N;i++)tn[i]=sl[i]/Math.max(.05,sa[i])
 const la=p.la*Math.PI/180,lx=Math.cos(la)*.72,ly=-Math.sin(la)*.72,lz=.69,vol=p.vol/100,rad=Math.PI/180,f1=p.fol/100,W1=hexRgb(p.cw),K1=hexRgb(p.ck),acc=p.acc/100;
 g.save();const EM=oilEd(p)*q>.8&&w*h?oilEdge(g,src,x0,y0,q,p,look2):null;g.setTransform(1,0,0,1,0,0);if(!EM)g.drawImage(src,0,0);g.globalCompositeOperation='source-atop';const B=oilBr(),sp=p.sp/100;let co=null;
 for(let k=0;k<p.ln;k++){const L=big/1.85**k,wd=L*.31,S=look2(wd*(k?.42:.55)),fine=k>1?.8:1,ddx=L*.42*sp*fine,ddy=wd*.6*sp*fine,m=L*.6,z=[],any=[0,.32,.13,.03,0][k];
-for(let j=Math.floor((y0-m)/ddy);j<=(y0+h+m)/ddy;j++)for(let i=Math.floor((x0-m)/ddx);i<=(x0+w+m)/ddx;i++){const R=dice(mixN(p.seed,k,i,j)),x=(i+(R()-.5)*1.5)*ddx,y=(j+(R()-.5)*1.5)*ddy;if(x<x0||y<y0||x>x0+w||y>y0+h)continue;z.push({x,y,R,o:R(),d:R()})}
+for(let j=Math.floor((y0-m)/ddy);j<=(y0+h+m)/ddy;j++)for(let i=Math.floor((x0-m)/ddx);i<=(x0+w+m)/ddx;i++){const R=oilDice(p,k,i,j),x=(i+(R()-.5)*1.5)*ddx,y=(j+(R()-.5)*1.5)*ddy;if(x<x0||y<y0||x>x0+w||y>y0+h)continue;z.push({x,y,R,o:R(),d:R()})}
 z.sort((a,b)=>a.o-b.o);for(const{x,y,R,d}of z){const n=S.at(x,y),a=S.d[n+3];if(a<70)continue;let c=[S.d[n],S.d[n+1],S.d[n+2]];
 // the small brushes go where the drawing has details, and here and there
 let near2=0;if(k){const i=co.at(x,y),df=co.d[i+3]<70?120:Math.abs(co.d[i]-c[0])+Math.abs(co.d[i+1]-c[1])+Math.abs(co.d[i+2]-c[2]);near2=Math.max(0,Math.min(1,(df-22)/60))*p.det/100;if(d>any+near2*1.6)continue}
@@ -575,7 +578,7 @@ const heldAt=(f,fn)=>{const t=T0,sv=D.layers.filter(l=>l.an).map(l=>{const{x,y,r
 const FXC=[];let fxN=0;const hasF='filter'in CanvasRenderingContext2D.prototype;
 // the blurred picture of a layer, in its own space: redone only when something in it changes, and small, since a blur hides the lower resolution
 let exporting=false;const fxPic=(l,msk)=>{if((playing||exporting)&&!msk&&!fxN&&l.oil?.rep>1&&oilOn(l)){const f=holdF(T0,l.oil.rep);if(f!==T0)return heldAt(f,()=>fxPic(l,msk))}
-const id=l.id+'|fx'+(msk?'m':'')+(fxN?fxN:''),w0=inv(M(l)),oil=!msk&&oilOn(l)?l.oil:null,geo=JSON.stringify([l.bl,oil,oilQ,l.co,l.cc,l.ca,fxDeps(l).map(m=>[m.id,m===l?0:[m.vis,m.op,m.matte,m.inv,m.bs,m.bm,m.co,m.cc,m.ca,m.bl,m.oil,mul(w0,M(m)).map(v=>Math.round(v*1e4))],shapesOf(m).map(s=>[KEYS.map(k=>s[k]),s.open,s.sub,s.part,s.nm,ptJ(s.pts),s.img&&[s.img.id,s.im,!!IMG.get(s.img.id)?.ok]])])]);
+const id=l.id+'|fx'+(msk?'m':'')+(fxN?fxN:''),w0=inv(M(l)),bf=kd?.scrub?kd.f0:T0,oil=!msk&&oilOn(l)?{...l.oil,step:oilStep(l,bf)}:null,geo=JSON.stringify([l.bl,oil,oilQ,fxDeps(l).map(m=>m!==l&&oilOn(m)?oilStep(m,bf):0),l.co,l.cc,l.ca,fxDeps(l).map(m=>[m.id,m===l?0:[m.vis,m.op,m.matte,m.inv,m.bs,m.bm,m.co,m.cc,m.ca,m.bl,m.oil,mul(w0,M(m)).map(v=>Math.round(v*1e4))],shapesOf(m).map(s=>[KEYS.map(k=>s[k]),s.open,s.sub,s.part,s.nm,ptJ(s.pts),s.img&&[s.img.id,s.im,!!IMG.get(s.img.id)?.ok]])])]);
 const r1=mag(SM(l)),r0=Math.min(oil?2**(Math.ceil(Math.log2(Math.max(r1,.01))*2)/2)*(oilQ==='draft'?.5:1):r1,l.bl>0?8/l.bl:1/0);let c=SP.get(id);if(c&&c.geo===geo&&(c.r0===r0||pinch||drag?.z))return c;
 // while something inside is being dragged, the drawing shows as it is: it is painted once let go
 const raw=!!(oil&&drag&&c&&c.geo!==geo);if(raw&&c.geo==='raw'+geo)return c;
@@ -1288,12 +1291,12 @@ if(!ls.length||(!t&&!pick))return;if(!t)return no('Nothing here');if(ls.some(l=>
 
 const padlock=v=>I(`<rect x="5" y="11" width="14" height="9" rx="1.500"${v?' fill="currentColor"':''}/><path d="${v?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V7a4 4 0 0 1 7.700-1.500'}"/>`);
 const eye=v=>I(`<path d="M3 12q9-12 18 0-9 12-18 0Z"/>${v?'<circle cx="12" cy="12" r="3" fill="currentColor"/>':'<path d="m5 19 14-14"/>'}`);
-const rng=(id,t,v,mn,mx,u='')=>`<div class="f"><label for="${id}">${t}</label><input type="range" id="${id}" min="${mn}" max="${id==='op'||id==='ca'||/^(p_n|p_op|o_(ln|rep|ed|det|br|vol|la|fol|op|acc))$/.test(id)?mx:Math.max(mx,Math.round(v))}" value="${Math.round(v)}"><output>${Math.round(v)}${u}</output></div>`;
+const rng=(id,t,v,mn,mx,u='')=>`<div class="f"><label for="${id}">${t}</label><input type="range" id="${id}" min="${mn}" max="${id==='op'||id==='ca'||/^(p_n|p_op|o_(ln|rep|ed|bo|be|det|br|vol|la|fol|op|acc))$/.test(id)?mx:Math.max(mx,Math.round(v))}" value="${Math.round(v)}"><output>${Math.round(v)}${u}</output></div>`;
 const btn=(x,n,d,off)=>`<button class="ic" data-a="${x}" aria-label="${n}" title="${n}"${off?' disabled':''}>${I(d)}</button>`;
 const UP='<path d="M12 20V4M6 10l6-6 6 6"/>',DN='<path d="M12 4v16M6 14l6 6 6-6"/>',BIN='<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15"/>',DUP='<rect x="3" y="3" width="13" height="13"/><path d="M20 8v13H8"/>';
 const cks=(id,on,n)=>`<input type="checkbox" id="${id}" aria-label="${n}"${on?' checked':''}>`,colr=(id,v,n)=>`<button type="button" class="sw" id="${id}" aria-label="${n}" title="${n}" value="${esc(v)}" style="--c:${esc(v)}"></button>`;
 // the settings of the effect of a fill
-const PSET=[['n','Colors',2,8,''],['gap','Color spread',0,40,''],['hue','Hue variation',0,40,'°'],['size','Brush size',10,250,'%'],['sv','Size variation',0,80,'%'],['ang','Angle',-90,90,'°'],['av','Angle variation',0,90,'°'],['op','Opacity',0,100,'%'],['sp','Brush spread',40,300,'%']],OSET=[['size','Brush size',10,150,'%'],['ln','Brush sizes',1,5,''],['det','Details',0,100,'%'],['br','Bristles',0,100,'%'],['cv','Color variation',0,60,''],['vol','Volume',0,100,'%'],['la','Light angle',-180,180,'°'],['fol','Follow shape',0,100,'%'],['ang','Angle',-90,90,'°'],['av','Angle variation',0,90,'°'],['op','Opacity',5,100,'%'],['sp','Brush spread',60,250,'%'],['acc','Accents',0,100,'%'],['ed','Rough edges',0,100,'%'],['rep','Repaint every',1,8,' fr.']],PU=Object.fromEntries([...PSET.map(z=>['p_'+z[0],z[4]]),...OSET.map(z=>['o_'+z[0],z[4]])]);
+const PSET=[['n','Colors',2,8,''],['gap','Color spread',0,40,''],['hue','Hue variation',0,40,'°'],['size','Brush size',10,250,'%'],['sv','Size variation',0,80,'%'],['ang','Angle',-90,90,'°'],['av','Angle variation',0,90,'°'],['op','Opacity',0,100,'%'],['sp','Brush spread',40,300,'%']],OSET=[['size','Brush size',10,150,'%'],['ln','Brush sizes',1,5,''],['det','Details',0,100,'%'],['br','Bristles',0,100,'%'],['cv','Color variation',0,60,''],['vol','Volume',0,100,'%'],['la','Light angle',-180,180,'°'],['fol','Follow shape',0,100,'%'],['ang','Angle',-90,90,'°'],['av','Angle variation',0,90,'°'],['op','Opacity',5,100,'%'],['sp','Brush spread',60,250,'%'],['acc','Accents',0,100,'%'],['ed','Rough edges',0,100,'%'],['bo','Boil',0,100,'%'],['be','Boil every',1,12,' fr.'],['rep','Repaint every',1,8,' fr.']],PU=Object.fromEntries([...PSET.map(z=>['p_'+z[0],z[4]]),...OSET.map(z=>['o_'+z[0],z[4]])]);
 let efS=null;const ptUI=p=>{efS=p||null;return`<div class="f"><label for="eff">Effect</label><select id="eff"><option value="">None</option><option value="paint"${p?.on?' selected':''}>Paint</option></select><button class="ic" data-a="efs" aria-label="Effect settings" title="Effect settings"${p?.on?'':' disabled'}><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 10.500h3v3H5ZM10.500 10.500h3v3h-3ZM16 10.500h3v3h-3Z" fill="currentColor" stroke="none"/></svg></button></div>`};
 const linkOf=(l,s)=>(l.src?l.ov[s.id]?.look||l.look:l.shapes.find(x=>x.id===s.id))?.style||null;
 const uses=id=>D.layers.reduce((n,l)=>n+l.shapes.filter(s=>s.style===id).length+(l.src?shapesOf(l).filter(s=>linkOf(l,s)===id).length:0),0);
@@ -1914,8 +1917,8 @@ $('tK').disabled=!T0||!picked().length;$('tK').title=CHS.size?'Key the selected 
 // ---------- frames kept for playing, as the RAM preview of After Effects: only when the drawing is too heavy to play straight away.
 // Each one carries a signature of all it shows: a change only discards the frames that it touches
 const FRM=new Map(),ROOM=matchMedia('(pointer:coarse)').matches?14e7:(navigator.deviceMemory||4)>=8?9e8:45e7;let heavy=false,SG={},sgN=0,sgB=0;const SGS=new Map();
-const sigOf=f=>{if(SG.last!==last||SG.q!==oilQ){const b=JSON.stringify([D.size,D.bg,D.styles,D.layers.map(l=>{const{an,gp,pv,name,lock,lc,x,y,r,sx,sy,k,op,...o}=l;if(o.shapes.some(s=>s.pts.some(p=>p[10])))o.shapes=o.shapes.map(s=>({...s,pts:s.pts.map(p=>p[10]?restOf(p):p)}));return an?[o,evalStatic(l)]:[o,x,y,r,sx,sy,k,op]})]);sgB=SGS.get(b);if(!sgB){sgB=++sgN;SGS.set(b,sgB);if(SGS.size>12)SGS.delete(SGS.keys().next().value)}SG={last,q:oilQ,m:new Map(),pk:(z=>{eachK(p=>z.push(p[10]));return z})([]),an:D.layers.filter(l=>l.an),rep:[...new Set(D.layers.filter(oilOn).map(l=>l.oil.rep).filter(n=>n>1))]}}
-let v=SG.m.get(f);if(v===undefined){const at=f=>[SG.an.map(l=>Object.values(evalL(l,f)).map(v=>Math.round(v*1e4))),SG.pk.map(k=>valAt(k,f).map(v=>Math.round(v*1e3)))];v=sgB+oilQ+JSON.stringify([at(f),SG.rep.map(n=>at(holdF(f,n)))]);SG.m.set(f,v)}return v};
+const sigOf=f=>{if(SG.last!==last||SG.q!==oilQ){const b=JSON.stringify([D.size,D.bg,D.styles,D.layers.map(l=>{const{an,gp,pv,name,lock,lc,x,y,r,sx,sy,k,op,...o}=l;if(o.shapes.some(s=>s.pts.some(p=>p[10])))o.shapes=o.shapes.map(s=>({...s,pts:s.pts.map(p=>p[10]?restOf(p):p)}));return an?[o,evalStatic(l)]:[o,x,y,r,sx,sy,k,op]})]);sgB=SGS.get(b);if(!sgB){sgB=++sgN;SGS.set(b,sgB);if(SGS.size>12)SGS.delete(SGS.keys().next().value)}SG={last,q:oilQ,m:new Map(),bo:D.layers.filter(l=>oilOn(l)&&l.oil.bo>0),pk:(z=>{eachK(p=>z.push(p[10]));return z})([]),an:D.layers.filter(l=>l.an),rep:[...new Set(D.layers.filter(oilOn).map(l=>l.oil.rep).filter(n=>n>1))]}}
+let v=SG.m.get(f);if(v===undefined){const at=f=>[SG.an.map(l=>Object.values(evalL(l,f)).map(v=>Math.round(v*1e4))),SG.pk.map(k=>valAt(k,f).map(v=>Math.round(v*1e3))),SG.bo.map(l=>oilStep(l,f))];v=sgB+oilQ+JSON.stringify([at(f),SG.rep.map(n=>at(holdF(f,n)))]);SG.m.set(f,v)}return v};
 // for a layer with keys, the fields without any
 const evalStatic=l=>{const a=l.an;return[a.x?0:[l.x,l.y],a.r?0:l.r,a.sx?0:l.sx,a.sy?0:l.sy,a.k?0:l.k,a.o?0:l.op,l.px,l.py]};
 const frmZ=()=>{const[a,b]=loopR(),{w,h}=D.size;return Math.min(k,2,Math.sqrt(ROOM/((b-a+1)*4*w*h)))};
@@ -1958,7 +1961,7 @@ const tlHit=(x,y)=>{const g=tlG(),rows=tlRows(),i=Math.floor((y-RH+ty)/g.rh),r=y
 const tlXY=e=>{const r=TC.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 TC.onpointerdown=e=>{if(e.button===2||(mac&&e.ctrlKey))return;e.preventDefault();document.activeElement?.blur?.();touch=e.pointerType==='touch';const[x,y]=tlXY(e),{g,r,f}=tlHit(x,y);TC.setPointerCapture(e.pointerId);
 if(y<10&&x>g.nw){const[a,b]=loopR(),da=Math.abs(g.X(a)-x),db=Math.abs(g.X(b)-x),n=touch?18:9,w=Math.min(da,db)<n?(da<db||(da===db&&x<g.X(a))?'a':'b'):x>g.X(a)&&x<g.X(b)?'ab':null;if(w){kd={rng:w,x,a,b};return}}
-if(y<RH){const t=performance.now();if(t-kdT<350&&x>g.nw){kdT=0;return tlFit()}kdT=t;stop1();kd={scrub:true};if(x>g.nw)setT(g.F(x),true);return}
+if(y<RH){const t=performance.now();if(t-kdT<350&&x>g.nw){kdT=0;return tlFit()}kdT=t;stop1();kd={scrub:true,f0:T0};if(x>g.nw)setT(g.F(x),true);return}
 if(x<=g.nw){if(!r)return;const x0=8+Math.min(r.d,6)*10,l=r.l;if(r.m){const i=chId(l,r.m);if(r.m!=='pt'&&x>g.nw-54&&!e.shiftKey&&!e.metaKey){if(!isOn(l.id)){pickLayer(l.id);ui(true);draw()}CHS=new Set([i]);tlDraw();return chEdit(l,r.m)}KS.clear();const add=e.shiftKey||e.metaKey;if(!isOn(l.id)){if(add)toggle1(l.id);else pickLayer(l.id)}if(add)CHS.has(i)?CHS.delete(i):CHS.add(i);else CHS=new Set([i]);ui(true);return draw()}
 if(chans(l).length&&x>=x0+(l.grp&&!r.flat?10:4)&&x<x0+24){const op=!TLX.has(l.id);for(const q of e.shiftKey?D.layers:[l])op?TLX.add(q.id):TLX.delete(q.id);return tlUI()}
 if(l.grp&&!r.flat&&x<x0+(chans(l).length?10:12)){OPEN.has(l.id)?OPEN.delete(l.id):OPEN.add(l.id);return ui()}KS.clear();CHS.clear();if(e.shiftKey||e.metaKey||e.ctrlKey)toggle1(r.l.id);else pickLayer(r.l.id);ui(true);return draw()}
