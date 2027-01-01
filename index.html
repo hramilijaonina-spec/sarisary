@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.17.3, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.17.4, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -134,7 +134,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.17.3</small></h1>
+<h1>Kisarisary <small>V0.17.4</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <button id="winB" aria-haspopup="menu" aria-expanded="false">Window</button>
@@ -709,7 +709,7 @@ const dfNear=(x,y)=>{let d=(touch?22:10)*dpr,n=null;const z=[];for(const[o,t]of 
 const dfSnap=all=>dfEd().map(([o,t])=>({o,m:M(o),z:t.filter(q=>all||q.pts.some(p=>P.has(p[4]))).map(q=>({id:q.id,open:q.open,pts:q.pts.map(p=>p.slice())}))})).filter(q=>q.z.length);
 const dfPut=(list,t,all)=>{for(const{o,m,z}of list){const L=mul(mul(inv(m),t),m),curl=Math.abs(L[0]-L[3])+Math.abs(L[1]+L[2])>1e-6,on=q=>all||P.has(q[4]);for(const q of z){const w=q.pts.map(p=>on(p)?[...ap(L,p[0],p[1]),...p.slice(2)]:p.slice());if(curl)stretch(q.pts,w,q.open,[L[0],L[1],L[2],L[3],0,0],on);for(const p of w)if(on(p))setPt(o,q.id,p[4],{0:p[0],1:p[1],...(curl?{3:p[3]??1,7:p[7]||0,...(broken(p)?{8:p[8],9:p[9]}:{})}:{})})}}};
 const dfDown=(x,y)=>{const l=by(sel),n=dfNear(x,y),o=frame(l),h=handle(l,x,y,o),pd=how==='new'?pvAt(o,x,y):null;if(pd!==null&&(!n||pd<n.d)&&(!h||pd<=h.d)){drag={x,y,l,o,pvt:true};return}if(h&&(!n||h.d<n.d))return grip(l,x,y,o,h.h);
-const go=v=>{drag={x,y,l,all:1,df0:dfSnap(),dfv:v}};if(n){if(how==='sub'){n.ids.forEach(i=>P.delete(i));return}if(!P.has(n.id)||how==='add'){if(how==='new')P.clear();n.ids.forEach(i=>P.add(i))}return go()}if(how==='new'&&o&&inBox(o,x,y))return go(true);drag={x,y,mq:[x,y],how,df:true}};
+const go=v=>{drag={x,y,l,all:1,df0:dfSnap(),dfv:v}};if(n){if(how==='sub'){n.ids.forEach(i=>P.delete(i));return}const one=how==='new'&&P.has(n.id)&&P.size>n.ids.length;if(!P.has(n.id)||how==='add'){if(how==='new')P.clear();n.ids.forEach(i=>P.add(i))}go();if(one)drag.only=n.ids;return}if(how==='new'&&o&&inBox(o,x,y))return go(true);drag={x,y,mq:[x,y],how,df:true}};
 const dfBox=g=>{const b=bounds([[g.x,g.y],g.mq]);if(Math.hypot(g.mq[0]-g.x,g.mq[1]-g.y)<6*dpr){if(g.how!=='new')return;if(P.size)return P.clear();const t=hit(g.x,g.y);if(t&&dfParts().some(([o,z])=>o===t.l&&z.some(q=>q.id===t.s.id)))return;return pickLayer(t?aim(t.l).id:null)}if(g.how==='new')P.clear();for(const[o,t]of dfEd()){const m=SM(o);for(const q of t)for(const p of q.pts){const[u,v]=ap(m,p[0],p[1]);if(u>b[0]&&u<b[2]&&v>b[1]&&v<b[3])g.how==='sub'?P.delete(p[4]):P.add(p[4])}}};
 // one line around all of it, like a selected bone, and the points that are selected or near the mouse
 let SIL={};const silDraw=()=>{const key=[ver,k,ox,oy,W,H,T0,DFK,...DF].join('|');SIL.a??=document.createElement('canvas').getContext('2d');SIL.b??=document.createElement('canvas').getContext('2d');SIL.o??=document.createElement('canvas').getContext('2d');
@@ -1224,7 +1224,7 @@ drag={x,y,at:[x,y],mag:z}},
 sel(l,x,y){const obj=!l||l.grp||many()||frozen(l);if(!obj){const n=near(l,x,y);if(n){choose(n.p[4]);return}}drag={x,y,mq:[x,y],how,obj}},
 trans(l,x,y,q=false){if(!l||!ptMode()){xf(l,x,y,q);if(!q&&drag?.tap&&drag.tap.l===l)drag.drill=true;return}{const n=q?null:near(l,x,y),o=frame(l),h=handle(l,x,y,o),pd=how==='new'?pvAt(o,x,y):null;if(pd!==null&&(!n||pd<n.d)&&(!h||pd<=h.d)){drag={x,y,l,o,pvt:true};return}if(h&&(!n||h.d<n.d))return grip(l,x,y,o,h.h);
 const all=()=>ptItems(l);
-if(n){const i=n.p[4];if(how==='sub'){P.delete(i);return}if(!P.has(i))choose(i);drag=grab(l,x,y,all());return}if(how==='new'&&o&&inBox(o,x,y)){drag=grab(l,x,y,all());drag.void=true;return}
+if(n){const i=n.p[4];if(how==='sub'){P.delete(i);return}const one=how==='new'&&P.has(i)&&P.size>1;if(!P.has(i))choose(i);drag=grab(l,x,y,all());if(one)drag.only=[i];return}if(how==='new'&&o&&inBox(o,x,y)){drag=grab(l,x,y,all());drag.void=true;return}
 // another object under the cursor: taken and moved at once, as with layers
 if(how==='new'&&multi(l)){const t=hit(x,y);if(t){if(pickAt(t,q))drag=grab(by(sel),x,y,ptItems(by(sel)));else{const o=by(sel);drag={x,y,l:o,a:{...o},move:1}}drag.fresh=true;return}}}
 drag={x,y,mq:[x,y],how,back:true}},
@@ -1235,7 +1235,7 @@ if(l){const n=near(l,x,y,touch?lk?22:14:lk?14:9);if(n){P=new Set([n.p[4]]);drag=
 const f=onLine(x,y,lk?.live?lk.s.id:null);if(f){if(locked(f.o))return;const id=D.n++,t=f.o.shapes.find(s=>s.id===f.s.id);addOn(t.pts,f.j,f.p,id,f.s.open);if(f.o===l)P=new Set([id]);const q=t.pts.find(q=>q[4]===id);drag=grab(f.o,x,y,[[t.id,id,q[0],q[1]]]);drag.join={l:f.o,id,born:true};return}
 if(lk)return goOn(lk,x,y);
 const q=[...w,0,1];pen=[q];drag={x,y,pen:q};opt()},
-curv(l,x,y){if(l){const n=near(l,x,y),t=onTan(l,x,y);if(t&&(!n||t.d<n.d)){drag={x,y,l,tan:t.t,split:mod==='sub'};return}if(n&&mod==='sub'){const p=n.p,pk=p[2]||p[3]<.05;if(!P.has(p[4]))P=new Set([p[4]]);if(pk)smooth(l,P);else for(const s of vis(l))for(const q of s.pts)if(P.has(q[4]))setPt(l,s.id,q[4],{2:1});commit();return}if(n){if(!P.has(n.p[4]))P=new Set([n.p[4]]);drag={x,y,l,cv:vis(l).flatMap(s=>s.pts.filter(p=>P.has(p[4])).map(p=>[s.id,p[4],p[2]?0:p[3],broken(p)?p[9]:-1]))};return}}tap(x,y)},
+curv(l,x,y){if(l){const n=near(l,x,y),t=onTan(l,x,y);if(t&&(!n||t.d<n.d)){drag={x,y,l,tan:t.t,split:mod==='sub'};return}if(n&&mod==='sub'){const p=n.p,pk=p[2]||p[3]<.05;if(!P.has(p[4]))P=new Set([p[4]]);if(pk)smooth(l,P);else for(const s of vis(l))for(const q of s.pts)if(P.has(q[4]))setPt(l,s.id,q[4],{2:1});commit();return}if(n){const one=mod===null&&P.has(n.p[4])&&P.size>1;if(!P.has(n.p[4]))P=new Set([n.p[4]]);drag={x,y,l,...(one?{only:[n.p[4]]}:{}),cv:vis(l).flatMap(s=>s.pts.filter(p=>P.has(p[4])).map(p=>[s.id,p[4],p[2]?0:p[3],broken(p)?p[9]:-1]))};return}}tap(x,y)},
 del(l,x,y){const n=l&&near(l,x,y);if(!n)return tap(x,y);if(locked(l))return;const s=l.shapes.find(s=>!s.part&&s.pts.some(p=>p[4]===n.p[4]));if(s&&s.pts.length<(s.open?3:4))return say(s.open?'A line needs at least 2 points':'A shape needs at least 3 points');cutPts(l,i=>i===n.p[4]);P.clear();commit()},
 free(l,x,y){drag={x,y,free:[[(x-ox)/k,(y-oy)/k,press]]}},
 shape(l,x,y){const p=[(x-ox)/k,(y-oy)/k];drag={x,y,prev:shapePts(...p,...p)}},
@@ -1366,6 +1366,7 @@ const g=drag,l=g.l;if(Math.hypot(x-g.x,y-g.y)>5*dpr)g.mv=true;
 // Shift while moving: along one axis, the one of the longer way
 if(e.shiftKey&&!g.h&&!g.pvt&&(g.items||g.move||g.df0)){if(Math.abs(x-g.x)<Math.abs(y-g.y))x=g.x;else y=g.y}
 const dx=(x-g.x)/k,dy=(y-g.y)/k;
+if(g.only&&!g.mv)return;
 if((g.items||g.move||g.pvt)&&!g.mv&&(g.tap||g.pvt||g.move||g.void))return;
 if((g.h?.zone||g.h?.sk||g.dfv)&&!g.mv)return;if(g.lk&&g.mv){lockSay(g.lk);g.lk=null}
 if(g.move&&g.all&&!g.all.length){if(!g.said){g.said=true;lockSay(picked()[0])}return}
@@ -1404,6 +1405,8 @@ else if(g.v){V={z:V.z,x:g.v.x-dx,y:g.v.y-dy};return view()}
 else if(g.z){const f=Math.exp((x-g.x)/dpr/120);zoom(f/g.z,g.x,g.y);g.z=f;return}
 labOn(g.h&&g.lab,x,y);draw(!!(g.mq||g.free||g.prev))};
 const up=e=>{ver++;if(lastPt.id!==null){const[x,y]=xy(e);if(Math.hypot(x-lastPt.x,y-lastPt.y)>5*dpr)lastPt.id=null}ptr.delete(e.pointerId);if(pinch){if(!ptr.size){pinch=null;draw()}return}if(drag?.crop){const g=drag,[x,y]=xy(e);drag=null;if(g.out&&Math.hypot(x-g.x,y-g.y)<8*dpr)return cropEnd(true);return draw()}$('lab').hidden=true;if(!drag)return;if(drag.bz){const g=drag;drag=null;return boneUp(g,e.type==='pointercancel')}const g=drag,[x,y]=xy(e);drag=null;
+// a plain click on one of several selected points: it alone stays selected
+if(g.only&&!g.mv&&e.type!=='pointercancel')P=new Set(g.only);
 // a plain click on nothing, inside the box too: deselect
 if(!g.mv&&g.move&&!g.tap&&!g.fresh)pickLayer(null);else if(!g.mv&&g.void){const l=by(sel),t=multi(l)&&hit(g.x,g.y);if(t)pickAt(t,tool==='pickS');else P.clear()}
 if(g.h?.zone&&!g.mv){if(g.how&&g.how!=='new')clickMore(g,hit(g.x,g.y));else if((g.o.items||g.o.df)&&P.size)P.clear();else{const t=hit(g.x,g.y);if(t)g.tap=t;else pickLayer(null)}}else if(g.h?.sk&&!g.mv&&!g.o.items&&!g.o.df)g.tap=hit(g.x,g.y);
