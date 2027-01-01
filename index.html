@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Kisarisary</title>
-<meta name="claude:search" content="A 2D vector animation tool, version 0.16.2, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
+<meta name="claude:search" content="A 2D vector animation tool, version 0.17.0, with a dark interface laid out like Moho: tool palette on the left (Draw, Fill, Layer, Workspace), tool options on top, a Properties tab (fill, stroke, width, soft edge, style) above a Layers outliner that folds and unfolds, where objects and groups are dragged to reorder or nest them. A person draws objects and open lines with varying width, groups them, moves, stretches or turns an object or a whole group, edits points and curvature, shares styles, makes copies that follow their original, picks any layer as a mask, and manages projects from File and Edit menus with project size presets. Comes with a sample character.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#29292b;--field:#1b1b1d;--bar:#353538;--ink:#f1eff2;--dim:#b0adb5;--line:#47464b;--sel:#3a3866;--acc:#a5a2ff;--on:#17161a;--stage:#5b5c62;--b:32px;--t:34px;--fs:12px;--in:13px;--z:.75;--i:15px;--h:12px}
@@ -134,7 +134,7 @@ body.pick .row{outline:1px dashed var(--acc);outline-offset:-2px}
 </style>
 </head><body>
 <header>
-<h1>Kisarisary <small>V0.16.2</small></h1>
+<h1>Kisarisary <small>V0.17.0</small></h1>
 <button id="fileB" aria-haspopup="menu" aria-expanded="false">File</button>
 <button id="editB" aria-haspopup="menu" aria-expanded="false">Edit</button>
 <button id="winB" aria-haspopup="menu" aria-expanded="false">Window</button>
@@ -720,7 +720,7 @@ const pad=e+.15*Math.max(0,bx[2]-bx[0],bx[3]-bx[1]),X=Math.max(0,Math.floor(bx[0
 ring(out,3*dpr,12);out.globalCompositeOperation='source-in';out.fillStyle='#17161a';out.fillRect(X,Y,w,h);out.globalCompositeOperation='source-over';ring(b,2*dpr,12);out.drawImage(b.canvas,X,Y,w,h,X,Y,w,h);out.globalCompositeOperation='destination-out';for(let i=0;i<2;i++)out.drawImage(a.canvas,X,Y,w,h,X,Y,w,h)}}
 if(SIL.r)cx.drawImage(SIL.o.canvas,...SIL.r,...SIL.r)};
 const dfDraw=dot=>{silDraw();const R1=80*dpr,on=[];for(const[o,t]of dfEd()){const m=SM(o);for(const q of t)for(const p of q.pts){if(P.has(p[4])){on.push([p,m]);continue}const w=ap(m,p[0],p[1]),a=touch?.75:mouse&&!drag?.all?Math.max(0,1.35-Math.hypot(w[0]-mouse[0],w[1]-mouse[1])/R1):0;if(a>.02){cx.globalAlpha=Math.min(1,a);dot(p,m,false,dfH?.has(p[4]))}}}cx.globalAlpha=1;for(const[p,m]of on)dot(p,m,true,dfH?.has(p[4]))};let dfH=null;
-const dfHover=(x,y,md)=>{const l=by(sel),o=still().fr.has(l)?memo.fr.get(l):(memo.fr.set(l,frame(l)),memo.fr.get(l)),n=dfNear(x,y),g=handle(l,x,y,o),pd=md==='new'?pvAt(o,x,y):null;let c='crosshair';pvHov=pd!==null&&(!n||pd<n.d)&&(!g||pd<=g.d);if(pvHov)c=CU.pivot;else if(g&&(!n||g.d<n.d)){if(g.h.rot)c=CU.rot;else if(g.h.sk)c=Math.abs(Math.sin(g.h.a))>.7?CU.skV:CU.skH;else c=g.h.i===.5?'ns-resize':g.h.j===.5?'ew-resize':g.h.i===g.h.j?'nwse-resize':'nesw-resize'}else if(n)c=md==='sub'?CU.sub:md==='add'?CU.add:CU.pt;else if(o&&md==='new'&&inBox(o,x,y))c='move';dfH=c!==CU.pivot&&n&&!(g&&g.d<=n.d)?new Set(n.ids):null;hov=null;cv.style.cursor=c;draw(true)};
+const dfHover=(x,y,md)=>{const l=by(sel),o=still().fr.has(l)?memo.fr.get(l):(memo.fr.set(l,frame(l)),memo.fr.get(l)),n=dfNear(x,y),g=handle(l,x,y,o),pd=md==='new'?pvAt(o,x,y):null;let c='crosshair';pvHov=pd!==null&&(!n||pd<n.d)&&(!g||pd<=g.d);if(pvHov)c=CU.pivot;else if(g&&(!n||g.d<n.d)){if(g.h.rot)c=CU.rot;else if(g.h.sk)c=Math.abs(Math.sin(g.h.a))>.7?CU.skV:CU.skH;else c=g.h.i===.5?'ns-resize':g.h.j===.5?'ew-resize':g.h.i===g.h.j?'nwse-resize':'nesw-resize'}else if(n)c=md==='sub'?CU.sub:md==='add'?CU.add:CU.pt;else if(o&&md==='new'&&inBox(o,x,y))c='move';dfH=c!==CU.pivot&&n&&!(g&&g.d<=n.d)?new Set(n.ids):null;hov=null;cv.style.cursor=tcOf(c);draw(true)};
 const fixSets=()=>{for(const q of D.sets)q.items=q.items.filter(i=>{const l=by(i.l);return l&&(!i.s||!l.grp&&famOf(l,i.s).length)});D.sets=D.sets.filter(q=>q.items.length);for(const i of DF)if(!D.sets.some(q=>q.id===i))DF.delete(i)};
 // what is selected becomes a set. In a layer of several objects, the ones the menu was opened on
 const setItems=()=>{const on=picked();if(!on.length)return[];const l=on[0];if(on.length===1&&!l.grp&&multi(l)){const f=arrT||aimed(l).map(q=>q[0].id);if(f.length&&f.length<objs(l).length)return f.map(i=>({l:l.id,s:i}))}return on.map(q=>({l:q.id,s:null}))};
@@ -740,7 +740,7 @@ const aimed=l=>{const z=objs(l);if(ss)return z.filter(f=>f.some(s=>s.id===ss));i
 const whole1=(l,f)=>famPts(f).every(i=>P.has(i));
 const pickObj=(l,sid,how1='new')=>{if(sel!==l.id||many())pickLayer(l.id);ss=null;const ids=famPts(famOf(l,sid));if(how1==='new')P=new Set(ids);else{const on=ids.every(i=>P.has(i));for(const i of ids)how1==='sub'||on?P.delete(i):P.add(i)}};
 // what a click on the stage takes: one object of a layer that has several, else the layer or the group around it
-const pickAt=(t,deep)=>{const l=deep?t.l:aim(t.l);if(l===t.l&&multi(l)){pickObj(l,t.s.id);return true}pickLayer(l.id);return false};
+const pickAt=(t,deep)=>{const l=deep?t.l:aim(t.l);if(l===t.l&&multi(l)&&sel===l.id&&!many()){pickObj(l,t.s.id);return true}pickLayer(l.id);return false};
 const ptItems=l=>vis(l).flatMap(s=>s.pts.filter(p=>P.has(p[4])).map(p=>[s.id,p[4],p[0],p[1]]));
 const maskOf=l=>shapesOf(l).filter(s=>!s.nm);
 // the frame with handles: selected points, the selected shape, or the whole layer
@@ -1268,6 +1268,11 @@ const csr=(d,x,y,f)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="
 const tip2=`<path d="M4 3v14l4-3.5 2.5 6 2.6-1.1L10.6 12.6H16Z" fill="#fff" stroke="#111" stroke-width="1.3"/>`,sgn=d=>`<path d="${d}" stroke="#111" stroke-width="5"/><path d="${d}" stroke="#ffd84a" stroke-width="2.4"/>`;
 const CU={skH:csr(sgn('M4 10h19l-5-5M24 18H5l5 5'),14,14,'ew-resize'),skV:csr(sgn('M10 24V5l-5 5M18 4v19l5-5'),14,14,'ns-resize'),drop:csr('<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 25l1-5L14 10l4 4L8 24Z" fill="#fff" stroke="#111" stroke-width="1.6"/><path d="M12 8l8 8" stroke="#111" stroke-width="4.500"/><path d="M12 8l8 8" stroke="#fff" stroke-width="1.800"/><path d="M16 11l4-5c2-3 6 1 3 3l-5 4Z" fill="#111" stroke="#fff" stroke-width="1"/></g>',3,25,'crosshair'),cut:csr(tip2+sgn('M15 25l4-6M21 19l5 4'),4,3,'pointer'),peak:csr(tip2+sgn('M15 25l5-8 5 8'),4,3,'pointer'),pivot:csr(tip2+'<circle cx="20" cy="20" r="3.2" stroke="#111" stroke-width="4"/><path d="M20 13.5v13M13.500 20h13" stroke="#111" stroke-width="4"/><circle cx="20" cy="20" r="3.2" stroke="#ffd84a" stroke-width="1.7"/><path d="M20 13.5v13M13.500 20h13" stroke="#ffd84a" stroke-width="1.7"/>',4,3,'move'),pt:csr(tip2+'<rect x="17" y="17" width="7" height="7" fill="#ffd84a" stroke="#111" stroke-width="1.4"/>',4,3,'pointer'),add:csr(tip2+sgn('M21 16v8M17 20h8'),4,3,'copy'),sub:csr(tip2+sgn('M17 20h8'),4,3,'not-allowed'),
 rot:csr(['#111" stroke-width="5','#fff" stroke-width="2.200'].map(c=>`<path d="M20.500 9A8 8 0 1 0 22 14M21.500 4v5.500H16" stroke="${c}"/>`).join(''),14,14,'grab')};
+// the four selection tools have their own sign beside the cursor: a point, a bone, a layer, a cross. The arrow becomes a hand over what the tool can take
+const TCU=(()=>{const bdg={sel:'<circle cx="25" cy="25" r="3.7" fill="#ffd84a" stroke="#111" stroke-width="1.5"/>',bones:'<path d="M19.500 30.500l1-6.500L31 19l-5 10.500Z" fill="#ffd84a" stroke="#111" stroke-width="1.5"/><circle cx="20.500" cy="29.500" r="1.900" fill="#fff" stroke="#111" stroke-width="1.200"/>',pickS:'<path d="M18.500 27l6.500 3.800 6.500-3.800-6.500-3.800Z" fill="#fff" stroke="#111" stroke-width="1.400"/><path d="M18.500 22.300l6.500 3.800 6.500-3.800-6.500-3.800Z" fill="#ffd84a" stroke="#111" stroke-width="1.400"/>',trans:(d=>`<path d="${d}" stroke="#111" stroke-width="4.200"/><path d="${d}" stroke="#ffd84a" stroke-width="1.700"/>`)('M25 19.500v11M19.500 25h11M23.300 21.200 25 19.500l1.700 1.700M23.300 28.800l1.700 1.700 1.700-1.700M21.200 23.300 19.500 25l1.700 1.700M28.800 23.300l1.700 1.700-1.700 1.700')},
+hand='<path d="M7.300 12.500V3.900a1.600 1.600 0 0 1 3.200 0v5c.3-1.200 2.600-1.100 2.800.3.500-1 2.500-.8 2.700.6.500-.8 2.400-.5 2.400 1.200v3.600c0 3.300-1.900 5.400-5.100 5.400h-1.500c-2.200 0-3.400-.9-4.500-2.700l-2.900-4.600c-.9-1.600 1-2.700 2-1.500Z" fill="#fff" stroke="#111" stroke-width="1.300"/><path d="M10.500 8.900v3.300M13.300 9.300v3M16 10v2.400" stroke="#111" stroke-width="1"/>',
+mkc=(d,x,y,f)=>csr(d,x,y,f).replace('width%3D%2228%22%20height%3D%2228%22','width%3D%2232%22%20height%3D%2232%22');return Object.fromEntries(Object.entries(bdg).map(([t,d])=>[t,[[tip2,4,3,'default'],[hand,9,2.5,'pointer']].map(([h,...r])=>mkc(h+`<g transform="translate(-1.6 -1.6)">${d}</g>`,...r))]))})(),
+tcOf=c=>{const q=!pick&&!wig&&!pen&&TCU[tool];return!q?c:c==='default'||c===''||c==='crosshair'&&tool==='sel'?q[0]:c==='pointer'||c==='move'||c==='grab'||c===CU.pt?q[1]:c};
 let mouse=null;
 const modeOf=e=>e.shiftKey?'add':e.altKey?'sub':cur.mode;
 // ---------- crop: a picture keeps all its pixels, only the window on them changes. `crop.r` is that window, in pixels of the picture
@@ -1302,7 +1307,7 @@ addEventListener('pointerdown',e=>{if(crop&&!e.target.closest?.('#stage,#opt,[da
 addEventListener('keydown',e=>{if(!crop||$('dlg').open||/^(text|number)$/.test(e.target.type))return;const k1=e.key,no=()=>{e.preventDefault();e.stopImmediatePropagation()};if(k1==='Enter'){no();cropEnd(true)}else if(k1==='Escape'){no();cropEnd(false)}else if(/^(Arrow|Delete|Backspace)/.test(k1))no()},true);
 const hover=e=>{if(e&&'clientX'in e&&space)mouse=xy(e);if(space){if(!drag)cv.style.cursor='grab';return}if(pc)return;if(e&&'clientX'in e)mouse=xy(e);if(!mouse||drag||pinch)return;if(crop){cv.style.cursor=cropCur(...mouse);return}if(ren){cv.style.cursor='crosshair';return}const[x,y]=mouse,l=by(sel),md=e?modeOf(e):cur.mode;let c='default',h=null;
 if((tool==='width'||tool==='hide')&&!pick&&!wig){let h=null,c='default';if(tool==='width'){h=l?nearAny(x,y)?.p[4]??null:null;c=h!==null?'ew-resize':'default'}else edge=l?onLine(x,y):null;if(edge)c='pointer';if(c==='default'&&hit(x,y))c='pointer';hov=h;cv.style.cursor=c;return draw(true)}
-if(boneT()&&!pick){const h=boneHit(rig1(),x,y);bzH=h?.b.id||null;cv.style.cursor=h?(tool==='bone'?h.part==='tip'?'crosshair':'pointer':'grab'):tool==='bone'?'crosshair':'';return draw(true)}
+if(boneT()&&!pick){const h=boneHit(rig1(),x,y);bzH=h?.b.id||null;cv.style.cursor=tcOf(h?(tool==='bone'?h.part==='tip'?'crosshair':'pointer':'grab'):tool==='bone'?'crosshair':'');return draw(true)}
 if(dfOn()&&!pick&&!wig)return dfHover(x,y,md);
 if(tool==='mag'&&!pick&&!wig){soft1=!!(e&&e.shiftKey);cv.style.cursor=e&&e.altKey?'ew-resize':'crosshair';return draw(true)}
 if(tool==='drop'&&!pick&&!wig)c=CU.drop;else if(pick||['free','shape','bucket','drop'].includes(tool))c='crosshair';else if(tool==='pan')c='grab';else if(tool==='zoom')c='zoom-in';else if(!wig&&!pen){
@@ -1315,7 +1320,7 @@ else if(tool==='add'||tool==='sel'||(pts&&md!=='new'))c='crosshair';
 else if(o&&(pts||ss)&&md==='new'&&inBox(o,x,y))c='move';else if(!pts&&(BX.includes(tool))&&md!=='new')c=md==='add'?CU.add:CU.sub;else if(!pts&&l&&((o&&inBox(o,x,y))||picked().some(p=>!frozen(p)&&inside(p,x,y,p===l?ss:null))))c='move';else if(!pts&&hit(x,y))c='pointer'}else if(pen)c='crosshair';
 {const sn=tool==='add'&&!pen&&!wig&&!pick&&h===null?onLine(x,y,link?.live?link.s:null):null,ok=sn&&!sn.o.src&&!bent(sn.o)?sn:null;if(ok)c='none';if(ok||snapAt){snapAt=ok;draw(true)}}
 if((pen||link)&&tool==='add')draw(true);
-cv.style.cursor=c;if(h!==hov){hov=h;draw(true)}};
+cv.style.cursor=tcOf(c);if(h!==hov){hov=h;draw(true)}};
 cv.onpointerleave=()=>{if(pc)loupeOff();if(snapAt||edge){snapAt=edge=null;draw(true)}if(tool==='mag')draw(true);mouse=null;if(pen||link)draw(true);if(hov!==null){hov=null;draw(true)}};
 for(const t of['keydown','keyup'])addEventListener(t,e=>{if(e.key==='Shift'||e.key==='Alt'){if(e.key==='Alt'&&mouse)e.preventDefault();hover(e)}});
 // on a touch screen, Shift and Option are buttons: held, or tapped to stay on until the next tap. Every pointer event then carries them
@@ -1395,7 +1400,7 @@ const up=e=>{ver++;if(lastPt.id!==null){const[x,y]=xy(e);if(Math.hypot(x-lastPt.
 // a plain click on nothing, inside the box too: deselect
 if(!g.mv&&g.move&&!g.tap&&!g.fresh)pickLayer(null);else if(!g.mv&&g.void){const l=by(sel),t=multi(l)&&hit(g.x,g.y);if(t)pickAt(t,tool==='pickS');else P.clear()}
 if(g.h?.zone&&!g.mv){if(g.how&&g.how!=='new')clickMore(g,hit(g.x,g.y));else if((g.o.items||g.o.df)&&P.size)P.clear();else{const t=hit(g.x,g.y);if(t)g.tap=t;else pickLayer(null)}}else if(g.h?.sk&&!g.mv&&!g.o.items&&!g.o.df)g.tap=hit(g.x,g.y);
-if(g.tap&&!g.mv){const t=g.tap,l=by(sel);if(g.all)pickLayer((picked().find(p=>holds(p,t.l))||aim(t.l)).id);else if(l?.grp&&holds(l,t.l))pickLayer(into(l,t.l).id);else if(tool!=='xform'&&multi(t.l)&&(t.l===l||g.shapes))pickObj(t.l,t.s.id);else if(t.l===l||g.shapes)pickLayer(t.l.id,g.drill?t.s.id:null);else pickLayer(aim(t.l).id)}
+if(g.tap&&!g.mv){const t=g.tap,l=by(sel);if(g.all)pickLayer((picked().find(p=>holds(p,t.l))||aim(t.l)).id);else if(l?.grp&&holds(l,t.l))pickLayer(into(l,t.l).id);else if(tool!=='xform'&&multi(t.l)&&t.l===l)pickObj(t.l,t.s.id);else if(t.l===l||g.shapes)pickLayer(t.l.id,g.drill?t.s.id:null);else pickLayer(aim(t.l).id)}
 if((g.mag||g.relax)&&Math.hypot(x-g.x,y-g.y)<2*dpr&&(g.mag||canon()===last)){back();const h=hit(x,y);if(g.add){if(h)toggle1(h.l.id)}else if(g.relax){if(h&&!picked().some(p=>holds(p,h.l)))pickLayer(h.l.id)}else if(!h&&!g.mag.length){if(P.size)P.clear();else pickLayer(null)}else if(h&&!picked().some(p=>holds(p,h.l)))pickLayer(h.l.id)}
 if(g.dfv&&!g.mv)P.clear();if(g.df&&g.mq){dfBox(g);g.mq=null}
 if(g.mq){const l=by(sel);if(Math.hypot(g.mq[0]-g.x,g.mq[1]-g.y)<6*dpr){const t=hit(g.x,g.y),own=t&&t.l===l&&multi(l)&&!many()&&['sel','trans','pickS'].includes(tool);if(own&&(g.how!=='new'||tool==='sel'))pickObj(l,t.s.id,g.how);else if(g.how!=='new'){if(!P.size)clickMore(g,t)}else if(g.obj&&tool!=='sel'){if(t&&tool!=='xform')pickAt(t,tool==='pickS');else pickLayer(t?aim(t.l).id:null)}else if(P.size)P.clear();else if(!g.back)tap(g.x,g.y);else if(t)t.l===l&&!multi(l)?pickLayer(l.id,t.s.id):pickAt(t,tool==='pickS');else pickLayer(sel)}
@@ -1418,7 +1423,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),I=d=>`<sv
 const ds='<rect x="3" y="15" width="5" height="5"/><rect x="16" y="4" width="5" height="5"/>';
 const TL=[['Draw',[
 ['sel','Select Points','V','Click or box-select points, or several objects. Twice on a point: all the points connected to it',I('<path d="M5 3v15l4-4 3 7 3-1-3-7h6Z"/>')],
-['trans','Transform Points','T','Click an object or a group, or box-select several',I('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>')],
+['trans','Transform Points','T','Click a group or a layer, click again for what is inside: a shape, then its points. Or box-select several',I('<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>')],
 ['add','Add Point','A','On a point or an edge: start from it. Elsewhere: draw a new shape',I('<path d="M3 19C5 9 11 6 15 6M19 13v8M15 17h8"/><circle cx="17" cy="5" r="2.5"/>')],
 ['curv','Curvature','C','Drag an orange handle. Option + drag: break the tangent. Option + click a point: Smooth or Peak',I('<path d="M3 19C6 4 18 4 21 19"/><circle cx="12" cy="7.5" r="2.5"/>')],
 ['del','Delete Point','D','Click a point to delete it',I('<path d="M3 19C5 9 11 6 15 6M16 14l6 6M22 14l-6 6"/><circle cx="17" cy="5" r="2.5"/>')],
@@ -1426,12 +1431,11 @@ const TL=[['Draw',[
 ['free','Freehand','F','Draw the shape in one stroke',I('<path d="M3 20c3-7 6 2 8-4s-5-6-1-10 8 2 11-3"/>')],
 ['shape','Draw Shape','S','Drag on the stage. Shift: perfect circle or square',I('<rect x="3" y="3" width="12" height="12"/><circle cx="15" cy="15" r="6"/>')]]],
 ['Fill',[
-['pickS','Select Shape','Q','Click a shape, then move, scale or rotate it. N: hide or show the lines and points',I('<path d="M4 4h12v7M4 4v12h7" stroke-dasharray="3 3"/><path d="M12 11v11l3-3 5 1Z"/>')],
+['pickS','Select Shape','Q','Click a layer, click again for a shape in it, then move, scale or rotate it. N: hide or show the lines and points',I('<path d="M4 4h12v7M4 4v12h7" stroke-dasharray="3 3"/><path d="M12 11v11l3-3 5 1Z"/>')],
 ['bucket','Paint Bucket','P','Click a shape to fill it',I('<path d="m10 3 9 9-8 8-8-8 8-8M4 12h14M21 15c2 3 1 5 0 5s-2-2 0-5"/>')],
 ['width','Line Width','W','Drag a point left or right: thinner or thicker. Shift + drag: soft radius',I('<path d="M3 12c5-7 13-7 18-7M3 12c5 7 13 7 18 7"/><path d="M15 8v8M13.500 9.500 15 8l1.500 1.500M13.500 14.500 15 16l1.500-1.500"/>')],
 ['hide','Hide Edge','E','Click an edge to hide or show its stroke',I('<path d="M4 20V4h16v5"/><path d="M4 20h16v-6" stroke-dasharray="2 3.500"/><circle cx="4" cy="4" r="1.500" fill="currentColor"/><circle cx="20" cy="20" r="1.500" fill="currentColor"/>')],
 ['drop','Eyedropper','I','Object selected: click another shape to copy its look or style. Nothing selected: pick a color',I('<path d="m13 7 4 4M15 9l-9 9-3 3 1-5 9-9M14 6c2-4 6-4 6-1s-1 3-2 5Z"/>')]]],
-['Layer',[['xform','Transform','M','Click an object or a group, or box-select several',I('<path d="m12 3 9 5-9 5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>')]]],
 ['Bones',[
 ['bone','Add Bone','B','Drag to draw a bone. From the tip of another one: its child. At frame 0 only',I('<path d="M5 19 16.500 7.500"/><path d="M5 19c-3-3 0-5 2-3 0-3 4-2 3 1 2 2-2 5-5 2Z"/><circle cx="18" cy="6" r="2.200"/><path d="M19 13v7M15.500 16.500h7"/>')],
 ['bones','Move Bones','G','Drag the end of a bone: its chain follows. Drag its middle: it turns alone. At frame 0: place the skeleton',I('<path d="M5 20 11 11 19 5"/><circle cx="5" cy="20" r="2"/><circle cx="11" cy="11" r="2"/><circle cx="19" cy="5" r="2"/>')]]],
@@ -1545,7 +1549,7 @@ if(tool==='xform')t=many()?also.size+' items selected':l?(l.grp?'Group: ':'Objec
 if(['free','shape','add'].includes(tool)&&!pen&&!linked()){const q=drawIn();t=(!q.h?'In a new layer':!q.why?'In layer '+esc(q.h.name):q.why==='group'?'In a new layer of '+esc(q.h.name):esc(q.h.name)+' '+q.why+': in a new layer')+'. '+h}
 $('opt').innerHTML=`<b>${n}</b>${x}<span>${t}</span>${by('arm')?`<button data-o="wig" aria-pressed="${wig}">Test motion</button>`:''}`;
 document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool))};
-const setTool=t=>{if(crop&&t!=='pan'&&t!=='zoom')cropEnd(true);snapAt=edge=null;if(t!=='mag'&&t!=='width'&&(many()||by(sel)?.grp))P.clear();if(pen&&t!=='add')pen=null;if(t==='xform'||t==='pickS')ss=null;if(t==='pickS'){const l=by(sel);if(multi(l)&&!many())P=new Set(aimed(l).flatMap(famPts));else P.clear()}if(t==='xform'&&multi(by(sel)))P.clear();const bz=boneT();tool=t;link=null;if(boneT())P.clear();if(bz!==boneT()&&BS.size)ui(true);else{opt();tlUI()}draw()};
+const setTool=t=>{if(t==='xform')t='trans';if(crop&&t!=='pan'&&t!=='zoom')cropEnd(true);snapAt=edge=null;if(t!=='mag'&&t!=='width'&&(many()||by(sel)?.grp))P.clear();if(pen&&t!=='add')pen=null;if(t==='xform'||t==='pickS')ss=null;if(t==='pickS'){const l=by(sel);if(multi(l)&&!many())P=new Set(aimed(l).flatMap(famPts));else P.clear()}if(t==='xform'&&multi(by(sel)))P.clear();const bz=boneT();tool=t;link=null;if(boneT())P.clear();if(bz!==boneT()&&BS.size)ui(true);else{opt();tlUI()}draw();if(mouse&&!drag)hover()};
 $('tools').onclick=e=>{const t=e.target.closest('[data-t]');if(t){setTool(t.dataset.t);$('opt').scrollLeft=0}};
 const loop=()=>{if(!wig)return;render();requestAnimationFrame(loop)};
 $('opt').onclick=e=>{const mm=e.target.closest('[data-m]');if(mm){cur.mode=mm.dataset.m;return opt()}const bo=e.target.closest('[data-bool]');if(bo)return boolRun(bo.dataset.bool,e);const o=e.target.closest('[data-o]')?.dataset.o,l=by(sel);if(!o)return;if(o==='bzdel')return boneDel();if(o==='ctxy'||o==='ctx'||o==='cty')return ctAdd(o.slice(2));if(o==='bzhd'){SHB=!SHB;opt();return draw()}if(o==='bzr')return bindTo(inRig(rig1()),{b:[...BS][0]});if(o==='bzf')return bindTo(inRig(rig1()),{f:(z=>z.length>1?z:1)([...BS].filter(i=>!boneBy(rig1(),i)?.ct))});if(o==='bzo')return bindTo(inRig(rig1()),null);
@@ -2179,7 +2183,7 @@ if(y==='escape'){if(!$('pop').hidden)return popOff();if(!$('lset').hidden){$('ls
 if(boneT()&&BS.size&&(y==='delete'||y==='backspace'))return boneDel();if(y==='delete'||y==='backspace')return delSel();
 if(tool==='width'&&cur.wSoft&&(e.key==='['||e.key===']')){setWR(cur.wR*(e.key===']'?1.12:1/1.12));return draw()}
 if(tool==='mag'&&(e.key==='['||e.key===']'))return setMag(cur.mag*(e.key===']'?1.12:1/1.12));
-const t=Object.values(info).find(t=>t[2].toLowerCase()===y);if(t)setTool(t[0])});
+const t=y==='m'?info.trans:Object.values(info).find(t=>t[2].toLowerCase()===y);if(t)setTool(t[0])});
 needImg();
 // phone held sideways: on which side is the camera? 90 = the top of the phone is on the left
 const side1=()=>{const a=(((window.orientation??screen.orientation?.angle??0)%360)+360)%360,w=matchMedia('(pointer:coarse) and (max-height:500px)').matches,c=document.documentElement.classList;c.toggle('camL',w&&a===90);c.toggle('camR',w&&a===270)};
